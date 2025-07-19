@@ -1,0 +1,23 @@
+# Dependency directories
+node_modules/
+
+# Environment variables
+.env
+
+# Uploads directory
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+.npm/
+.eslintcache
+.prettiercache
+
+# IDE files (if not already in a root .gitignore)
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.idea/
+.DS_Store
