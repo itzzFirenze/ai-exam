@@ -1,4 +1,3 @@
-// server/controllers/courseSubjectController.js
 const Course = require('../models/Course');
 const Subject = require('../models/Subject');
 const Teacher = require('../models/Teacher'); // To assign teachers to subjects

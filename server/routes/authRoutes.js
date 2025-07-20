@@ -1,4 +1,3 @@
-// server/routes/authRoutes.js
 const express = require('express');
 const {
     registerStudent,

@@ -1,4 +1,3 @@
-// models/ExamAttempt.js
 const mongoose = require('mongoose');
 
 const ExamAttemptSchema = new mongoose.Schema({

@@ -1,4 +1,3 @@
-// models/Revaluation.js
 const mongoose = require('mongoose');
 
 const RevaluationSchema = new mongoose.Schema({

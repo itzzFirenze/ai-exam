@@ -1,4 +1,3 @@
-// server/controllers/authController.js
 const User = require('../models/User');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');

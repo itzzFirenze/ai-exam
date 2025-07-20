@@ -1,4 +1,3 @@
-// models/QuestionSet.js
 const mongoose = require('mongoose');
 
 const QuestionSetSchema = new mongoose.Schema({
