@@ -1,27 +1,24 @@
-// client/src/redux/store.js
-import { createStore, combineReducers, applyMiddleware } from 'redux';
+import { createStore, applyMiddleware } from 'redux';
 import { thunk } from 'redux-thunk';
-// CHANGE THIS LINE:
-import { composeWithDevTools } from '@redux-devtools/extension'; // New import for Redux DevTools Extension
+import { composeWithDevTools } from '@redux-devtools/extension'; // or 'redux-devtools-extension'
+import rootReducer from './reducers/index'; // Import your root reducer
 
-// Import your reducers here (they don't exist yet, but will soon)
-// import { authReducer } from './reducers/authReducer';
-// import { userReducer } from './reducers/userReducer';
-// import { examReducer } from './reducers/examReducer';
+const initialState = {}; // Initial state of your Redux store (can load from localStorage here)
 
-const rootReducer = combineReducers({
-    // auth: authReducer,
-    // user: userReducer,
-    // exam: examReducer,
-});
-
-const initialState = {};
 const middleware = [thunk];
 
+const userInfoFromStorage = localStorage.getItem('userInfo')
+  ? JSON.parse(localStorage.getItem('userInfo'))
+  : null;
+
+if (userInfoFromStorage) {
+    initialState.userLogin = { userInfo: userInfoFromStorage };
+}
+
 const store = createStore(
-    rootReducer,
-    initialState,
-    composeWithDevTools(applyMiddleware(...middleware))
+  rootReducer,
+  initialState,
+  composeWithDevTools(applyMiddleware(...middleware))
 );
 
 export default store;
