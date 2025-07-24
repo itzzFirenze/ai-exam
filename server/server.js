@@ -35,11 +35,12 @@ app.get('/', (req, res) => {
     res.send('API is running...');
 });
 
-// --- Mount Routes (will add these later) ---
+// --- Mount Routes 
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api', require('./routes/courseSubjectRoutes'));
 app.use('/api/teachers', require('./routes/teacherRoutes'));
+app.use('/api/students', require('./routes/studentRoutes'));
 
 // --- Start the server ---
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
