@@ -5,7 +5,7 @@ const {
     loginUser,
     getUserProfile,
 } = require('../controllers/authController');
-const { protect } = require('../middleware/authMiddleware'); // Import protect middleware
+const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
@@ -15,6 +15,6 @@ router.post('/register/teacher', registerTeacher);
 router.post('/login', loginUser);
 
 // Private route for fetching user profile
-router.get('/profile', protect, getUserProfile); // Protected route
+router.get('/profile', protect, getUserProfile);
 
 module.exports = router;

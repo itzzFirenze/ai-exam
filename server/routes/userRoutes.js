@@ -10,11 +10,9 @@ const { authorizeRoles } = require('../middleware/roleMiddleware');
 
 const router = express.Router();
 
-// All routes in this file require authentication and Admin role
-router.use(protect); // All routes after this require a valid token
-router.use(authorizeRoles('admin')); // All routes after this require 'admin' role
+router.use(protect);
+router.use(authorizeRoles('admin'));
 
-// Admin user management routes
 router.get('/', getAllUsers); // GET all users
 router.get('/:id', getUserById); // GET a single user by ID
 router.put('/verify-teacher/:id', verifyTeacher); // PUT to verify a teacher

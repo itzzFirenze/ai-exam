@@ -1,5 +1,5 @@
 const Exam = require('../models/Exam');
-const Student = require('../models/Student'); // Although Student model is not directly used for query here, good to have it imported.
+const Student = require('../models/Student');
 const ExamAttempt = require('../models/ExamAttempt');
 const Question = require('../models/Question');
 const Revaluation = require('../models/Revaluation');

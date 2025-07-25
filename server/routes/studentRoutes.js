@@ -1,20 +1,19 @@
 const express = require('express');
 const {
-    getAllocatedExams,
-    getExamForStudent,
-    submitExamAttempt,
-    getStudentResults,
-    getStudentResultById,
-    applyForRevaluation
+   getAllocatedExams,
+   getExamForStudent,
+   submitExamAttempt,
+   getStudentResults,
+   getStudentResultById,
+   applyForRevaluation
 } = require('../controllers/studentController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
 
 const router = express.Router();
 
-// --- All routes in this file require authentication and Student role ---
-router.use(protect); // All routes after this require a valid token
-router.use(authorizeRoles('student')); // All routes after this require 'student' role
+router.use(protect);
+router.use(authorizeRoles('student'));
 
 // Student's specific exam routes
 router.get('/exams', getAllocatedExams); // GET all exams allocated to the student
@@ -23,6 +22,5 @@ router.post('/exams/:examId/submit', submitExamAttempt); // POST student's exam 
 router.get('/results', getStudentResults); // GET all past exam results
 router.get('/results/:attemptId', getStudentResultById); // GET details of a specific exam result
 router.post('/results/:attemptId/revaluate', applyForRevaluation); // POST to apply for revaluation
-
 
 module.exports = router;

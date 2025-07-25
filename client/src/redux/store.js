@@ -1,9 +1,9 @@
 import { createStore, applyMiddleware } from 'redux';
 import { thunk } from 'redux-thunk';
-import { composeWithDevTools } from '@redux-devtools/extension'; // or 'redux-devtools-extension'
-import rootReducer from './reducers/index'; // Import your root reducer
+import { composeWithDevTools } from '@redux-devtools/extension';
+import rootReducer from './reducers/index';
 
-const initialState = {}; // Initial state of your Redux store (can load from localStorage here)
+const initialState = {};
 
 const middleware = [thunk];
 

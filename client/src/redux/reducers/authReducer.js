@@ -17,7 +17,7 @@ export const userLoginReducer = (state = {}, action) => {
     case USER_LOGIN_FAIL:
       return { loading: false, error: action.payload };
     case USER_LOGOUT:
-      return {}; // Clear state on logout
+      return {};
     default:
       return state;
   }
@@ -31,8 +31,7 @@ export const userRegisterReducer = (state = {}, action) => {
       return { loading: false, success: true, userInfo: action.payload };
     case USER_REGISTER_FAIL:
       return { loading: false, error: action.payload };
-    // Clear registration success/error when navigating away, if needed
-    case USER_LOGIN_SUCCESS: // If student auto-logs in after register, clear register state
+    case USER_LOGIN_SUCCESS:
         return { loading: false, success: true, userInfo: action.payload };
     default:
       return state;

@@ -1,21 +1,18 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-// Initialize Gemini AI
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
 const generateQuestionsAI = async (text, numberOfQuestions) => {
-    // Validate inputs
-    if (!text || text.trim().length === 0) {
-        throw new Error('Text content is required to generate questions.');
-    }
+   if (!text || text.trim().length === 0) {
+      throw new Error('Text content is required to generate questions.');
+   }
 
-    if (!numberOfQuestions || numberOfQuestions <= 0) {
-        throw new Error('Number of questions must be a positive integer.');
-    }
+   if (!numberOfQuestions || numberOfQuestions <= 0) {
+      throw new Error('Number of questions must be a positive integer.');
+   }
 
-    // Enhanced prompt for better AI response
-    const prompt = `Based on the following text, generate exactly ${numberOfQuestions} Multiple Choice Questions (MCQs).
+   const prompt = `Based on the following text, generate exactly ${numberOfQuestions} Multiple Choice Questions (MCQs).
 
 IMPORTANT INSTRUCTIONS:
 1. Generate exactly ${numberOfQuestions} questions
@@ -47,107 +44,99 @@ ${text.substring(0, 4000)} // Limit text length to avoid API limits
 
 Generate exactly ${numberOfQuestions} questions now:`;
 
-    try {
-        // Check if API key is configured
-        if (!process.env.GEMINI_API_KEY) {
-            throw new Error('GEMINI_API_KEY is not configured in environment variables.');
-        }
+   try {
+      if (!process.env.GEMINI_API_KEY) {
+         throw new Error('GEMINI_API_KEY is not configured in environment variables.');
+      }
 
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const textResponse = response.text();
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const textResponse = response.text();
 
-        console.log('AI Raw Response:', textResponse);
+      console.log('AI Raw Response:', textResponse);
 
-        // Parse JSON response
-        let questions = [];
-        try {
-            // Clean the response - remove any markdown formatting or extra text
-            let cleanResponse = textResponse.trim();
-            
-            // Remove markdown code blocks if present
-            cleanResponse = cleanResponse.replace(/```json\s*/g, '').replace(/```\s*/g, '');
-            
-            // Find JSON array boundaries
-            const jsonStartIndex = cleanResponse.indexOf('[');
-            const jsonEndIndex = cleanResponse.lastIndexOf(']');
-            
-            if (jsonStartIndex !== -1 && jsonEndIndex !== -1) {
-                const jsonString = cleanResponse.substring(jsonStartIndex, jsonEndIndex + 1);
-                questions = JSON.parse(jsonString);
-            } else {
-                throw new Error('No valid JSON array found in AI response');
-            }
-        } catch (parseError) {
-            console.error('Failed to parse AI response as JSON:', parseError);
-            console.error('Raw AI response:', textResponse);
-            throw new Error(`AI response could not be parsed: ${parseError.message}`);
-        }
+      let questions = [];
+      try {
+         let cleanResponse = textResponse.trim();
 
-        // Validate the generated questions
-        if (!Array.isArray(questions)) {
-            throw new Error('AI response is not an array');
-        }
+         cleanResponse = cleanResponse.replace(/```json\s*/g, '').replace(/```\s*/g, '');
 
-        if (questions.length === 0) {
-            throw new Error('AI did not generate any questions');
-        }
+         const jsonStartIndex = cleanResponse.indexOf('[');
+         const jsonEndIndex = cleanResponse.lastIndexOf(']');
 
-        // Filter and validate each question
-        const validQuestions = questions.filter((q, index) => {
-            if (!q.question || typeof q.question !== 'string' || q.question.trim().length === 0) {
-                console.warn(`Question ${index + 1}: Invalid or missing question text`);
-                return false;
-            }
-            
-            if (!Array.isArray(q.options) || q.options.length !== 4) {
-                console.warn(`Question ${index + 1}: Invalid options (must be array of 4)`);
-                return false;
-            }
-            
-            if (!q.correctAnswer || typeof q.correctAnswer !== 'string' || q.correctAnswer.trim().length === 0) {
-                console.warn(`Question ${index + 1}: Invalid or missing correct answer`);
-                return false;
-            }
-            
-            if (!q.options.includes(q.correctAnswer)) {
-                console.warn(`Question ${index + 1}: Correct answer not found in options`);
-                return false;
-            }
-            
-            // Set default difficulty if missing
-            if (!q.difficulty) {
-                q.difficulty = 'medium';
-            }
-            
-            return true;
-        });
+         if (jsonStartIndex !== -1 && jsonEndIndex !== -1) {
+            const jsonString = cleanResponse.substring(jsonStartIndex, jsonEndIndex + 1);
+            questions = JSON.parse(jsonString);
+         } else {
+            throw new Error('No valid JSON array found in AI response');
+         }
+      } catch (parseError) {
+         console.error('Failed to parse AI response as JSON:', parseError);
+         console.error('Raw AI response:', textResponse);
+         throw new Error(`AI response could not be parsed: ${parseError.message}`);
+      }
 
-        if (validQuestions.length === 0) {
-            throw new Error('No valid questions were generated by AI');
-        }
+      // Validate the generated questions
+      if (!Array.isArray(questions)) {
+         throw new Error('AI response is not an array');
+      }
 
-        // Log warning if fewer questions than requested
-        if (validQuestions.length < numberOfQuestions) {
-            console.warn(`AI generated ${validQuestions.length} valid questions, requested ${numberOfQuestions}`);
-        }
+      if (questions.length === 0) {
+         throw new Error('AI did not generate any questions');
+      }
 
-        // Return the requested number of questions (or fewer if that's all we got)
-        return validQuestions.slice(0, numberOfQuestions);
+      // Filter and validate each question
+      const validQuestions = questions.filter((q, index) => {
+         if (!q.question || typeof q.question !== 'string' || q.question.trim().length === 0) {
+            console.warn(`Question ${index + 1}: Invalid or missing question text`);
+            return false;
+         }
 
-    } catch (error) {
-        console.error('AI Question Generation Service Error:', error);
-        
-        if (error.message && error.message.includes('API key')) {
-            throw new Error('Invalid or missing Gemini API key. Please check your environment configuration.');
-        }
-        
-        if (error.message && error.message.includes('quota')) {
-            throw new Error('API quota exceeded. Please try again later or upgrade your plan.');
-        }
-        
-        throw new Error(`Failed to generate questions using AI: ${error.message}`);
-    }
+         if (!Array.isArray(q.options) || q.options.length !== 4) {
+            console.warn(`Question ${index + 1}: Invalid options (must be array of 4)`);
+            return false;
+         }
+
+         if (!q.correctAnswer || typeof q.correctAnswer !== 'string' || q.correctAnswer.trim().length === 0) {
+            console.warn(`Question ${index + 1}: Invalid or missing correct answer`);
+            return false;
+         }
+
+         if (!q.options.includes(q.correctAnswer)) {
+            console.warn(`Question ${index + 1}: Correct answer not found in options`);
+            return false;
+         }
+
+         if (!q.difficulty) {
+            q.difficulty = 'medium';
+         }
+
+         return true;
+      });
+
+      if (validQuestions.length === 0) {
+         throw new Error('No valid questions were generated by AI');
+      }
+
+      if (validQuestions.length < numberOfQuestions) {
+         console.warn(`AI generated ${validQuestions.length} valid questions, requested ${numberOfQuestions}`);
+      }
+
+      return validQuestions.slice(0, numberOfQuestions);
+
+   } catch (error) {
+      console.error('AI Question Generation Service Error:', error);
+
+      if (error.message && error.message.includes('API key')) {
+         throw new Error('Invalid or missing Gemini API key. Please check your environment configuration.');
+      }
+
+      if (error.message && error.message.includes('quota')) {
+         throw new Error('API quota exceeded. Please try again later or upgrade your plan.');
+      }
+
+      throw new Error(`Failed to generate questions using AI: ${error.message}`);
+   }
 };
 
 module.exports = { generateQuestionsAI };

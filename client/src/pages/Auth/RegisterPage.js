@@ -1,9 +1,8 @@
-// client/src/pages/Auth/RegisterPage.js
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { register } from '../../redux/actions/authActions';
-import axios from 'axios'; // For fetching courses
+import axios from 'axios';
 
 const RegisterPage = () => {
   const [role, setRole] = useState('student');
@@ -12,15 +11,13 @@ const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [message, setMessage] = useState(null); // For local messages like password mismatch
+  const [message, setMessage] = useState(null);
 
-  // Student-specific fields
   const [registrationNo, setRegistrationNo] = useState('');
   const [courseId, setCourseId] = useState('');
   const [currentSemester, setCurrentSemester] = useState('');
-  const [courses, setCourses] = useState([]); // To store fetched courses
+  const [courses, setCourses] = useState([]);
 
-  // Teacher-specific fields
   const [teacherId, setTeacherId] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -32,28 +29,16 @@ const RegisterPage = () => {
   const userRegister = useSelector((state) => state.userRegister);
   const { loading, error, success, userInfo } = userRegister;
 
-  // Fetch courses for student registration dropdown
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        // Note: This GET /api/courses route is protected.
-        // In a real app, if registration is fully public, this route might need to be public or
-        // you might fetch a limited list of course names/IDs via a public endpoint.
-        // For now, it's public after login, but for a new user, they aren't logged in.
-        // Temporarily, we can assume public access for course list or handle it after initial setup.
-        // Let's make it public for now on backend if needed, or get course list after user is logged in (not ideal for initial register).
-        // For current testing, assume you already have a Course ID.
-        // For now, let's fetch courses without auth token, assuming the API for courses list
-        // should be publicly accessible for registration purposes.
-        // Or, you can manually use a pre-existing Course ID for testing
-        const { data } = await axios.get('/api/courses'); // Assuming this is public or accessible
+        const { data } = await axios.get('/api/courses');
         setCourses(data);
         if (data.length > 0) {
-          setCourseId(data[0]._id); // Set default course
+          setCourseId(data[0]._id);
         }
       } catch (error) {
         console.error('Error fetching courses:', error);
-        // Handle error, e.g., display message
         setMessage('Error loading courses. Please try again later.');
       }
     };
@@ -63,18 +48,16 @@ const RegisterPage = () => {
   useEffect(() => {
     if (success) {
       if (role === 'student') {
-        navigate('/student/dashboard'); // Auto-login and redirect for students
+        navigate('/student/dashboard');
       } else if (role === 'teacher') {
         setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
-        // Optionally clear form or redirect to login after showing message
-        // navigate('/login');
       }
     }
   }, [navigate, success, role]);
 
   const submitHandler = (e) => {
     e.preventDefault();
-    setMessage(null); // Clear previous messages
+    setMessage(null);
 
     if (password !== confirmPassword) {
       setMessage('Passwords do not match');
@@ -99,7 +82,7 @@ const RegisterPage = () => {
       userData = {
         ...userData,
         teacherId,
-        contactEmail: contactEmail || email, // Use contactEmail if provided, else main email
+        contactEmail: contactEmail || email,
         phone,
         department,
       };

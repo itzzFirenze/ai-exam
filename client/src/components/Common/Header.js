@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { logout } from '../../redux/actions/authActions'; // Import the logout action
+import { logout } from '../../redux/actions/authActions';
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -11,7 +11,7 @@ const Header = () => {
 
   const logoutHandler = () => {
     dispatch(logout());
-    navigate('/login'); // Redirect to login page after logout
+    navigate('/login');
   };
 
   return (
@@ -28,7 +28,6 @@ const Header = () => {
       </Link>
       <nav>
         {userInfo ? (
-          // Logged in user menu
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <span style={{ marginRight: '15px' }}>
               Welcome, {userInfo.role === 'admin' ? 'Admin' : userInfo.profile.firstName || userInfo.email}!
@@ -49,7 +48,6 @@ const Header = () => {
             </button>
           </div>
         ) : (
-          // Not logged in links
           <div>
             <Link to="/login" style={{ color: '#fff', textDecoration: 'none', marginRight: '15px' }}>Login</Link>
             <Link to="/register" style={{ color: '#fff', textDecoration: 'none' }}>Register</Link>

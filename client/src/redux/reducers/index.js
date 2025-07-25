@@ -1,10 +1,13 @@
 import { combineReducers } from 'redux';
 import { userLoginReducer, userRegisterReducer } from './authReducer';
+import { userListReducer, userDeleteReducer, teacherVerifyReducer} from './userReducers';
 
 const rootReducer = combineReducers({
   userLogin: userLoginReducer,
   userRegister: userRegisterReducer,
-  // Add other reducers here as you create them (e.g., examList, examDetails, etc.)
+  userList: userListReducer,
+  userDelete: userDeleteReducer,
+  teacherVerify: teacherVerifyReducer,
 });
 
 export default rootReducer;

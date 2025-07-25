@@ -1,35 +1,34 @@
 const User = require('../models/User');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
-const Course = require('../models/Course'); // Might be needed for detailed student profiles
+const Course = require('../models/Course');
 
 // @desc    Get all users (Admin only)
 // @route   GET /api/users
 // @access  Private/Admin
 const getAllUsers = async (req, res) => {
     try {
-        // Find all users and populate their profiles.
-        // Using a conditional populate based on role for efficiency
-        const users = await User.find({})
-            .populate({
-                path: 'profile',
-                model: 'Student', // Specify model for 'student' role
-                match: { role: 'student' }, // Match role for populate (optional, but good for clarity)
-                populate: { // Nested populate for student's course
-                    path: 'course',
-                    model: 'Course'
-                }
-            })
-            .populate({
-                path: 'profile',
-                model: 'Teacher', // Specify model for 'teacher' role
-                match: { role: 'teacher' } // Match role for populate
-            })
-            .select('-password'); // Exclude passwords from the response
+        // Find all users first without populate
+        const users = await User.find({}).select('-password');
 
-        // Filter out users without a profile (if any, though our registration ensures it)
-        // or just present them as they are.
-        res.status(200).json(users);
+        // Manually populate profiles based on role
+        const populatedUsers = await Promise.all(
+            users.map(async (user) => {
+                const userObj = user.toObject();
+                
+                if (user.role === 'student') {
+                    const studentProfile = await Student.findById(user.profile).populate('course');
+                    userObj.profile = studentProfile;
+                } else if (user.role === 'teacher') {
+                    const teacherProfile = await Teacher.findById(user.profile);
+                    userObj.profile = teacherProfile;
+                }
+                
+                return userObj;
+            })
+        );
+
+        res.status(200).json(populatedUsers);
 
     } catch (error) {
         console.error(error);
@@ -37,34 +36,30 @@ const getAllUsers = async (req, res) => {
     }
 };
 
-
 // @desc    Get a single user by ID (Admin only)
 // @route   GET /api/users/:id
 // @access  Private/Admin
 const getUserById = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id)
-            .select('-password')
-            .populate({
-                path: 'profile',
-                model: 'Student',
-                match: { role: 'student' },
-                populate: {
-                    path: 'course',
-                    model: 'Course'
-                }
-            })
-            .populate({
-                path: 'profile',
-                model: 'Teacher',
-                match: { role: 'teacher' }
-            });
+        const user = await User.findById(req.params.id).select('-password');
 
-        if (user) {
-            res.status(200).json(user);
-        } else {
-            res.status(404).json({ message: 'User not found.' });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found.' });
         }
+
+        const userObj = user.toObject();
+
+        // Manually populate profile based on role
+        if (user.role === 'student') {
+            const studentProfile = await Student.findById(user.profile).populate('course');
+            userObj.profile = studentProfile;
+        } else if (user.role === 'teacher') {
+            const teacherProfile = await Teacher.findById(user.profile);
+            userObj.profile = teacherProfile;
+        }
+
+        res.status(200).json(userObj);
+
     } catch (error) {
         console.error(error);
         // Handle CastError for invalid IDs

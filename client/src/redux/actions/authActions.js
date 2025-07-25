@@ -43,9 +43,7 @@ export const login = (email, password) => async (dispatch) => {
 export const logout = () => (dispatch) => {
   localStorage.removeItem('userInfo');
   dispatch({ type: USER_LOGOUT });
-  // You might want to clear other states related to users or exams here
-  // For example, dispatch({ type: EXAM_CLEAR_STATE });
-  document.location.href = '/login'; // Redirect to login page
+  document.location.href = '/login';
 };
 
 // Register User (Student or Teacher)
@@ -75,11 +73,9 @@ export const register = (userData, role) => async (dispatch) => {
       payload: data,
     });
 
-    // For students, auto-login after successful registration (optional)
-    // For teachers, do NOT auto-login as they await verification
     if (role === 'student') {
       dispatch({
-        type: USER_LOGIN_SUCCESS, // Treat as login success for students
+        type: USER_LOGIN_SUCCESS,
         payload: data,
       });
       localStorage.setItem('userInfo', JSON.stringify(data));
