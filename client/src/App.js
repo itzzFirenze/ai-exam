@@ -10,6 +10,8 @@ import AdminDashboard from './pages/Admin/AdminDashboard';
 import TeacherDashboard from './pages/Teacher/TeacherDashboard';
 import StudentDashboard from './pages/Student/StudentDashboard';
 import AdminUserManagement from './pages/Admin/AdminUserManagement';
+import AdminCourseManagement from './pages/Admin/AdminCourseManagement';
+import AdminSubjectManagement from './pages/Admin/AdminSubjectManagement';
 
 function App() {
 
@@ -30,6 +32,8 @@ function App() {
                   <Route path="/admin/dashboard" element={<PrivateRoute roles={['admin']} />}>
                      <Route index element={<AdminDashboard />} />
                      <Route path="users" element={<AdminUserManagement />} />
+                     <Route path="courses" element={<AdminCourseManagement/>} />
+                     <Route path="subjects" element={<AdminSubjectManagement/>} />
                   </Route>
 
                   <Route path="/teacher/dashboard" element={<PrivateRoute roles={['teacher']} />}>

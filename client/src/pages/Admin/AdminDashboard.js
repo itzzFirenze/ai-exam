@@ -13,8 +13,8 @@ const AdminDashboard = () => {
       <p>This is the admin panel. Here you can manage users, courses, subjects, etc.</p>
       <ul>
         <li><Link to="/admin/dashboard/users">Manage Users</Link></li>
-        <li><Link to="/admin/courses">Manage Courses</Link></li>
-        <li><Link to="/admin/subjects">Manage Subjects</Link></li>
+        <li><Link to="/admin/dashboard/courses">Manage Courses</Link></li>
+        <li><Link to="/admin/dashboard/subjects">Manage Subjects</Link></li>
       </ul>
     </div>
   );
