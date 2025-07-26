@@ -46,49 +46,27 @@ const TeacherExamCreation = () => {
    const examDelete = useSelector((state) => state.examDelete);
    const { loading: loadingDelete, error: errorDelete, success: successDelete } = examDelete;
 
-   // Debug: Add console logs to understand the userInfo state
-   useEffect(() => {
-      console.log('UserLogin state:', userLogin);
-      console.log('UserInfo:', userInfo);
-      console.log('User loading:', userLoading);
-      if (userInfo) {
-         console.log('User role:', userInfo.role);
-         console.log('User verified:', userInfo.isVerified);
-         console.log('User profile:', userInfo.profile);
-      }
-   }, [userLogin, userInfo, userLoading]);
 
-   // Modified authentication check with better error handling
    useEffect(() => {
-      // Wait for user loading to complete
       if (userLoading) {
-         console.log('User is still loading...');
          return;
       }
 
-      // Check if user is logged in
       if (!userInfo) {
-         console.log('No userInfo found, redirecting to login');
          navigate('/login?message=please_login');
          return;
       }
 
-      // Check if user has the right role
       if (userInfo.role !== 'teacher') {
-         console.log('User is not a teacher, role:', userInfo.role);
          navigate('/login?message=unauthorized_role');
          return;
       }
 
-      // Check if user is verified (make this optional if causing issues)
       if (userInfo.isVerified === false) {
-         console.log('User is not verified');
          navigate('/login?message=pending_verification');
          return;
       }
 
-      // If all checks pass, load the data
-      console.log('All checks passed, loading data...');
       dispatch(listSubjects());
       dispatch(listQuestionSets());
       dispatch(listStudentProfiles());
@@ -96,7 +74,6 @@ const TeacherExamCreation = () => {
 
    }, [dispatch, navigate, userLoading, userInfo]);
 
-   // Use useMemo for filtered arrays
    const teacherAssignedSubjects = useMemo(() => {
       if (!userInfo?.profile?._id) return [];
       return subjects.filter(subject =>
@@ -113,7 +90,6 @@ const TeacherExamCreation = () => {
       );
    }, [questionSets, userInfo]);
 
-   // Set default selected subject/question set if available
    useEffect(() => {
       if (teacherAssignedSubjects.length > 0 && !selectedSubjectId) {
          setSelectedSubjectId(teacherAssignedSubjects[0]._id);
@@ -201,7 +177,6 @@ const TeacherExamCreation = () => {
       }
    }, [message]);
 
-   // Show loading while user authentication is being checked
    if (userLoading) {
       return <div>Loading...</div>;
    }
@@ -245,12 +220,12 @@ const TeacherExamCreation = () => {
                      <tr key={exam._id}>
                         <td>{exam.title}</td>
                         <td>
-                           {exam.subject // Check if subject is populated
+                           {exam.listSubjects
                               ? `${exam.subject.name} (${exam.subject.code})`
                               : 'N/A'}
                         </td>
                         <td>
-                           {exam.questionSet // Check if questionSet is populated
+                           {exam.questionSet
                               ? exam.questionSet.totalQuestions
                               : 'N/A'}
                         </td>
@@ -259,10 +234,9 @@ const TeacherExamCreation = () => {
                         <td>
                            {exam.assignedStudents && exam.assignedStudents.length > 0
                               ? exam.assignedStudents.map(s =>
-                                 // 's' here is already a Student Profile object (due to backend populate)
-                                 s.firstName // Check for firstName (if profile populated)
-                                    ? `${s.firstName} ${s.lastName} (${s.registrationNo || ''})` // Display name and regNo
-                                    : (s.user?.email || 'N/A') // Fallback to user email if profile name isn't there
+                                 s.firstName
+                                    ? `${s.firstName} ${s.lastName} (${s.registrationNo || ''})`
+                                    : (s.user?.email || 'N/A')
                               ).join(', ')
                               : 'None'}
                         </td>

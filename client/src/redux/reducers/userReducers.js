@@ -12,7 +12,6 @@ import {
    STUDENT_PROFILE_LIST_REQUEST,
    STUDENT_PROFILE_LIST_SUCCESS,
    STUDENT_PROFILE_LIST_FAIL,
-   STUDENT_PROFILE_LIST_RESET,
 } from '../constants/userConstants';
 
 export const userListReducer = (state = { users: [] }, action) => {

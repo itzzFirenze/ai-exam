@@ -18,7 +18,7 @@ const TeacherQuestionGeneration = () => {
    const [message, setMessage] = useState(null);
 
    const [showQuestionSetModal, setShowQuestionSetModal] = useState(false);
-   const [selectedQuestionSetId, setSelectedQuestionSetId] = useState(null); // Store ID instead of object
+   const [selectedQuestionSetId, setSelectedQuestionSetId] = useState(null);
    const [currentQuestionBeingEdited, setCurrentQuestionBeingEdited] = useState(null);
    const [editQuestionData, setEditQuestionData] = useState({
       text: '', options: [], correctAnswer: '', difficulty: ''
@@ -88,7 +88,6 @@ const TeacherQuestionGeneration = () => {
          setMessage('Operation successful!');
          dispatch(listQuestionSets());
          if (selectedQuestionSetId) {
-            // Refresh the detailed question set after update/delete
             dispatch(getQuestionSetDetails(selectedQuestionSetId));
          }
          setCurrentQuestionBeingEdited(null);
@@ -111,7 +110,6 @@ const TeacherQuestionGeneration = () => {
    };
 
    const openQuestionSetDetails = (setId) => {
-      console.log('Opening question set details for ID:', setId); // Debug log
       setSelectedQuestionSetId(setId);
       setShowQuestionSetModal(true);
       dispatch(getQuestionSetDetails(setId));
@@ -157,7 +155,6 @@ const TeacherQuestionGeneration = () => {
       }
    };
 
-   // Clear message after 5 seconds
    useEffect(() => {
       if (message) {
          const timer = setTimeout(() => setMessage(null), 5000);

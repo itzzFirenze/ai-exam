@@ -24,16 +24,7 @@ const TeacherRevaluationRequests = () => {
    const revaluationReview = useSelector((state) => state.revaluationReview);
    const { loading: loadingReview, error: errorReview, success: successReview } = revaluationReview;
 
-   // Add debug logging for revaluations data
-   useEffect(() => {
-      if (revaluations && revaluations.length > 0) {
-         console.log('DEBUG: Revaluations data received:', revaluations);
-         console.log('DEBUG: First revaluation item:', revaluations[0]);
-         console.log('DEBUG: Question text for first item:', revaluations[0]?.questionText);
-      }
-   }, [revaluations]);
 
-   // Fetch revaluation requests on load
    useEffect(() => {
       if (userInfo && userInfo.role === 'teacher' && userInfo.isVerified) {
          dispatch(listRevaluationRequests());
@@ -41,7 +32,6 @@ const TeacherRevaluationRequests = () => {
          navigate('/login?message=pending_verification');
       }
 
-      // Refetch requests after a successful review
       if (successReview) {
          setMessage('Revaluation reviewed successfully!');
          setShowReviewModal(false);
@@ -58,8 +48,6 @@ const TeacherRevaluationRequests = () => {
    }, [dispatch, navigate, userInfo, successReview, errorReview]);
 
    const openReviewModal = (request) => {
-      console.log('DEBUG: Opening review modal for request:', request);
-      console.log('DEBUG: Question text from request:', request.questionText);
 
       setCurrentRevaluation(request);
       setNewScore(request.originalScoreForQuestion !== undefined ? request.originalScoreForQuestion : '');

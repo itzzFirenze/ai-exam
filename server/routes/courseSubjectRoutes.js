@@ -19,7 +19,7 @@ const { authorizeRoles } = require('../middleware/roleMiddleware');
 const router = express.Router();
 
 // Public GET routes for courses
-router.route('/courses').get(protect, getAllCourses);
+router.route('/courses').get(getAllCourses);
 router.route('/courses/:id').get(protect, getCourseById);
 
 // Admin-only routes for courses

@@ -14,6 +14,22 @@ const Header = () => {
     navigate('/login');
   };
 
+  // Helper function to get display name
+  const getDisplayName = () => {
+    if (!userInfo) return '';
+    
+    if (userInfo.role === 'admin') {
+      return 'Admin';
+    }
+    
+    // Try different possible locations for the first name
+    return userInfo.profile?.firstName || 
+           userInfo.firstName || 
+           userInfo.name?.split(' ')[0] || 
+           userInfo.email?.split('@')[0] || 
+           'User';
+  };
+
   return (
     <header style={{
       background: '#333',
@@ -30,7 +46,7 @@ const Header = () => {
         {userInfo ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <span style={{ marginRight: '15px' }}>
-              Welcome, {userInfo.role === 'admin' ? 'Admin' : userInfo.profile.firstName || userInfo.email}!
+              Welcome, {getDisplayName()}!
             </span>
             {userInfo.role === 'admin' && <Link to="/admin/dashboard" style={{ color: '#fff', textDecoration: 'none', marginRight: '15px' }}>Admin Dashboard</Link>}
             {userInfo.role === 'teacher' && userInfo.isVerified && <Link to="/teacher/dashboard" style={{ color: '#fff', textDecoration: 'none', marginRight: '15px' }}>Teacher Dashboard</Link>}

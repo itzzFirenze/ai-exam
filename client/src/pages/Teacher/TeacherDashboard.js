@@ -14,7 +14,7 @@ const TeacherDashboard = () => {
       <ul>
         <li><Link to="/teacher/dashboard/question-generation">Generate Questions</Link></li>
         <li><Link to="/teacher/dashboard/exam-creation">Create Exam</Link></li>
-        <li><Link to="/teacher/my-exams">My Exams</Link></li>
+        <li><Link to="/teacher/dashboard/my-exams">My Exams</Link></li>
         <li><Link to="/teacher/dashboard/revaluation-requests">Revaluation Requests</Link></li>
       </ul>
     </div>
