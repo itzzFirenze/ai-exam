@@ -1,8 +1,11 @@
 import { combineReducers } from 'redux';
 import { userLoginReducer, userRegisterReducer } from './authReducer';
-import { userListReducer, userDeleteReducer, teacherVerifyReducer } from './userReducers';
+import { userListReducer, userDeleteReducer, teacherVerifyReducer, studentProfileListReducer } from './userReducers';
 import { courseListReducer, courseCreateReducer, courseUpdateReducer, courseDeleteReducer } from './courseReducers';
 import { subjectListReducer, subjectCreateReducer, subjectUpdateReducer, subjectDeleteReducer, subjectAssignTeacherReducer, subjectRemoveTeacherReducer } from './subjectReducers';
+import { questionGenerateReducer, questionSetListReducer, questionSetDetailsReducer, questionUpdateReducer, questionDeleteReducer } from './questionReducers';
+import { examListMyReducer, examAttemptCreateReducer, examAttemptDetailsReducer, examCreateReducer, examDetailsReducer, examUpdateReducer, examAttemptListMyReducer, examDeleteReducer } from './examReducers';
+import { revaluationListReducer, revaluationReviewReducer, revaluationApplyReducer } from './revaluationReducers';
 
 
 const rootReducer = combineReducers({
@@ -11,6 +14,7 @@ const rootReducer = combineReducers({
    userList: userListReducer,
    userDelete: userDeleteReducer,
    teacherVerify: teacherVerifyReducer,
+   studentProfileList: studentProfileListReducer,
    courseList: courseListReducer,
    courseCreate: courseCreateReducer,
    courseUpdate: courseUpdateReducer,
@@ -21,6 +25,22 @@ const rootReducer = combineReducers({
    subjectDelete: subjectDeleteReducer,
    subjectAssignTeacher: subjectAssignTeacherReducer,
    subjectRemoveTeacher: subjectRemoveTeacherReducer,
+   questionGenerate: questionGenerateReducer,
+   questionSetList: questionSetListReducer,
+   questionSetDetails: questionSetDetailsReducer,
+   questionUpdate: questionUpdateReducer,
+   questionDelete: questionDeleteReducer,
+   examListMy: examListMyReducer,
+   examCreate: examCreateReducer,
+   examDetails: examDetailsReducer,
+   examUpdate: examUpdateReducer,
+   examDelete: examDeleteReducer,
+   examAttemptCreate: examAttemptCreateReducer,
+   examAttemptListMy: examAttemptListMyReducer,
+   examAttemptDetails: examAttemptDetailsReducer,
+   revaluationList: revaluationListReducer,
+   revaluationReview: revaluationReviewReducer,
+   revaluationApply: revaluationApplyReducer
 });
 
 export default rootReducer;

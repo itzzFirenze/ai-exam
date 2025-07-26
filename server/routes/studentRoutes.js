@@ -15,12 +15,11 @@ const router = express.Router();
 router.use(protect);
 router.use(authorizeRoles('student'));
 
-// Student's specific exam routes
-router.get('/exams', getAllocatedExams); // GET all exams allocated to the student
-router.get('/exams/:examId', getExamForStudent); // GET a specific exam for the student to take
-router.post('/exams/:examId/submit', submitExamAttempt); // POST student's exam attempt
-router.get('/results', getStudentResults); // GET all past exam results
-router.get('/results/:attemptId', getStudentResultById); // GET details of a specific exam result
-router.post('/results/:attemptId/revaluate', applyForRevaluation); // POST to apply for revaluation
+router.get('/exams', getAllocatedExams);
+router.get('/exams/:examId', getExamForStudent);
+router.post('/exams/:examId/submit', submitExamAttempt);
+router.get('/results', getStudentResults);
+router.get('/results/:attemptId', getStudentResultById);
+router.post('/results/:attemptId/revaluate', applyForRevaluation);
 
 module.exports = router;

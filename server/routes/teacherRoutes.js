@@ -8,8 +8,11 @@ const {
    updateQuestionInSet,
    deleteQuestionFromSet,
    createExam,
+   deleteExam,
    getRevaluationRequestsForTeacher,
-   reviewStudentRevaluation
+   reviewStudentRevaluation,
+   listMyExams,
+   getAllStudentProfiles 
 } = require('../controllers/teacherController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -37,7 +40,7 @@ const upload = multer({
       }
    },
    limits: {
-      fileSize: 1024 * 1024 * 5 // 5 MB file size limit
+      fileSize: 1024 * 1024 * 5
    }
 });
 
@@ -50,12 +53,15 @@ router.post(
    upload.single('pdfNotes'),
    uploadNotesAndGenerateQuestions
 );
+router.get('/students/all-profiles', getAllStudentProfiles);
 router.get('/question-sets', getTeacherQuestionSets);
 router.get('/question-sets/:setId', getQuestionSetById);
 router.put('/question-sets/:setId/questions/:questionId', updateQuestionInSet);
 router.delete('/question-sets/:setId/questions/:questionId', deleteQuestionFromSet);
 router.post('/exams', createExam);
-router.get('/revaluations', getRevaluationRequestsForTeacher); // GET all relevant revaluation requests
-router.put('/revaluations/:revaluationId/review', reviewStudentRevaluation); // PUT to review a specific revaluation request
+router.get('/my-exams', listMyExams);
+router.delete('/exams/:examId', deleteExam);
+router.get('/revaluations', getRevaluationRequestsForTeacher);
+router.put('/revaluations/:revaluationId/review', reviewStudentRevaluation);
 
 module.exports = router;

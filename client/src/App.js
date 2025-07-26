@@ -12,6 +12,9 @@ import StudentDashboard from './pages/Student/StudentDashboard';
 import AdminUserManagement from './pages/Admin/AdminUserManagement';
 import AdminCourseManagement from './pages/Admin/AdminCourseManagement';
 import AdminSubjectManagement from './pages/Admin/AdminSubjectManagement';
+import TeacherQuestionGeneration from './pages/Teacher/TeacherQuestionGeneration';
+import TeacherExamCreation from './pages/Teacher/TeacherExamCreation';
+import TeacherRevaluationRequests from './pages/Teacher/TeacherRevaluationRequests';
 
 function App() {
 
@@ -32,16 +35,20 @@ function App() {
                   <Route path="/admin/dashboard" element={<PrivateRoute roles={['admin']} />}>
                      <Route index element={<AdminDashboard />} />
                      <Route path="users" element={<AdminUserManagement />} />
-                     <Route path="courses" element={<AdminCourseManagement/>} />
-                     <Route path="subjects" element={<AdminSubjectManagement/>} />
+                     <Route path="courses" element={<AdminCourseManagement />} />
+                     <Route path="subjects" element={<AdminSubjectManagement />} />
                   </Route>
 
                   <Route path="/teacher/dashboard" element={<PrivateRoute roles={['teacher']} />}>
-                     <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
+                     <Route index element={<TeacherDashboard />} />
+                     <Route path="question-generation" element={<TeacherQuestionGeneration />} />
+                     <Route path="exam-creation" element={<TeacherExamCreation />} />
+                     <Route path="revaluation-requests" element={<TeacherRevaluationRequests />} />
                   </Route>
 
                   <Route path="/student/dashboard" element={<PrivateRoute roles={['student']} />}>
                      <Route path="/student/dashboard" element={<StudentDashboard />} />
+
                   </Route>
                </Routes>
             </main>

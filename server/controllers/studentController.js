@@ -270,93 +270,152 @@ const getStudentResultById = async (req, res) => {
 // @route   POST /api/students/results/:attemptId/revaluate
 // @access  Private/Student
 const applyForRevaluation = async (req, res) => {
-    const { attemptId } = req.params;
-    const { requestDescription, questionInAttemptId } = req.body; // No studentAnswerSelected here yet!
-    const studentProfileId = req.user.profile._id;
+   const { attemptId } = req.params;
+   const { requestDescription, questionInAttemptId } = req.body;
+   const studentProfileId = req.user.profile._id;
 
-    if (!requestDescription || requestDescription.trim().length === 0) {
-        return res.status(400).json({ message: 'Revaluation request description is required.' });
-    }
+   if (!requestDescription || requestDescription.trim().length === 0) {
+      return res.status(400).json({ message: 'Revaluation request description is required.' });
+   }
 
-    try {
-        // 1. Find the exam attempt and ensure it belongs to the student
-        const attempt = await ExamAttempt.findOne({ _id: attemptId, student: studentProfileId });
+   if (!questionInAttemptId) {
+      return res.status(400).json({ message: 'For revaluation, please specify a question ID within the attempt to review.' });
+   }
 
-        if (!attempt) {
-            return res.status(404).json({ message: 'Exam attempt not found or you do not have access.' });
-        }
+   try {
+      const attempt = await ExamAttempt.findOne({ _id: attemptId, student: studentProfileId })
+         .populate('answers.question');
 
-        // 2. Check if a revaluation is already pending or completed for this attempt
-        const existingRevaluation = await Revaluation.findOne({ examAttempt: attemptId });
+      if (!attempt) {
+         return res.status(404).json({ message: 'Exam attempt not found or you do not have access.' });
+      }
 
-        if (existingRevaluation) {
-            if (existingRevaluation.status === 'pending' || existingRevaluation.status === 'in_review') {
-                return res.status(400).json({ message: 'A revaluation request is already pending or in review for this attempt.' });
-            } else if (existingRevaluation.status === 'completed') {
-                return res.status(400).json({ message: 'This attempt has already been revaluated.' });
+      const answerForQuestion = attempt.answers.find(ans =>
+         ans.question._id.toString() === questionInAttemptId.toString()
+      );
+
+      if (!answerForQuestion) {
+         return res.status(400).json({ message: 'The specified question ID is not part of this exam attempt.' });
+      }
+
+      const allRevaluationsForQuestion = await Revaluation.find({
+         questionInAttempt: questionInAttemptId
+      });
+
+      const allRevaluationsForStudent = await Revaluation.find({
+         student: studentProfileId
+      });
+
+      const existingRevaluation = await Revaluation.findOne({
+         questionInAttempt: questionInAttemptId,
+         student: studentProfileId
+      });
+
+
+      if (existingRevaluation) {
+
+         const statusMessages = {
+            'pending': 'You have already submitted a revaluation request for this question and it is pending.',
+            'in_review': 'You have already submitted a revaluation request for this question and it is currently being reviewed.',
+            'completed': 'You have already submitted a revaluation request for this question and it has been completed.',
+            'rejected': 'You have already submitted a revaluation request for this question and it was rejected.'
+         };
+
+         return res.status(400).json({
+            message: statusMessages[existingRevaluation.status] || 'You have already submitted a revaluation request for this question.',
+            currentStatus: existingRevaluation.status,
+            existingRequestId: existingRevaluation._id,
+            debug: {
+               questionInAttemptId: questionInAttemptId,
+               studentProfileId: studentProfileId.toString(),
+               existingRevaluation: {
+                  questionInAttempt: existingRevaluation.questionInAttempt.toString(),
+                  student: existingRevaluation.student.toString()
+               }
             }
-        }
+         });
+      }
 
-        let targetQuestionId = null;
-        let studentAnswerForReval = ''; // Initialize variable for the student's answer
+      const revaluationData = {
+         examAttempt: attempt._id,
+         student: studentProfileId,
+         requestedBy: req.user._id,
+         requestDescription: requestDescription.trim(),
+         questionInAttempt: questionInAttemptId,
+         studentAnswerSelected: answerForQuestion.selectedOption || answerForQuestion.studentSelectedOption,
+         originalScoreForQuestion: answerForQuestion.scoreEarned || 0,
+      };
 
-        if (questionInAttemptId) {
-            const answerForQuestion = attempt.answers.find(ans => ans.question.toString() === questionInAttemptId);
-            if (!answerForQuestion) {
-                return res.status(400).json({ message: 'The specified question ID is not part of this exam attempt.' });
+      const revaluationRequest = await Revaluation.create(revaluationData);
+
+      const existingRevaluationsForAttempt = await Revaluation.countDocuments({
+         examAttempt: attempt._id,
+         student: studentProfileId
+      });
+
+      if (existingRevaluationsForAttempt === 1) {
+         attempt.isRevaluationRequested = true;
+         await attempt.save();
+      }
+
+      res.status(201).json({
+         message: 'Revaluation request submitted successfully.',
+         revaluationRequest,
+      });
+
+   } catch (error) {
+      console.error('Error applying for revaluation:', error);
+
+      if (error.code === 11000) {
+         return res.status(400).json({
+            message: 'You have already submitted a revaluation request for this question.',
+            debug: {
+               error: error.message,
+               keyPattern: error.keyPattern,
+               keyValue: error.keyValue
             }
-            targetQuestionId = questionInAttemptId;
-            studentAnswerForReval = answerForQuestion.studentSelectedOption; // Get the student's original answer
-        } else {
-            // If no specific question is provided, and `studentAnswerSelected` is required by schema,
-            // we'll have a problem. For now, let's assume revaluation is always per-question,
-            // or the frontend always sends at least the first question's answer if it's overall.
-            // Or you could make studentAnswerSelected optional in schema if no questionInAttemptId.
-            // For simplicity here, if no specific question, we'll mark the overall first question's answer.
-            // A better approach might be to make studentAnswerSelected not required if questionInAttemptId is null.
-            // Let's ensure studentAnswerSelected is passed for the specific question.
-            return res.status(400).json({ message: 'For revaluation, please specify a question ID within the attempt to review.' });
-            // Alternatively, remove required from studentAnswerSelected in the model if reval can be general.
-            // For now, let's assume it MUST be per question.
-        }
+         });
+      }
 
-        // 3. Create the Revaluation request
-        const revaluationRequest = await Revaluation.create({
-            examAttempt: attempt._id,
-            student: studentProfileId,
-            requestedBy: req.user._id,
-            requestDescription,
-            questionInAttempt: targetQuestionId,
-            studentAnswerSelected: studentAnswerForReval, // <--- PASS THE STUDENT'S ORIGINAL ANSWER HERE
-            originalScoreForQuestion: targetQuestionId ? (attempt.answers.find(ans => ans.question.toString() === targetQuestionId)?.scoreEarned || 0) : undefined,
-        });
+      if (error.name === 'CastError') {
+         return res.status(400).json({ message: 'Invalid attempt ID or question ID format.' });
+      }
 
-        // 4. Update the ExamAttempt to mark that revaluation is requested
-        attempt.isRevaluationRequested = true;
-        attempt.revaluationRequest = revaluationRequest._id;
-        await attempt.save();
+      res.status(500).json({ message: 'Server error submitting revaluation request.' });
+   }
+};
 
-        res.status(201).json({
-            message: 'Revaluation request submitted successfully.',
-            revaluationRequest,
-        });
+// Additional helper function to get all revaluations for an exam attempt
+const getRevaluationsForAttempt = async (req, res) => {
+   const { attemptId } = req.params;
+   const studentProfileId = req.user.profile._id;
 
-    } catch (error) {
-        console.error('Error applying for revaluation:', error);
-        if (error.name === 'CastError') {
-            return res.status(400).json({ message: 'Invalid attempt ID or question ID format.' });
-        }
-        res.status(500).json({ message: 'Server error submitting revaluation request.' });
-    }
+   try {
+      const revaluations = await Revaluation.find({
+         examAttempt: attemptId,
+         student: studentProfileId
+      }).populate('questionInAttempt').sort({ requestDate: -1 });
+
+      res.status(200).json({
+         message: 'Revaluations retrieved successfully.',
+         revaluations,
+         count: revaluations.length
+      });
+
+   } catch (error) {
+      console.error('Error getting revaluations for attempt:', error);
+      res.status(500).json({ message: 'Server error retrieving revaluations.' });
+   }
 };
 
 
-// Export all functions
+
 module.exports = {
    getAllocatedExams,
    getExamForStudent,
    submitExamAttempt,
    getStudentResults,
    getStudentResultById,
-   applyForRevaluation
+   applyForRevaluation,
+   getRevaluationsForAttempt
 };

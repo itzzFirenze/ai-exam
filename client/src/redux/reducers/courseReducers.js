@@ -16,6 +16,7 @@ import {
    COURSE_DELETE_FAIL,
 } from '../constants/courseConstants';
 
+// Course list reducer
 export const courseListReducer = (state = { courses: [] }, action) => {
    switch (action.type) {
       case COURSE_LIST_REQUEST:
@@ -31,6 +32,7 @@ export const courseListReducer = (state = { courses: [] }, action) => {
    }
 };
 
+// Course create reducer
 export const courseCreateReducer = (state = {}, action) => {
    switch (action.type) {
       case COURSE_CREATE_REQUEST:
@@ -46,6 +48,7 @@ export const courseCreateReducer = (state = {}, action) => {
    }
 };
 
+// Course update reducer
 export const courseUpdateReducer = (state = { course: {} }, action) => {
    switch (action.type) {
       case COURSE_UPDATE_REQUEST:
@@ -61,6 +64,7 @@ export const courseUpdateReducer = (state = { course: {} }, action) => {
    }
 };
 
+// Course delete reducer
 export const courseDeleteReducer = (state = {}, action) => {
    switch (action.type) {
       case COURSE_DELETE_REQUEST:
