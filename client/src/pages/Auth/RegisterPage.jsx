@@ -5,185 +5,615 @@ import { register } from '../../redux/actions/authActions';
 import axios from 'axios';
 
 const RegisterPage = () => {
-  const [role, setRole] = useState('student');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [message, setMessage] = useState(null);
+   const [role, setRole] = useState('student');
+   const [firstName, setFirstName] = useState('');
+   const [lastName, setLastName] = useState('');
+   const [email, setEmail] = useState('');
+   const [password, setPassword] = useState('');
+   const [confirmPassword, setConfirmPassword] = useState('');
+   const [showPassword, setShowPassword] = useState(false);
+   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+   const [message, setMessage] = useState(null);
 
-  const [registrationNo, setRegistrationNo] = useState('');
-  const [courseId, setCourseId] = useState('');
-  const [currentSemester, setCurrentSemester] = useState('');
-  const [courses, setCourses] = useState([]);
+   const [registrationNo, setRegistrationNo] = useState('');
+   const [courseId, setCourseId] = useState('');
+   const [currentSemester, setCurrentSemester] = useState('');
+   const [courses, setCourses] = useState([]);
 
-  const [teacherId, setTeacherId] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [department, setDepartment] = useState('');
+   const [teacherId, setTeacherId] = useState('');
+   const [contactEmail, setContactEmail] = useState('');
+   const [phone, setPhone] = useState('');
+   const [department, setDepartment] = useState('');
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+   const dispatch = useDispatch();
+   const navigate = useNavigate();
 
-  const userRegister = useSelector((state) => state.userRegister);
-  const { loading, error, success, userInfo } = userRegister;
+   const userRegister = useSelector((state) => state.userRegister);
+   const { loading, error, success } = userRegister;
 
-  useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        const { data } = await axios.get('/api/courses');
-        setCourses(data);
-        if (data.length > 0) {
-          setCourseId(data[0]._id);
-        }
-      } catch (error) {
-        console.error('Error fetching courses:', error);
-        setMessage('Error loading courses. Please try again later.');
+   useEffect(() => {
+      const fetchCourses = async () => {
+         try {
+            const { data } = await axios.get('/api/courses');
+            setCourses(data);
+            if (data.length > 0) {
+               setCourseId(data[0]._id);
+            }
+         } catch (error) {
+            console.error('Error fetching courses:', error);
+            setMessage('Error loading courses. Please try again later.');
+         }
+      };
+      fetchCourses();
+   }, []);
+
+   useEffect(() => {
+      if (success) {
+         if (role === 'student') {
+            navigate('/student/dashboard');
+         } else if (role === 'teacher') {
+            setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
+         }
       }
-    };
-    fetchCourses();
-  }, []);
+   }, [navigate, success, role]);
 
-  useEffect(() => {
-    if (success) {
+   const submitHandler = (e) => {
+      e.preventDefault();
+      setMessage(null);
+
+      if (password !== confirmPassword) {
+         setMessage('Passwords do not match');
+         return;
+      }
+
+      let userData = {
+         firstName,
+         lastName,
+         email,
+         password,
+      };
+
       if (role === 'student') {
-        navigate('/student/dashboard');
+         userData = {
+            ...userData,
+            registrationNo,
+            courseId,
+            currentSemester: Number(currentSemester),
+         };
       } else if (role === 'teacher') {
-        setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
+         userData = {
+            ...userData,
+            teacherId,
+            contactEmail: contactEmail || email,
+            phone,
+            department,
+         };
       }
-    }
-  }, [navigate, success, role]);
 
-  const submitHandler = (e) => {
-    e.preventDefault();
-    setMessage(null);
+      dispatch(register(userData, role));
+   };
 
-    if (password !== confirmPassword) {
-      setMessage('Passwords do not match');
-      return;
-    }
+   return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+         {/* Animated background blobs */}
+         <div className="absolute inset-0">
+            <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
+            <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
+            <div className="absolute bottom-0 right-20 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-6000"></div>
+         </div>
 
-    let userData = {
-      firstName,
-      lastName,
-      email,
-      password,
-    };
+         {/* Grid pattern overlay */}
+         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:60px_60px]"></div>
 
-    if (role === 'student') {
-      userData = {
-        ...userData,
-        registrationNo,
-        courseId,
-        currentSemester: Number(currentSemester),
-      };
-    } else if (role === 'teacher') {
-      userData = {
-        ...userData,
-        teacherId,
-        contactEmail: contactEmail || email,
-        phone,
-        department,
-      };
-    }
+         {/* Main content */}
+         <div className="relative z-10 container mx-auto px-6 py-12 flex items-center justify-center min-h-screen">
+            <div className="w-full max-w-2xl">
+               {/* Header */}
+               <div className="text-center mb-8">
+                  <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent">
+                     Create Account
+                  </h1>
+                  <p className="text-gray-300 text-lg">
+                     Join our learning platform
+                  </p>
+               </div>
 
-    dispatch(register(userData, role));
-  };
+               {/* Register Form Card */}
+               <div className="relative group">
+                  {/* Glassmorphism card */}
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
+                     {/* Animated border */}
+                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
 
-  return (
-    <div>
-      <h2>Register</h2>
-      {message && <p style={{ color: message.includes('match') ? 'red' : 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      {loading && <p>Loading...</p>}
-      <form onSubmit={submitHandler}>
-        <div>
-          <label htmlFor="role">Register as:</label>
-          <select id="role" name="role" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="student">Student</option>
-            <option value="teacher">Teacher</option>
-          </select>
-        </div>
+                     {/* Success/Error Messages */}
+                     {message && (
+                        <div className={`mb-6 p-4 backdrop-blur-sm border rounded-2xl ${message.includes('match') || message.includes('Error')
+                           ? 'bg-gradient-to-r from-red-500/20 to-pink-500/20 border-red-400/30'
+                           : 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 border-green-400/30'
+                           }`}>
+                           <div className="flex items-center space-x-3">
+                              <img
+                                 src={message.includes('match') || message.includes('Error') ? "/icons/alert.svg" : "/icons/success.svg"}
+                                 alt="Status"
+                                 className={`w-5 h-5 ${message.includes('match') || message.includes('Error') ? 'text-red-400' : 'text-green-400'}`}
+                              />
+                              <p className={`font-medium ${message.includes('match') || message.includes('Error') ? 'text-red-300' : 'text-green-300'}`}>
+                                 {message}
+                              </p>
+                           </div>
+                        </div>
+                     )}
 
-        <div>
-          <label htmlFor="firstName">First Name:</label>
-          <input type="text" id="firstName" name="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="lastName">Last Name:</label>
-          <input type="text" id="lastName" name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="email">Email:</label>
-          <input type="email" id="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="password">Password:</label>
-          <input type="password" id="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </div>
-        <div>
-          <label htmlFor="confirmPassword">Confirm Password:</label>
-          <input type="password" id="confirmPassword" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-        </div>
+                     {error && (
+                        <div className="mb-6 p-4 bg-gradient-to-r from-red-500/20 to-pink-500/20 backdrop-blur-sm border border-red-400/30 rounded-2xl">
+                           <div className="flex items-center space-x-3">
+                              <img src="/icons/alert.svg" alt="Error" className="w-5 h-5 text-red-400" />
+                              <p className="text-red-300 font-medium">{error}</p>
+                           </div>
+                        </div>
+                     )}
 
-        {role === 'student' && (
-          <>
-            <div>
-              <label htmlFor="registrationNo">Registration No.:</label>
-              <input type="text" id="registrationNo" name="registrationNo" value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} required />
+                     {/* Role Selection Buttons */}
+                     <div className="mb-8">
+                        <label className="block text-sm font-medium text-gray-300 text-left mb-4">
+                           Register as:
+                        </label>
+                        <div className="flex gap-4">
+                           <button
+                              type="button"
+                              onClick={() => setRole('student')}
+                              className={`flex-1 px-6 py-4 cursor-pointer rounded-xl font-semibold transition-all duration-300 border-2 ${role === 'student'
+                                 ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400/50 text-cyan-300 shadow-lg shadow-cyan-500/25'
+                                 : 'bg-white/5 border-white/20 text-gray-300 hover:border-cyan-400/30 hover:text-cyan-400'
+                                 }`}
+                           >
+                              <div className="flex items-center justify-center space-x-2">
+                                 <img
+                                    src="/icons/student.svg"
+                                    alt="Student"
+                                    className={`w-5 h-5 transition duration-300 ${role === 'student' ? 'invert brightness-0' : 'invert-0'}`}
+                                 />
+                                 <span>Student</span>
+                              </div>
+                           </button>
+                           <button
+                              type="button"
+                              onClick={() => setRole('teacher')}
+                              className={`flex-1 px-6 py-4 cursor-pointer rounded-xl font-semibold transition-all duration-300 border-2 ${role === 'teacher'
+                                 ? 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 border-purple-400/50 text-purple-300 shadow-lg shadow-purple-500/25'
+                                 : 'bg-white/5 border-white/20 text-gray-300 hover:border-purple-400/30 hover:text-purple-400'
+                                 }`}
+                           >
+                              <div className="flex items-center justify-center space-x-2">
+                                 <img
+                                    src="/icons/teacher.svg"
+                                    alt="Teacher"
+                                    className={`w-5 h-5 transition duration-300 ${role === 'teacher' ? 'invert brightness-0' : 'invert-0'}`} />
+                                 <span>Teacher</span>
+                              </div>
+                           </button>
+                        </div>
+                     </div>
+
+                     {/* Registration Form */}
+                     <form onSubmit={submitHandler} className="space-y-6">
+                        {/* Name Fields Row */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                           {/* First Name */}
+                           <div className="space-y-2 group/first">
+                              <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 text-left">
+                                 First Name
+                              </label>
+                              <div className="relative">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <img
+                                       src="/icons/user.svg"
+                                       alt="User"
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/first:invert group-focus-within/first:brightness-0" />
+                                 </div>
+                                 <input
+                                    type="text"
+                                    id="firstName"
+                                    name="firstName"
+                                    value={firstName}
+                                    onChange={(e) => setFirstName(e.target.value)}
+                                    required
+                                    className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                    placeholder="Enter first name"
+                                 />
+                              </div>
+                           </div>
+
+                           {/* Last Name */}
+                           <div className="space-y-2 group/last">
+                              <label htmlFor="lastName" className="block text-sm font-medium text-gray-300 text-left">
+                                 Last Name
+                              </label>
+                              <div className="relative">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <img
+                                       src="/icons/user.svg"
+                                       alt="User"
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/last:invert group-focus-within/last:brightness-0" />
+                                 </div>
+                                 <input
+                                    type="text"
+                                    id="lastName"
+                                    name="lastName"
+                                    value={lastName}
+                                    onChange={(e) => setLastName(e.target.value)}
+                                    required
+                                    className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                    placeholder="Enter last name"
+                                 />
+                              </div>
+                           </div>
+                        </div>
+
+                        {/* Email Input */}
+                        <div className="space-y-2 group/email">
+                           <label htmlFor="email" className="block text-sm font-medium text-gray-300 text-left">
+                              Email Address
+                           </label>
+                           <div className="relative">
+                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                 <img
+                                    src="/icons/email.svg"
+                                    alt="Email"
+                                    className="w-5 h-5 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0" />
+                              </div>
+                              <input
+                                 type="email"
+                                 id="email"
+                                 name="email"
+                                 value={email}
+                                 onChange={(e) => setEmail(e.target.value)}
+                                 required
+                                 className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                 placeholder="Enter your email"
+                              />
+                           </div>
+                        </div>
+
+                        {/* Password Fields Row */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                           {/* Password Input */}
+                           <div className="space-y-2 group/pword">
+                              <label htmlFor="password" className="block text-sm font-medium text-gray-300 text-left">
+                                 Password
+                              </label>
+                              <div className="relative">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <img
+                                       src="/icons/password.svg"
+                                       alt="Password"
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword:invert group-focus-within/pword:brightness-0" />
+                                 </div>
+                                 <input
+                                    type={showPassword ? "text" : "password"}
+                                    id="password"
+                                    name="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    className="w-full pl-10 pr-12 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                    placeholder="Enter password"
+                                 />
+                                 <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors cursor-pointer"
+                                 >
+                                    {showPassword ? (
+                                       <img src="/icons/hidden.svg" alt="Hide Password" className="w-5 h-5" />
+                                    ) : (
+                                       <img src="/icons/eye.svg" alt="Show Password" className="w-5 h-5" />
+                                    )}
+                                 </button>
+                              </div>
+                           </div>
+
+                           {/* Confirm Password Input */}
+                           <div className="space-y-2 group/pword2">
+                              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300 text-left">
+                                 Confirm Password
+                              </label>
+                              <div className="relative">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <img
+                                       src="/icons/password.svg"
+                                       alt="Password"
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword2:invert group-focus-within/pword2:brightness-0" />
+                                 </div>
+                                 <input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    required
+                                    className="w-full pl-10 pr-12 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                    placeholder="Confirm password"
+                                 />
+                                 <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors cursor-pointer"
+                                 >
+                                    {showConfirmPassword ? (
+                                       <img src="/icons/hidden.svg" alt="Hide Password" className="w-5 h-5" />
+                                    ) : (
+                                       <img src="/icons/eye.svg" alt="Show Password" className="w-5 h-5" />
+                                    )}
+                                 </button>
+                              </div>
+                           </div>
+                        </div>
+
+                        {/* Role-specific Fields */}
+                        {role === 'student' && (
+                           <>
+                              {/* Student Fields Row */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                 {/* Registration Number */}
+                                 <div className="space-y-2 group/reg">
+                                    <label htmlFor="registrationNo" className="block text-sm font-medium text-gray-300 text-left">
+                                       Registration No.
+                                    </label>
+                                    <div className="relative">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                          <img
+                                             src="/icons/id-card.svg"
+                                             alt="ID"
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/reg:invert group-focus-within/reg:brightness-0" />
+                                       </div>
+                                       <input
+                                          type="text"
+                                          id="registrationNo"
+                                          name="registrationNo"
+                                          value={registrationNo}
+                                          onChange={(e) => setRegistrationNo(e.target.value)}
+                                          required
+                                          className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                          placeholder="Enter registration no."
+                                       />
+                                    </div>
+                                 </div>
+
+                                 {/* Current Semester */}
+                                 <div className="space-y-2 group/sem">
+                                    <label htmlFor="currentSemester" className="block text-sm font-medium text-gray-300 text-left">
+                                       Current Semester
+                                    </label>
+                                    <div className="relative">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                          <img
+                                             src="/icons/calendar.svg"
+                                             alt="Semester"
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/sem:invert group-focus-within/sem:brightness-0" />
+                                       </div>
+                                       <input
+                                          type="number"
+                                          id="currentSemester"
+                                          name="currentSemester"
+                                          value={currentSemester}
+                                          onChange={(e) => setCurrentSemester(e.target.value)}
+                                          required
+                                          min="1"
+                                          className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                          placeholder="Enter semester"
+                                       />
+                                    </div>
+                                 </div>
+                              </div>
+
+                              {/* Course Selection */}
+                              <div className="space-y-2 group/course">
+                                 <label htmlFor="course" className="block text-sm font-medium text-gray-300 text-left">
+                                    Course
+                                 </label>
+                                 <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                       <img
+                                          src="/icons/course.svg"
+                                          alt="Course"
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/course:invert group-focus-within/course:brightness-0" />
+                                    </div>
+                                    <select
+                                       id="course"
+                                       name="course"
+                                       value={courseId}
+                                       onChange={(e) => setCourseId(e.target.value)}
+                                       onMouseDown={() => setIsDropdownOpen(!isDropdownOpen)}
+                                       required
+                                       className="w-full pl-10 pr-8 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300 appearance-none"
+                                    >
+                                       {courses.length === 0 ? (
+                                          <option value="">Loading courses...</option>
+                                       ) : (
+                                          courses.map((c) => (
+                                             <option key={c._id} value={c._id} className="bg-slate-800">
+                                                {c.name} ({c.code})
+                                             </option>
+                                          ))
+                                       )}
+                                    </select>
+                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                       <img
+                                          src="/icons/arrow-down.svg"
+                                          alt="Dropdown"
+                                          className={`w-3 h-3 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                                       />
+                                    </div>
+                                 </div>
+                              </div>
+                           </>
+                        )}
+
+                        {role === 'teacher' && (
+                           <>
+                              {/* Teacher ID */}
+                              <div className="space-y-2 group/teacher">
+                                 <label htmlFor="teacherId" className="block text-sm font-medium text-gray-300 text-left">
+                                    Teacher ID
+                                 </label>
+                                 <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                       <img
+                                          src="/icons/id-card.svg"
+                                          alt="ID"
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/teacher:invert group-focus-within/teacher:brightness-0" />
+                                    </div>
+                                    <input
+                                       type="text"
+                                       id="teacherId"
+                                       name="teacherId"
+                                       value={teacherId}
+                                       onChange={(e) => setTeacherId(e.target.value)}
+                                       required
+                                       className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                       placeholder="Enter teacher ID"
+                                    />
+                                 </div>
+                              </div>
+
+                              {/* Teacher Optional Fields Row */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                 {/* Contact Email */}
+                                 <div className="space-y-2 group/contact">
+                                    <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-300 text-left">
+                                       Contact Email <span className="text-gray-500">(Optional)</span>
+                                    </label>
+                                    <div className="relative">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                          <img
+                                             src="/icons/email.svg"
+                                             alt="Email"
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/contact:invert group-focus-within/contact:brightness-0" />
+                                       </div>
+                                       <input
+                                          type="email"
+                                          id="contactEmail"
+                                          name="contactEmail"
+                                          value={contactEmail}
+                                          onChange={(e) => setContactEmail(e.target.value)}
+                                          className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                          placeholder="Contact email"
+                                       />
+                                    </div>
+                                 </div>
+
+                                 {/* Phone */}
+                                 <div className="space-y-2 group/phone">
+                                    <label htmlFor="phone" className="block text-sm font-medium text-gray-300 text-left">
+                                       Phone <span className="text-gray-500">(Optional)</span>
+                                    </label>
+                                    <div className="relative">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                          <img
+                                             src="/icons/phone.svg"
+                                             alt="Phone"
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/phone:invert group-focus-within/phone:brightness-0" />
+                                       </div>
+                                       <input
+                                          type="tel"
+                                          id="phone"
+                                          name="phone"
+                                          value={phone}
+                                          onChange={(e) => setPhone(e.target.value)}
+                                          className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                          placeholder="Phone number"
+                                       />
+                                    </div>
+                                 </div>
+                              </div>
+
+                              {/* Department */}
+                              <div className="space-y-2 group/department">
+                                 <label htmlFor="department" className="block text-sm font-medium text-gray-300 text-left">
+                                    Department <span className="text-gray-500">(Optional)</span>
+                                 </label>
+                                 <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                       <img
+                                          src="/icons/building.svg"
+                                          alt="Department"
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/department:invert group-focus-within/department:brightness-0" />
+                                    </div>
+                                    <input
+                                       type="text"
+                                       id="department"
+                                       name="department"
+                                       value={department}
+                                       onChange={(e) => setDepartment(e.target.value)}
+                                       className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                       placeholder="Department name"
+                                    />
+                                 </div>
+                              </div>
+                           </>
+                        )}
+
+                        {/* Submit Button */}
+                        <button
+                           type="submit"
+                           disabled={loading}
+                           className="cursor-pointer relative w-full px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl text-white font-semibold hover:from-cyan-400 hover:to-purple-400 transition-all duration-300 shadow-lg hover:shadow-cyan-500/50 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none group/signup"
+                        >
+                           <div className="absolute inset-0 bg-gradient-to-r from-white/0 to-white/0 group-hover:from-white/10 group-hover:to-white/10 rounded-xl transition-all duration-300"></div>
+                           <div className="relative flex items-center justify-center space-x-2">
+                              {loading ? (
+                                 <>
+                                    <img
+                                       src="/icons/reload.svg"
+                                       alt="Loading"
+                                       className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" />
+                                    <span className="text-lg">Creating Account...</span>
+                                 </>
+                              ) : (
+                                 <>
+                                    <span className="text-lg">Create Account</span>
+                                    <img
+                                       src="/icons/add-user.svg"
+                                       alt="Register"
+                                       className="w-5 h-5 group-hover/signup:translate-x-1 transition-transform" />
+                                 </>
+                              )}
+                           </div>
+                        </button>
+                     </form>
+
+                     {/* Login Link */}
+                     <div className="mt-8 text-center">
+                        <p className="text-gray-400">
+                           Already have an account?{' '}
+                           <Link
+                              to="/login"
+                              className="text-cyan-400 hover:text-cyan-300 font-medium transition-colors duration-300 hover:underline"
+                           >
+                              Login here
+                           </Link>
+                        </p>
+                     </div>
+
+                     {/* Back to Home Link */}
+                     <div className="mt-4 text-center">
+                        <Link
+                           to="/"
+                           className="group/inner inline-flex items-center space-x-2 text-gray-400 hover:text-white transition-colors duration-300"
+                        >
+                           <img src="/icons/left-arrow.svg" alt="Back" className="w-4 h-4 brightness-0 invert-[0.6] group-hover/inner:invert transition-all duration-300" />
+                           <span>Back to Home</span>
+                        </Link>
+                     </div>
+                  </div>
+               </div>
             </div>
-            <div>
-              <label htmlFor="course">Course:</label>
-              <select id="course" name="course" value={courseId} onChange={(e) => setCourseId(e.target.value)} required>
-                {courses.length === 0 ? (
-                  <option value="">Loading courses...</option>
-                ) : (
-                  courses.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.name} ({c.code})
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="currentSemester">Current Semester:</label>
-              <input type="number" id="currentSemester" name="currentSemester" value={currentSemester} onChange={(e) => setCurrentSemester(e.target.value)} required min="1" />
-            </div>
-          </>
-        )}
-
-        {role === 'teacher' && (
-          <>
-            <div>
-              <label htmlFor="teacherId">Teacher ID:</label>
-              <input type="text" id="teacherId" name="teacherId" value={teacherId} onChange={(e) => setTeacherId(e.target.value)} required />
-            </div>
-            <div>
-              <label htmlFor="contactEmail">Contact Email (Optional):</label>
-              <input type="email" id="contactEmail" name="contactEmail" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="phone">Phone (Optional):</label>
-              <input type="tel" id="phone" name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            </div>
-            <div>
-              <label htmlFor="department">Department (Optional):</label>
-              <input type="text" id="department" name="department" value={department} onChange={(e) => setDepartment(e.target.value)} />
-            </div>
-          </>
-        )}
-
-        <button type="submit" disabled={loading}>
-          Register
-        </button>
-      </form>
-      <p>
-        Already have an account? <Link to="/login">Login here</Link>
-      </p>
-    </div>
-  );
+         </div>
+      </div>
+   );
 };
 
 export default RegisterPage;
