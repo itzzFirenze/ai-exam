@@ -7,13 +7,13 @@ const StudentDashboard = () => {
   const { userInfo } = userLogin;
 
   return (
-    <div>
+    <div className="py-36">
       <h1>Student Dashboard</h1>
       {userInfo && <p>Welcome, {userInfo.profile.firstName} {userInfo.profile.lastName}!</p>}
       <p>View your allocated exams and results here.</p>
       <ul>
-        <li><Link to="/student/my-exams">My Allocated Exams</Link></li>
-        <li><Link to="/student/my-results">My Results</Link></li>
+        <li><Link to="/student/dashboard/my-exams">My Allocated Exams</Link></li>
+        <li><Link to="/student/dashboard/my-results">My Results</Link></li>
       </ul>
     </div>
   );

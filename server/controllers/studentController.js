@@ -8,23 +8,34 @@ const Revaluation = require('../models/Revaluation');
 // @route   GET /api/students/exams
 // @access  Private/Student
 const getAllocatedExams = async (req, res) => {
-   const studentProfileId = req.user.profile._id; // The logged-in student's profile ID
+    const studentProfileId = req.user.profile._id; // The logged-in student's profile ID
 
-   try {
-      // Find exams where the student's ID is in the assignedStudents array
-      // Filter by scheduledDate (e.g., only show upcoming or active exams)
-      // For now, let's just find all assigned exams regardless of date
-      const exams = await Exam.find({ assignedStudents: studentProfileId })
-         .populate('subject', 'name code') // Populate subject details for display
-         .populate('teacher', 'firstName lastName teacherId') // Populate teacher details
-         .populate('questionSet', 'totalQuestions name'); // Populate basic questionSet info
+    try {
+        const exams = await Exam.find({ assignedStudents: studentProfileId })
+            .populate('subject', 'name code') // Populate subject details for display
+            .populate('teacher', 'firstName lastName teacherId') // Populate teacher details
+            .populate('questionSet', 'totalQuestions name'); // Populate basic questionSet info
 
-      res.status(200).json(exams);
+        // --- NEW/UPDATED LOGIC FOR ATTEMPT STATUS ---
+        const examsWithStatus = await Promise.all(exams.map(async (exam) => {
+            const attempt = await ExamAttempt.findOne({
+                student: studentProfileId,
+                exam: exam._id,
+                status: { $in: ['completed', 'timed_out'] } // Only consider truly completed attempts
+            });
+            return {
+                ...exam.toObject(), // Convert Mongoose document to plain object
+                isAttempted: !!attempt, // True if an attempt exists, false otherwise
+                attemptId: attempt ? attempt._id : null, // Include attempt ID if exists
+            };
+        }));
 
-   } catch (error) {
-      console.error('Error fetching allocated exams:', error);
-      res.status(500).json({ message: 'Server error fetching allocated exams.' });
-   }
+        res.status(200).json(examsWithStatus);
+
+    } catch (error) {
+        console.error('Error fetching allocated exams:', error);
+        res.status(500).json({ message: 'Server error fetching allocated exams.' });
+    }
 };
 
 // @desc    Get a specific exam for a student to take
@@ -67,10 +78,31 @@ const getExamForStudent = async (req, res) => {
          return res.status(400).json({ message: 'You have already completed this exam.', attemptId: existingAttempt._id });
       }
 
-      // You might want to add checks for scheduled date/time and exam status ('active') here
-      // For now, we proceed if assigned and not completed.
+      // Transform the exam object to match frontend expectations
+      const examForFrontend = {
+         _id: exam._id,
+         title: exam.title,
+         description: exam.description,
+         subject: exam.subject,
+         teacher: exam.teacher,
+         duration: exam.durationMinutes, // Map durationMinutes to duration
+         scheduledDate: exam.scheduledDate,
+         totalMarks: exam.totalMarks,
+         status: exam.status,
+         // Extract questions from questionSet and put them directly on exam object
+         questions: exam.questionSet?.questions || [],
+         createdAt: exam.createdAt,
+         updatedAt: exam.updatedAt
+      };
 
-      res.status(200).json(exam);
+      // Additional validation - ensure questions exist
+      if (!examForFrontend.questions || examForFrontend.questions.length === 0) {
+         return res.status(400).json({ 
+            message: 'This exam has no questions available. Please contact your instructor.' 
+         });
+      }
+
+      res.status(200).json(examForFrontend);
 
    } catch (error) {
       console.error('Error fetching exam for student:', error);

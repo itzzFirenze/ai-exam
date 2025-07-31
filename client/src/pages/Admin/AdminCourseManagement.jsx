@@ -99,7 +99,7 @@ const AdminCourseManagement = () => {
   };
 
   return (
-    <div>
+    <div className='py-36'>
       <h1>Course Management</h1>
       <button onClick={openCreateModal}>Create New Course</button>
 

@@ -164,7 +164,7 @@ const AdminSubjectManagement = () => {
 
 
    return (
-      <div>
+      <div className='py-36'>
          <h1>Subject Management</h1>
          <button onClick={openCreateModal}>Create New Subject</button>
 

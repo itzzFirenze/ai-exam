@@ -30,6 +30,10 @@ import {
   EXAM_ATTEMPT_DETAILS_SUCCESS,
   EXAM_ATTEMPT_DETAILS_FAIL,
   EXAM_ATTEMPT_DETAILS_RESET,
+  EXAM_ALLOCATED_LIST_REQUEST,
+  EXAM_ALLOCATED_LIST_SUCCESS,
+  EXAM_ALLOCATED_LIST_FAIL,
+  EXAM_ALLOCATED_LIST_RESET,
 } from '../constants/examConstants';
 
 // Teacher: List exams created by teacher
@@ -153,6 +157,22 @@ export const examAttemptDetailsReducer = (state = { attempt: {} }, action) => {
       return { loading: false, error: action.payload };
     case EXAM_ATTEMPT_DETAILS_RESET:
       return { attempt: {} };
+    default:
+      return state;
+  }
+};
+
+// Student: List exams allocated to them
+export const allocatedExamsListReducer = (state = { exams: [] }, action) => {
+  switch (action.type) {
+    case EXAM_ALLOCATED_LIST_REQUEST:
+      return { loading: true, exams: [] };
+    case EXAM_ALLOCATED_LIST_SUCCESS:
+      return { loading: false, exams: action.payload };
+    case EXAM_ALLOCATED_LIST_FAIL:
+      return { loading: false, error: action.payload };
+    case EXAM_ALLOCATED_LIST_RESET:
+      return { exams: [] };
     default:
       return state;
   }

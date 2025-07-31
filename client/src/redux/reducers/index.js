@@ -4,7 +4,7 @@ import { userListReducer, userDeleteReducer, teacherVerifyReducer, studentProfil
 import { courseListReducer, courseCreateReducer, courseUpdateReducer, courseDeleteReducer } from './courseReducers';
 import { subjectListReducer, subjectCreateReducer, subjectUpdateReducer, subjectDeleteReducer, subjectAssignTeacherReducer, subjectRemoveTeacherReducer } from './subjectReducers';
 import { questionGenerateReducer, questionSetListReducer, questionSetDetailsReducer, questionUpdateReducer, questionDeleteReducer } from './questionReducers';
-import { examListMyReducer, examAttemptCreateReducer, examAttemptDetailsReducer, examCreateReducer, examDetailsReducer, examUpdateReducer, examAttemptListMyReducer, examDeleteReducer } from './examReducers';
+import { examListMyReducer, examAttemptCreateReducer, examAttemptDetailsReducer, examCreateReducer, examDetailsReducer, examUpdateReducer, examAttemptListMyReducer, examDeleteReducer, allocatedExamsListReducer } from './examReducers';
 import { revaluationListReducer, revaluationReviewReducer, revaluationApplyReducer } from './revaluationReducers';
 
 
@@ -40,7 +40,8 @@ const rootReducer = combineReducers({
    examAttemptDetails: examAttemptDetailsReducer,
    revaluationList: revaluationListReducer,
    revaluationReview: revaluationReviewReducer,
-   revaluationApply: revaluationApplyReducer
+   revaluationApply: revaluationApplyReducer,
+   allocatedExamsList: allocatedExamsListReducer,
 });
 
 export default rootReducer;

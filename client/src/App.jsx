@@ -15,6 +15,10 @@ import AdminSubjectManagement from './pages/Admin/AdminSubjectManagement';
 import TeacherQuestionGeneration from './pages/Teacher/TeacherQuestionGeneration';
 import TeacherExamCreation from './pages/Teacher/TeacherExamCreation';
 import TeacherRevaluationRequests from './pages/Teacher/TeacherRevaluationRequests';
+import StudentMyExams from './pages/Student/StudentMyExams';
+import StudentTakeExam from './pages/Student/StudentTakeExam';
+import StudentMyResults from './pages/Student/StudentMyResults';
+import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
 
 function App() {
 
@@ -47,8 +51,11 @@ function App() {
                   </Route>
 
                   <Route path="/student/dashboard" element={<PrivateRoute roles={['student']} />}>
-                     <Route path="/student/dashboard" element={<StudentDashboard />} />
-
+                     <Route index element={<StudentDashboard />} />
+                     <Route path="my-exams" element={<StudentMyExams />} />
+                     <Route path="take-exam/:id" element={<StudentTakeExam />} />
+                     <Route path="my-results" element={<StudentMyResults />} />
+                     <Route path="exam-results/:attemptId" element={<StudentAttemptDetails />} />
                   </Route>
                </Routes>
             </main>

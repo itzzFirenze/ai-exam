@@ -7,7 +7,7 @@ const AdminDashboard = () => {
   const { userInfo } = userLogin;
 
   return (
-    <div>
+    <div className='py-36'>
       <h1>Admin Dashboard</h1>
       {userInfo && <p>Welcome, {userInfo.email}!</p>}
       <p>This is the admin panel. Here you can manage users, courses, subjects, etc.</p>

@@ -163,7 +163,7 @@ const TeacherQuestionGeneration = () => {
    }, [message]);
 
    return (
-      <div>
+      <div className="py-36">
          <h1>Generate & Manage Questions</h1>
          {message && <p style={{ color: message.includes('Error') ? 'red' : 'green' }}>{message}</p>}
 

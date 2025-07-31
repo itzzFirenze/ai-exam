@@ -48,7 +48,7 @@ const AdminUserManagement = () => {
   };
 
   return (
-    <div>
+    <div className='py-36'>
       <h1>User Management</h1>
       {loadingDelete && <p>Deleting user...</p>}
       {errorDelete && <p style={{ color: 'red' }}>{errorDelete}</p>}

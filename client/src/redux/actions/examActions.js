@@ -18,12 +18,16 @@ import {
    EXAM_ATTEMPT_CREATE_REQUEST,
    EXAM_ATTEMPT_CREATE_SUCCESS,
    EXAM_ATTEMPT_CREATE_FAIL,
+   EXAM_ATTEMPT_CREATE_RESET,
    EXAM_ATTEMPT_LIST_MY_REQUEST,
    EXAM_ATTEMPT_LIST_MY_SUCCESS,
    EXAM_ATTEMPT_LIST_MY_FAIL,
    EXAM_ATTEMPT_DETAILS_REQUEST,
    EXAM_ATTEMPT_DETAILS_SUCCESS,
    EXAM_ATTEMPT_DETAILS_FAIL,
+   EXAM_ALLOCATED_LIST_REQUEST,
+   EXAM_ALLOCATED_LIST_SUCCESS,
+   EXAM_ALLOCATED_LIST_FAIL,
 } from '../constants/examConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -211,4 +215,62 @@ export const getMyExamAttemptDetails = (attemptId) => async (dispatch, getState)
          payload: message,
       });
    }
+};
+
+// Student: List exams allocated to them
+export const listAllocatedExams = () => async (dispatch, getState) => {
+   try {
+      dispatch({ type: EXAM_ALLOCATED_LIST_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+
+      const config = {
+         headers: {
+            Authorization: `Bearer ${userInfo.token}`,
+         },
+      };
+
+      const { data } = await axios.get('/api/students/exams', config); // Backend endpoint
+
+      dispatch({
+         type: EXAM_ALLOCATED_LIST_SUCCESS,
+         payload: data,
+      });
+   } catch (error) {
+      const message =
+         error.response && error.response.data.message
+            ? error.response.data.message
+            : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
+      }
+      dispatch({
+         type: EXAM_ALLOCATED_LIST_FAIL,
+         payload: message,
+      });
+   }
+};
+
+// Student: Get details of a specific exam
+export const getExamDetailsForStudent = (id) => async (dispatch, getState) => {
+    try {
+        dispatch({ type: EXAM_DETAILS_REQUEST });
+
+        const { userLogin: { userInfo } } = getState();
+        const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+
+        const { data } = await axios.get(`/api/students/exams/${id}`, config);
+
+        dispatch({
+            type: EXAM_DETAILS_SUCCESS,
+            payload: data,
+        });
+    } catch (error) {
+        const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+        if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
+        dispatch({
+            type: EXAM_DETAILS_FAIL,
+            payload: message,
+        });
+    }
 };
