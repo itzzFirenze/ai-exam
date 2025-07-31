@@ -12,6 +12,7 @@ const StudentDashboard = () => {
       {userInfo && <p>Welcome, {userInfo.profile.firstName} {userInfo.profile.lastName}!</p>}
       <p>View your allocated exams and results here.</p>
       <ul>
+        <li><Link to="/student/dashboard/my-subjects">My Subjects</Link></li>
         <li><Link to="/student/dashboard/my-exams">My Allocated Exams</Link></li>
         <li><Link to="/student/dashboard/my-results">My Results</Link></li>
       </ul>

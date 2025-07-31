@@ -5,7 +5,7 @@ const {
    submitExamAttempt,
    getStudentResults,
    getStudentResultById,
-   applyForRevaluation
+   applyForRevaluation,
 } = require('../controllers/studentController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');

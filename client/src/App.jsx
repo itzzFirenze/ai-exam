@@ -19,6 +19,7 @@ import StudentMyExams from './pages/Student/StudentMyExams';
 import StudentTakeExam from './pages/Student/StudentTakeExam';
 import StudentMyResults from './pages/Student/StudentMyResults';
 import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
+import StudentMySubjects from './pages/Student/StudentMySubjects';
 
 function App() {
 
@@ -56,6 +57,7 @@ function App() {
                      <Route path="take-exam/:id" element={<StudentTakeExam />} />
                      <Route path="my-results" element={<StudentMyResults />} />
                      <Route path="exam-results/:attemptId" element={<StudentAttemptDetails />} />
+                     <Route path="my-subjects" element={<StudentMySubjects />} />
                   </Route>
                </Routes>
             </main>

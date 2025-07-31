@@ -506,7 +506,8 @@ const listMyExams = async (req, res) => {
 const getAllStudentProfiles = async (req, res) => {
    try {
       const students = await Student.find({})
-         .select('firstName lastName registrationNo email course year')
+         .select('firstName lastName registrationNo email course year enrolledSubjects')
+         .populate('enrolledSubjects', '_id name code')
          .sort({ firstName: 1 });
 
       res.status(200).json(students);

@@ -90,6 +90,23 @@ const TeacherExamCreation = () => {
       );
    }, [questionSets, userInfo]);
 
+   // Filter students based on selected subject
+   const eligibleStudents = useMemo(() => {
+      if (!selectedSubjectId || !allStudents.length) return [];
+      
+      return allStudents.filter(student => {
+         // Check if the student has enrolled in the selected subject
+         return student.enrolledSubjects && 
+                student.enrolledSubjects.some(subject => {
+                   // Handle both populated objects and direct ObjectId strings
+                   if (typeof subject === 'object' && subject._id) {
+                      return subject._id === selectedSubjectId;
+                   }
+                   return subject === selectedSubjectId;
+                });
+      });
+   }, [allStudents, selectedSubjectId]);
+
    useEffect(() => {
       if (teacherAssignedSubjects.length > 0 && !selectedSubjectId) {
          setSelectedSubjectId(teacherAssignedSubjects[0]._id);
@@ -98,6 +115,12 @@ const TeacherExamCreation = () => {
          setSelectedQuestionSetId(teacherOwnedQuestionSets[0]._id);
       }
    }, [teacherAssignedSubjects, teacherOwnedQuestionSets, selectedSubjectId, selectedQuestionSetId]);
+
+   // Select all eligible students by default when subject changes
+   useEffect(() => {
+      const eligibleIds = eligibleStudents.map(student => student._id);
+      setAssignedStudentIds(eligibleIds);
+   }, [eligibleStudents]);
 
    // Handle exam creation/deletion success
    useEffect(() => {
@@ -164,10 +187,14 @@ const TeacherExamCreation = () => {
       }
    };
 
-   const handleStudentSelectChange = (e) => {
-      const options = Array.from(e.target.selectedOptions);
-      const values = options.map(option => option.value);
-      setAssignedStudentIds(values);
+   const handleStudentToggle = (studentId) => {
+      setAssignedStudentIds(prev => {
+         if (prev.includes(studentId)) {
+            return prev.filter(id => id !== studentId);
+         } else {
+            return [...prev, studentId];
+         }
+      });
    };
 
    useEffect(() => {
@@ -365,34 +392,55 @@ const TeacherExamCreation = () => {
                      </div>
 
                      <div style={{ marginBottom: '15px' }}>
-                        <label><strong>Assign Students (Optional):</strong></label>
+                        <label><strong>Assign Students:</strong></label>
                         <p style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-                           Hold Ctrl (Cmd on Mac) to select multiple students
+                           All students enrolled in the selected subject are selected by default. Click to deselect individual students.
                         </p>
                         {loadingStudents ? (
                            <p>Loading students...</p>
                         ) : errorStudents ? (
                            <p style={{ color: 'red' }}>{errorStudents}</p>
-                        ) : allStudents.length === 0 ? (
-                           <p>No students available to assign.</p>
+                        ) : eligibleStudents.length === 0 ? (
+                           <p>No students are enrolled in the selected subject.</p>
                         ) : (
-                           <select
-                              multiple={true}
-                              value={assignedStudentIds}
-                              onChange={handleStudentSelectChange}
-                              style={{
-                                 minHeight: '100px',
-                                 width: '100%',
-                                 marginTop: '5px',
-                                 padding: '5px'
-                              }}
-                           >
-                              {allStudents.map(studentProfile => (
-                                 <option key={studentProfile._id} value={studentProfile._id}>
-                                    {`${studentProfile.firstName} ${studentProfile.lastName} (${studentProfile.registrationNo || studentProfile.user?.email})`}
-                                 </option>
+                           <div style={{
+                              border: '1px solid #ccc',
+                              borderRadius: '5px',
+                              padding: '10px',
+                              maxHeight: '200px',
+                              overflowY: 'auto',
+                              marginTop: '5px'
+                           }}>
+                              {eligibleStudents.map(studentProfile => (
+                                 <div key={studentProfile._id} style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    padding: '8px',
+                                    borderBottom: '1px solid #eee',
+                                    backgroundColor: assignedStudentIds.includes(studentProfile._id) ? '#e8f5e8' : '#f9f9f9'
+                                 }}>
+                                    <span style={{ flex: 1 }}>
+                                       {`${studentProfile.firstName} ${studentProfile.lastName} (${studentProfile.registrationNo || studentProfile.user?.email})`}
+                                    </span>
+                                    <button
+                                       type="button"
+                                       onClick={() => handleStudentToggle(studentProfile._id)}
+                                       style={{
+                                          backgroundColor: assignedStudentIds.includes(studentProfile._id) ? '#28a745' : '#dc3545',
+                                          color: 'white',
+                                          border: 'none',
+                                          padding: '4px 12px',
+                                          borderRadius: '3px',
+                                          cursor: 'pointer',
+                                          fontSize: '12px'
+                                       }}
+                                    >
+                                       {assignedStudentIds.includes(studentProfile._id) ? 'Selected' : 'Deselected'}
+                                    </button>
+                                 </div>
                               ))}
-                           </select>
+                           </div>
                         )}
                      </div>
 
