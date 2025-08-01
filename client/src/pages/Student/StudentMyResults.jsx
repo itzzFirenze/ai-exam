@@ -17,7 +17,7 @@ const StudentMyResults = () => {
 
    useEffect(() => {
       if (!userInfo || userInfo.role !== 'student') {
-         navigate('/login'); // Redirect if not logged in or not a student
+         navigate('/login');
       } else {
          dispatch(listMyExamAttempts());
       }

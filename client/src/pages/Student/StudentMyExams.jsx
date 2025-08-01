@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import Message from '../../components/Message';
 import Loader from '../../components/Loader';
-import { listAllocatedExams } from '../../redux/actions/examActions';
+import { listAllocatedExams, listMyExamAttempts } from '../../redux/actions/examActions';
 
 const StudentMyExams = () => {
    const dispatch = useDispatch();
@@ -11,9 +11,18 @@ const StudentMyExams = () => {
    const allocatedExamsList = useSelector((state) => state.allocatedExamsList);
    const { loading, error, exams } = allocatedExamsList;
 
+   const examAttemptListMy = useSelector((state) => state.examAttemptListMy);
+   const { attempts } = examAttemptListMy;
+
    useEffect(() => {
       dispatch(listAllocatedExams());
+      dispatch(listMyExamAttempts()); // Load attempts to check which exams have been attempted
    }, [dispatch]);
+
+   // Helper function to find attempt for a specific exam
+   const findAttemptForExam = (examId) => {
+      return attempts?.find(attempt => attempt.exam?._id === examId);
+   };
 
    return (
       <div className="container py-36">
@@ -68,6 +77,7 @@ const StudentMyExams = () => {
                                        {exams && exams.map((exam) => {
                                           const isUpcoming = new Date(exam.scheduledDate) > new Date();
                                           const scheduledDate = new Date(exam.scheduledDate);
+                                          const examAttempt = findAttemptForExam(exam._id);
 
                                           return (
                                              <tr key={exam._id}>
@@ -99,34 +109,40 @@ const StudentMyExams = () => {
                                                    </div>
                                                 </td>
                                                 <td className="text-center">
-                                                   {isUpcoming ? (
+                                                   {examAttempt ? (
+                                                      <span className="badge bg-success">
+                                                         Completed
+                                                      </span>
+                                                   ) : isUpcoming ? (
                                                       <span className="badge bg-primary">
                                                          Upcoming
                                                       </span>
                                                    ) : (
-                                                      <span className="badge bg-success">
+                                                      <span className="badge bg-warning">
                                                          Available
                                                       </span>
                                                    )}
                                                 </td>
                                                 <td className="text-center">
                                                    <div className="d-flex gap-1 justify-content-center">
-                                                      {!isUpcoming && (
+                                                      {!isUpcoming && !examAttempt && (
                                                          <Link
                                                             to={`/student/dashboard/take-exam/${exam._id}`}
                                                             className="btn btn-sm btn-primary"
                                                             title="Take Exam"
                                                          >
-                                                            <i className="fas fa-play me-1"></i>Take exam |
+                                                            <i className="fas fa-play me-1"></i>Take Exam
                                                          </Link>
                                                       )}
-                                                      <Link
-                                                         to={`/student/dashboard/exam-results/${exam._id}`}
-                                                         className="btn btn-sm btn-outline-secondary"
-                                                         title="View Results"
-                                                      >
-                                                         <i className="fas fa-chart-bar me-1"></i>Results
-                                                      </Link>
+                                                      {examAttempt && (
+                                                         <Link
+                                                            to={`/student/dashboard/exam-results/${examAttempt._id}`}
+                                                            className="btn btn-sm btn-outline-secondary"
+                                                            title="View Results"
+                                                         >
+                                                            <i className="fas fa-chart-bar me-1"></i>Results
+                                                         </Link>
+                                                      )}
                                                    </div>
                                                 </td>
                                              </tr>

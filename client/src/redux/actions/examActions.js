@@ -28,6 +28,10 @@ import {
    EXAM_ALLOCATED_LIST_REQUEST,
    EXAM_ALLOCATED_LIST_SUCCESS,
    EXAM_ALLOCATED_LIST_FAIL,
+   REVALUATION_REQUEST_CREATE_REQUEST,
+   REVALUATION_REQUEST_CREATE_SUCCESS,
+   REVALUATION_REQUEST_CREATE_FAIL,
+   REVALUATION_REQUEST_CREATE_RESET,
 } from '../constants/examConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -253,23 +257,57 @@ export const listAllocatedExams = () => async (dispatch, getState) => {
 
 // Student: Get details of a specific exam
 export const getExamDetailsForStudent = (id) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: EXAM_DETAILS_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+
+      const { data } = await axios.get(`/api/students/exams/${id}`, config);
+
+      dispatch({
+         type: EXAM_DETAILS_SUCCESS,
+         payload: data,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
+      dispatch({
+         type: EXAM_DETAILS_FAIL,
+         payload: message,
+      });
+   }
+};
+
+// @desc    Student applies for revaluation of a specific question in an exam attempt
+// @param   attemptId: The ID of the exam attempt
+// @param   requestData: { questionInAttemptId: '...', requestDescription: '...' }
+export const applyForRevaluation = (attemptId, requestData) => async (dispatch, getState) => {
     try {
-        dispatch({ type: EXAM_DETAILS_REQUEST });
+        dispatch({ type: REVALUATION_REQUEST_CREATE_REQUEST });
 
         const { userLogin: { userInfo } } = getState();
-        const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${userInfo.token}`,
+            },
+        };
 
-        const { data } = await axios.get(`/api/students/exams/${id}`, config);
+        const { data } = await axios.post(`/api/students/results/${attemptId}/revaluate`, requestData, config);
 
         dispatch({
-            type: EXAM_DETAILS_SUCCESS,
+            type: REVALUATION_REQUEST_CREATE_SUCCESS,
             payload: data,
         });
+
+        // After a successful revaluation request, you might want to refresh the attempt details
+        dispatch(getMyExamAttemptDetails(attemptId)); // Refresh the details to update the UI
     } catch (error) {
         const message = error.response && error.response.data.message ? error.response.data.message : error.message;
         if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
         dispatch({
-            type: EXAM_DETAILS_FAIL,
+            type: REVALUATION_REQUEST_CREATE_FAIL,
             payload: message,
         });
     }

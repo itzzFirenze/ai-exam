@@ -3,17 +3,18 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Message from '../../components/Message';
 import Loader from '../../components/Loader';
-import { getMyExamAttemptDetails } from '../../redux/actions/examActions';
-// You'll need applyForRevaluation action here later
-// import { applyForRevaluation } from '../../redux/actions/examActions';
+import { getMyExamAttemptDetails, applyForRevaluation } from '../../redux/actions/examActions';
 
 const StudentAttemptDetails = () => {
    const dispatch = useDispatch();
    const navigate = useNavigate();
-   const { attemptId } = useParams(); // Get attempt ID from URL
+   const { attemptId } = useParams();
 
    const examAttemptDetails = useSelector((state) => state.examAttemptDetails);
    const { loading, error, attempt } = examAttemptDetails;
+
+   const revaluationRequestCreate = useSelector((state) => state.revaluationRequestCreate);
+   const { loading: revalLoading, error: revalError, success: revalSuccess } = revaluationRequestCreate;
 
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
@@ -26,13 +27,20 @@ const StudentAttemptDetails = () => {
       }
    }, [dispatch, navigate, userInfo, attemptId]);
 
-   // Placeholder for revaluation logic (will be developed later)
-   // const handleApplyRevaluation = (questionId) => {
-   //     const description = prompt('Please describe why you want this question revalued:');
-   //     if (description) {
-   //         dispatch(applyForRevaluation(attemptId, { questionInAttemptId: questionId, requestDescription: description }));
-   //     }
-   // };
+   useEffect(() => {
+      if (revalSuccess) {
+         alert('Revaluation request submitted successfully!');
+         // You might want to also dispatch a reset to clear the success flag
+         // dispatch({ type: 'REVALUATION_REQUEST_CREATE_RESET' });
+      }
+   }, [revalSuccess]);
+
+   const handleApplyRevaluation = (questionId) => {
+      const description = window.prompt('Please describe why you want this question revalued:');
+      if (description) {
+         dispatch(applyForRevaluation(attemptId, { questionInAttemptId: questionId, requestDescription: description }));
+      }
+   };
 
    if (loading) {
       return <Loader />;
@@ -106,15 +114,16 @@ const StudentAttemptDetails = () => {
                                     <span className="badge bg-danger">Incorrect</span>
                                  )}
                               </p>
-                              {/* Revaluation button for incorrect answers */}
-                              {/* { !ans.isCorrect && (
-                                            <button
-                                                className="btn btn-sm btn-warning"
-                                                onClick={() => handleApplyRevaluation(ans.question._id)}
-                                            >
-                                                Apply for Revaluation
-                                            </button>
-                                        )} */}
+
+                              {!ans.isCorrect && (
+                                 <button
+                                    className="btn btn-sm btn-warning"
+                                    onClick={() => handleApplyRevaluation(ans.question._id)}
+                                    disabled={revalLoading} // Disable while request is in progress
+                                 >
+                                    {revalLoading ? 'Submitting...' : 'Apply for Revaluation'}
+                                 </button>
+                              )}
                            </div>
                         ))
                      ) : (
@@ -124,6 +133,9 @@ const StudentAttemptDetails = () => {
                </div>
             </div>
          </div>
+         {revalLoading && <Loader />}
+         {revalError && <Message variant='danger' className="mt-3">{revalError}</Message>}
+         {revalSuccess && <Message variant='success' className="mt-3">Revaluation request submitted successfully!</Message>}
       </div>
    );
 };
