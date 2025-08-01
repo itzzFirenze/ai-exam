@@ -2,6 +2,7 @@ const User = require('../models/User');
 const Teacher = require('../models/Teacher');
 const Student = require('../models/Student');
 const Course = require('../models/Course');
+const Subject = require('../models/Subject');
 const generateToken = require('../utils/generateToken');
 
 // @desc    Register a new student
@@ -218,6 +219,7 @@ const getUserProfile = async (req, res) => {
       res.status(500).json({ message: 'Server error fetching profile.' });
    }
 };
+
 
 module.exports = {
    registerStudent,

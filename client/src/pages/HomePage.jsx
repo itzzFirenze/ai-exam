@@ -7,7 +7,7 @@ const HomePage = () => {
    const { userInfo } = userLogin;
 
    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
          <div className="absolute inset-0">
             <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
             <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
@@ -35,7 +35,7 @@ const HomePage = () => {
                   {/* Glassmorphism card */}
                   <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 md:p-12 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
                      {/* Animated border */}
-                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
+                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
                      {userInfo ? (
                         <div className="space-y-8">
@@ -181,21 +181,6 @@ const HomePage = () => {
                                  </div>
                               </Link>
                            </div>
-
-                           {/* Features preview */}
-                           {/*<div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-                              {[
-                                 { icon: '🤖', title: 'AI-Powered', desc: 'Smart analytics and insights' },
-                                 { icon: '⚡', title: 'Real-time', desc: 'Live monitoring and feedback' },
-                                 { icon: '🔒', title: 'Secure', desc: 'Enterprise-grade security' }
-                              ].map((feature, index) => (
-                                 <div key={index} className="p-6 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl hover:bg-white/10 transition-all duration-300">
-                                    <div className="text-3xl mb-2">{feature.icon}</div>
-                                    <h3 className="text-white font-semibold mb-1">{feature.title}</h3>
-                                    <p className="text-gray-400 text-sm">{feature.desc}</p>
-                                 </div>
-                              ))}
-                           </div>*/}
                         </div>
                      )}
                   </div>

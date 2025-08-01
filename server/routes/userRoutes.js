@@ -1,9 +1,10 @@
 const express = require('express');
 const {
-    getAllUsers,
-    getUserById,
-    verifyTeacher,
-    deleteUser,
+   getAllUsers,
+   getUserById,
+   verifyTeacher,
+   deleteUser,
+   getAdminStats
 } = require('../controllers/userController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -13,6 +14,7 @@ const router = express.Router();
 router.use(protect);
 router.use(authorizeRoles('admin'));
 
+router.get('/stats', getAdminStats);
 router.get('/', getAllUsers); // GET all users
 router.get('/:id', getUserById); // GET a single user by ID
 router.put('/verify-teacher/:id', verifyTeacher); // PUT to verify a teacher

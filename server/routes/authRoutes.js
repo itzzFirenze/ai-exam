@@ -1,9 +1,9 @@
 const express = require('express');
 const {
-    registerStudent,
-    registerTeacher,
-    loginUser,
-    getUserProfile,
+   registerStudent,
+   registerTeacher,
+   loginUser,
+   getUserProfile,
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 

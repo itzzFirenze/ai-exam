@@ -484,7 +484,7 @@ const RegisterPage = () => {
                                  {/* Contact Email */}
                                  <div className="space-y-2 group/contact">
                                     <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-300 text-left">
-                                       Contact Email <span className="text-gray-500">(Optional)</span>
+                                       Contact Email <span className="text-gray-400">(Optional)</span>
                                     </label>
                                     <div className="relative">
                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -508,7 +508,7 @@ const RegisterPage = () => {
                                  {/* Phone */}
                                  <div className="space-y-2 group/phone">
                                     <label htmlFor="phone" className="block text-sm font-medium text-gray-300 text-left">
-                                       Phone <span className="text-gray-500">(Optional)</span>
+                                       Phone <span className="text-gray-400">(Optional)</span>
                                     </label>
                                     <div className="relative">
                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -533,7 +533,7 @@ const RegisterPage = () => {
                               {/* Department */}
                               <div className="space-y-2 group/department">
                                  <label htmlFor="department" className="block text-sm font-medium text-gray-300 text-left">
-                                    Department <span className="text-gray-500">(Optional)</span>
+                                    Department <span className="text-gray-400">(Optional)</span>
                                  </label>
                                  <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

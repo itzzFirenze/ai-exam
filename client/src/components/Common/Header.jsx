@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/actions/authActions';
 
 const Header = () => {
+   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
    const dispatch = useDispatch();
    const navigate = useNavigate();
    const userLogin = useSelector((state) => state.userLogin);
@@ -12,6 +13,7 @@ const Header = () => {
    const logoutHandler = () => {
       dispatch(logout());
       navigate('/login');
+      setIsMobileMenuOpen(false);
    };
 
    const getDisplayName = () => {
@@ -28,30 +30,34 @@ const Header = () => {
          'User';
    };
 
+   const toggleMobileMenu = () => {
+      setIsMobileMenuOpen(!isMobileMenuOpen);
+   };
+
    return (
       <div className="fixed top-6 left-6 right-6 z-50">
          <div className="mx-auto max-w-7xl">
-            <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-full px-8 py-5 shadow-2xl">
+            <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-full px-4 md:px-8 py-4 md:py-5 shadow-2xl">
                <div className="flex items-center justify-between">
-                  <Link to="/" className="flex items-center space-x-4">
-                     <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: '#7f4ad3' }}>
+                  <Link to="/" className="flex items-center space-x-2 md:space-x-4">
+                     <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center" style={{ backgroundColor: '#7f4ad3' }}>
                         <img
                            src="/icons/logo.png"
                            alt="ExamAI Platform"
-                           className="w-full h-full object-cover rounded-2xl"
+                           className="w-full h-full object-cover rounded-xl md:rounded-2xl"
                         />
                      </div>
                      <div>
-                        <h1 className="text-xl font-bold text-white">ExamAI Platform</h1>
+                        <h1 className="text-base md:text-xl font-bold text-white">ExamAI Platform</h1>
                      </div>
                   </Link>
 
-                  {/* Navigation */}
-                  <div className="flex items-center space-x-6">
+                  {/* Desktop Navigation */}
+                  <div className="hidden md:flex items-center space-x-6">
                      {userInfo ? (
                         <>
                            {/* User Info */}
-                           <div className="hidden md:flex items-center space-x-3">
+                           <div className="flex items-center space-x-3">
                               <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(127, 74, 211, 0.2)' }}>
                                  <span className="text-sm font-semibold text-white">
                                     {getDisplayName().charAt(0).toUpperCase()}
@@ -66,7 +72,7 @@ const Header = () => {
                            {userInfo.role === 'admin' && (
                               <Link
                                  to="/admin/dashboard"
-                                 className="px-6 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20"
+                                 className="px-6 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20 cursor-default"
                                  style={{ backgroundColor: 'rgba(127, 74, 211, 0.3)' }}
                               >
                                  Admin Dashboard
@@ -96,7 +102,7 @@ const Header = () => {
                            {/* Logout Button */}
                            <button
                               onClick={logoutHandler}
-                              className="px-6 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all"
+                              className="px-6 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all cursor-pointer"
                            >
                               Logout
                            </button>
@@ -132,8 +138,115 @@ const Header = () => {
                         </div>
                      )}
                   </div>
+
+                  {/* Mobile Menu Button */}
+                  <div className="md:hidden">
+                     <button
+                        onClick={toggleMobileMenu}
+                        className="w-10 h-10 flex items-center justify-center text-white hover:bg-white/20 rounded-lg transition-all"
+                     >
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           {isMobileMenuOpen ? (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                           ) : (
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                           )}
+                        </svg>
+                     </button>
+                  </div>
                </div>
             </div>
+
+            {/* Mobile Menu */}
+            {isMobileMenuOpen && (
+               <div className="md:hidden mt-4 backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl px-4 py-6 shadow-2xl">
+                  {userInfo ? (
+                     <div className="space-y-4">
+                        {/* User Info */}
+                        <div className="flex items-center space-x-3 pb-4 border-b border-white/20">
+                           <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(127, 74, 211, 0.2)' }}>
+                              <span className="text-sm font-semibold text-white">
+                                 {getDisplayName().charAt(0).toUpperCase()}
+                              </span>
+                           </div>
+                           <span className="text-white font-medium">
+                              {getDisplayName()}
+                           </span>
+                        </div>
+
+                        {/* Dashboard Links */}
+                        {userInfo.role === 'admin' && (
+                           <Link
+                              to="/admin/dashboard"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className="block w-full px-4 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20 text-center"
+                              style={{ backgroundColor: 'rgba(127, 74, 211, 0.3)' }}
+                           >
+                              Admin Dashboard
+                           </Link>
+                        )}
+
+                        {userInfo.role === 'teacher' && userInfo.isVerified && (
+                           <Link
+                              to="/teacher/dashboard"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className="block w-full px-4 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20 text-center"
+                              style={{ backgroundColor: 'rgba(127, 74, 211, 0.3)' }}
+                           >
+                              Teacher Dashboard
+                           </Link>
+                        )}
+
+                        {userInfo.role === 'student' && (
+                           <Link
+                              to="/student/dashboard"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className="block w-full px-4 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20 text-center"
+                              style={{ backgroundColor: 'rgba(127, 74, 211, 0.3)' }}
+                           >
+                              Student Dashboard
+                           </Link>
+                        )}
+
+                        {/* Logout Button */}
+                        <button
+                           onClick={logoutHandler}
+                           className="block w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all text-center"
+                        >
+                           Logout
+                        </button>
+                     </div>
+                  ) : (
+                     <div className="space-y-4">
+                        {/* Login Button */}
+                        <Link
+                           to="/login"
+                           onClick={() => setIsMobileMenuOpen(false)}
+                           className="block w-full px-6 py-3.5 backdrop-blur-xl bg-white/15 border border-white/30 rounded-2xl text-white font-semibold hover:bg-white/25 hover:border-white/40 transition-all text-center"
+                           style={{
+                              boxShadow: '0 8px 32px rgba(255, 255, 255, 0.1)',
+                              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05))'
+                           }}
+                        >
+                           Login
+                        </Link>
+
+                        {/* Register Button */}
+                        <Link
+                           to="/register"
+                           onClick={() => setIsMobileMenuOpen(false)}
+                           className="block w-full px-6 py-3.5 backdrop-blur-xl rounded-2xl text-white font-semibold transition-all border border-purple-400/30 text-center"
+                           style={{
+                              background: 'linear-gradient(135deg, rgba(127, 74, 211, 0.6), rgba(147, 51, 234, 0.4))',
+                              boxShadow: '0 8px 32px rgba(127, 74, 211, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+                           }}
+                        >
+                           Register
+                        </Link>
+                     </div>
+                  )}
+               </div>
+            )}
          </div>
       </div>
    );

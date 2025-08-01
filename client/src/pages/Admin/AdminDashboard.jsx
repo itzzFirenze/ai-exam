@@ -1,23 +1,205 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { Users, BookOpen, Target, User, Book, GraduationCap, Library, SwatchBook } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const AdminDashboard = () => {
-  const userLogin = useSelector((state) => state.userLogin);
-  const { userInfo } = userLogin;
+   const userLogin = useSelector((state) => state.userLogin);
+   const { userInfo } = userLogin;
 
-  return (
-    <div className='py-36'>
-      <h1>Admin Dashboard</h1>
-      {userInfo && <p>Welcome, {userInfo.email}!</p>}
-      <p>This is the admin panel. Here you can manage users, courses, subjects, etc.</p>
-      <ul>
-        <li><Link to="/admin/dashboard/users">Manage Users</Link></li>
-        <li><Link to="/admin/dashboard/courses">Manage Courses</Link></li>
-        <li><Link to="/admin/dashboard/subjects">Manage Subjects</Link></li>
-      </ul>
-    </div>
-  );
+   const [stats, setStats] = useState({
+      totalUsers: 0,
+      activeCourses: 0,
+      totalSubjects: 0,
+      totalStudents: 0,
+      loading: true
+   });
+
+   useEffect(() => {
+      const fetchStats = async () => {
+         try {
+            const config = {
+               headers: {
+                  Authorization: `Bearer ${userInfo.token}`,
+               },
+            };
+
+            const response = await axios.get('/api/admin/stats', config);
+            setStats({
+               ...response.data,
+               loading: false
+            });
+         } catch (error) {
+            console.error('Error fetching stats:', error);
+            setStats(prev => ({ ...prev, loading: false }));
+         }
+      };
+
+      if (userInfo && userInfo.token) {
+         fetchStats();
+      }
+   }, [userInfo]);
+
+   const dashboardCards = [
+      {
+         title: 'Manage Users',
+         description: 'View, edit, and manage all registered users, teachers, and students',
+         link: '/admin/dashboard/users',
+         icon: Users,
+         gradient: 'from-blue-500/20 to-cyan-500/20',
+         borderColor: 'border-blue-400/30',
+         hoverGradient: 'hover:from-blue-500/30 hover:to-cyan-500/30'
+      },
+      {
+         title: 'Manage Courses',
+         description: 'Create, update, and organize courses and educational content',
+         link: '/admin/dashboard/courses',
+         icon: BookOpen,
+         gradient: 'from-green-500/20 to-emerald-500/20',
+         borderColor: 'border-green-400/30',
+         hoverGradient: 'hover:from-green-500/30 hover:to-emerald-500/30'
+      },
+      {
+         title: 'Manage Subjects',
+         description: 'Organize subjects, topics, and curriculum structure',
+         link: '/admin/dashboard/subjects',
+         icon: SwatchBook,
+         gradient: 'from-purple-500/20 to-pink-500/20',
+         borderColor: 'border-purple-400/30',
+         hoverGradient: 'hover:from-purple-500/30 hover:to-pink-500/30'
+      }
+   ];
+
+   const statsCards = [
+      {
+         label: 'Total Users',
+         value: stats.loading ? '...' : stats.totalUsers.toString(),
+         icon: User,
+         description: 'All registered users (admins, teachers, students)'
+      },
+      {
+         label: 'Active Courses',
+         value: stats.loading ? '...' : stats.activeCourses.toString(),
+         icon: Book,
+         description: 'Currently available courses'
+      },
+      {
+         label: 'Total Subjects',
+         value: stats.loading ? '...' : stats.totalSubjects.toString(),
+         icon: Library,
+         description: 'All subjects across all courses'
+      },
+      {
+         label: 'Total Students',
+         value: stats.loading ? '...' : stats.totalStudents.toString(),
+         icon: GraduationCap,
+         description: 'Currently enrolled students'
+      }
+   ];
+
+   return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6">
+         <div className="max-w-7xl mx-auto">
+            {/* Header Section */}
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
+               <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
+                  <div>
+                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+                        Admin Dashboard
+                     </h1>
+                     {userInfo && (
+                        <div className="flex items-center space-x-3">
+                           <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+                              <span className="text-white font-bold text-lg">
+                                 {userInfo.email?.charAt(0).toUpperCase()}
+                              </span>
+                           </div>
+                           <div>
+                              <p className="text-white/90 text-lg">Welcome back!</p>
+                              <p className="text-purple-300 font-medium">{userInfo.email}</p>
+                           </div>
+                        </div>
+                     )}
+                  </div>
+                  <div className="mt-6 md:mt-0">
+                     <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-6 py-3">
+                        <p className="text-white/80 text-sm">Admin Panel</p>
+                        <p className="text-white font-semibold">Full Access</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+               {statsCards.map((stat, index) => {
+                  const IconComponent = stat.icon;
+
+                  return (
+                     <div
+                        key={index}
+                        className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105"
+                     >
+                        <div className="flex items-center justify-center mb-4">
+                           <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm">
+                              <IconComponent className="w-6 h-6 text-white" />
+                           </div>
+                           {stats.loading && (
+                              <div className="animate-pulse w-4 h-4 bg-white/30 rounded-full"></div>
+                           )}
+                        </div>
+                        <div>
+                           <p className="text-white/70 text-sm mb-1">{stat.label}</p>
+                           <p className="text-white text-3xl font-bold mb-2">{stat.value}</p>
+                           <p className="text-white/50 text-xs">{stat.description}</p>
+                        </div>
+                     </div>
+                  );
+               })}
+            </div>
+
+            {/* Management Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+               {dashboardCards.map((card, index) => {
+                  const IconComponent = card.icon;
+
+                  return (
+                     <Link
+                        key={index}
+                        to={card.link}
+                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl p-8 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40`}
+                     >
+                        <div className="relative z-10">
+                           <div className="flex items-center justify-center mx-auto w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm mb-6">
+                              <IconComponent className="w-8 h-8 text-white" />
+                           </div>
+                           <h3 className="text-xl font-bold text-white mb-4 group-hover:text-white transition-colors">
+                              {card.title}
+                           </h3>
+                           <p className="text-white/80 mb-6 leading-relaxed">
+                              {card.description}
+                           </p>
+                           <div className="flex items-center text-white font-medium">
+                              <span>Manage</span>
+                              <svg
+                                 className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24"
+                              >
+                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                              </svg>
+                           </div>
+                        </div>
+                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-white/5 via-transparent to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                     </Link>
+                  );
+               })}
+            </div>
+         </div>
+      </div>
+   );
 };
 
 export default AdminDashboard;

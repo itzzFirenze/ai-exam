@@ -302,8 +302,6 @@ const createExam = async (req, res) => {
 // @access  Private/Teacher
 const getRevaluationRequestsForTeacher = async (req, res) => {
    const teacherProfileId = req.user.profile._id;
-   console.log('\n--- DEBUG: Revaluation Requests for Teacher ---');
-   console.log('Logged-in Teacher Profile ID:', teacherProfileId);
 
    try {
       const revaluationRequests = await Revaluation.find({})
@@ -323,47 +321,27 @@ const getRevaluationRequestsForTeacher = async (req, res) => {
          .populate('student', 'firstName lastName registrationNo')
          .sort({ requestDate: -1 });
 
-      console.log(`Found ${revaluationRequests.length} total revaluation requests`);
-
-      // Debug: Check a sample request
-      if (revaluationRequests.length > 0) {
-         const sample = revaluationRequests[0];
-         console.log('Sample revaluation request:');
-         console.log('- ID:', sample._id);
-         console.log('- questionInAttempt populated:', !!sample.questionInAttempt);
-         console.log('- questionInAttempt data:', sample.questionInAttempt);
-         console.log('- examAttempt populated:', !!sample.examAttempt);
-         console.log('- exam teacher:', sample.examAttempt?.exam?.teacher);
-      }
-
       const filteredRequests = revaluationRequests.filter(req => {
          const examTeacherId = req.examAttempt?.exam?.teacher?.toString();
          const isRelevant = examTeacherId === teacherProfileId.toString();
-         
-         console.log(`Request ${req._id}: Teacher ${examTeacherId} === ${teacherProfileId}? ${isRelevant}`);
-         
+
          return isRelevant;
       });
 
-      console.log(`Filtered to ${filteredRequests.length} requests for this teacher`);
-
       const responseData = filteredRequests.map(req => {
          let questionText = 'Question text not available';
-         
+
          // Primary source: populated questionInAttempt
          if (req.questionInAttempt?.text) {
             questionText = req.questionInAttempt.text;
-            console.log(`Using populated question text for ${req._id}: ${questionText.substring(0, 50)}...`);
-         } else {
-            console.log(`No populated question text for ${req._id}, questionInAttempt:`, req.questionInAttempt);
          }
 
          return {
             _id: req._id,
             examAttemptId: req.examAttempt?._id,
             examTitle: req.examAttempt?.exam?.title || 'N/A',
-            studentName: req.student ? `${req.student.firstName} ${req.student.lastName}` : 
-                        (req.examAttempt?.student ? `${req.examAttempt.student.firstName} ${req.examAttempt.student.lastName}` : 'N/A'),
+            studentName: req.student ? `${req.student.firstName} ${req.student.lastName}` :
+               (req.examAttempt?.student ? `${req.examAttempt.student.firstName} ${req.examAttempt.student.lastName}` : 'N/A'),
             studentRegNo: req.student?.registrationNo || req.examAttempt?.student?.registrationNo || 'N/A',
             questionText: questionText,
             studentAnswerSelected: req.studentAnswerSelected || 'N/A',
@@ -372,20 +350,8 @@ const getRevaluationRequestsForTeacher = async (req, res) => {
             status: req.status,
             questionInAttemptId: req.questionInAttempt?._id,
             originalScoreForQuestion: req.originalScoreForQuestion,
-            // Debug fields
-            debugQuestionPopulated: !!req.questionInAttempt,
-            debugQuestionId: req.questionInAttempt?._id
          };
       });
-
-      console.log(`Returning ${responseData.length} requests`);
-      if (responseData.length > 0) {
-         console.log('Sample response item:', {
-            id: responseData[0]._id,
-            questionText: responseData[0].questionText,
-            debugQuestionPopulated: responseData[0].debugQuestionPopulated
-         });
-      }
 
       res.status(200).json(responseData);
 
@@ -457,7 +423,6 @@ const reviewStudentRevaluation = async (req, res) => {
       } else if (status === 'completed' || status === 'rejected') {
          revaluationRequest.status = status;
       }
-
 
       const updatedRevaluation = await revaluationRequest.save();
 
@@ -536,15 +501,6 @@ const deleteExam = async (req, res) => {
       if (exam.teacher.toString() !== teacherProfileId.toString()) {
          return res.status(403).json({ message: 'You can only delete your own exams.' });
       }
-
-      // Optional: Check if exam has already been taken by students
-      // You might want to prevent deletion if students have already attempted the exam
-      // const attemptCount = await ExamAttempt.countDocuments({ exam: examId });
-      // if (attemptCount > 0) {
-      //     return res.status(400).json({ 
-      //         message: 'Cannot delete exam as students have already attempted it.' 
-      //     });
-      // }
 
       await Exam.findByIdAndDelete(examId);
 
