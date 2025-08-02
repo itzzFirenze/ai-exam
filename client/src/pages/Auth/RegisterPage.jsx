@@ -96,7 +96,6 @@ const RegisterPage = () => {
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-         {/* Animated background blobs */}
          <div className="absolute inset-0">
             <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
             <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
@@ -104,7 +103,6 @@ const RegisterPage = () => {
             <div className="absolute bottom-0 right-20 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-6000"></div>
          </div>
 
-         {/* Grid pattern overlay */}
          <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:60px_60px]"></div>
 
          {/* Main content */}
@@ -122,12 +120,9 @@ const RegisterPage = () => {
 
                {/* Register Form Card */}
                <div className="relative group">
-                  {/* Glassmorphism card */}
                   <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
-                     {/* Animated border */}
-                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
+                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
-                     {/* Success/Error Messages */}
                      {message && (
                         <div className={`mb-6 p-4 backdrop-blur-sm border rounded-2xl ${message.includes('match') || message.includes('Error')
                            ? 'bg-gradient-to-r from-red-500/20 to-pink-500/20 border-red-400/30'
@@ -155,7 +150,6 @@ const RegisterPage = () => {
                         </div>
                      )}
 
-                     {/* Role Selection Buttons */}
                      <div className="mb-8">
                         <label className="block text-sm font-medium text-gray-300 text-left mb-4">
                            Register as:
@@ -199,9 +193,7 @@ const RegisterPage = () => {
 
                      {/* Registration Form */}
                      <form onSubmit={submitHandler} className="space-y-6">
-                        {/* Name Fields Row */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           {/* First Name */}
                            <div className="space-y-2 group/first">
                               <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 text-left">
                                  First Name
@@ -226,7 +218,6 @@ const RegisterPage = () => {
                               </div>
                            </div>
 
-                           {/* Last Name */}
                            <div className="space-y-2 group/last">
                               <label htmlFor="lastName" className="block text-sm font-medium text-gray-300 text-left">
                                  Last Name
@@ -252,7 +243,6 @@ const RegisterPage = () => {
                            </div>
                         </div>
 
-                        {/* Email Input */}
                         <div className="space-y-2 group/email">
                            <label htmlFor="email" className="block text-sm font-medium text-gray-300 text-left">
                               Email Address
@@ -277,9 +267,7 @@ const RegisterPage = () => {
                            </div>
                         </div>
 
-                        {/* Password Fields Row */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           {/* Password Input */}
                            <div className="space-y-2 group/pword">
                               <label htmlFor="password" className="block text-sm font-medium text-gray-300 text-left">
                                  Password
@@ -315,7 +303,6 @@ const RegisterPage = () => {
                               </div>
                            </div>
 
-                           {/* Confirm Password Input */}
                            <div className="space-y-2 group/pword2">
                               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300 text-left">
                                  Confirm Password
@@ -352,12 +339,9 @@ const RegisterPage = () => {
                            </div>
                         </div>
 
-                        {/* Role-specific Fields */}
                         {role === 'student' && (
                            <>
-                              {/* Student Fields Row */}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                 {/* Registration Number */}
                                  <div className="space-y-2 group/reg">
                                     <label htmlFor="registrationNo" className="block text-sm font-medium text-gray-300 text-left">
                                        Registration No.
@@ -382,7 +366,6 @@ const RegisterPage = () => {
                                     </div>
                                  </div>
 
-                                 {/* Current Semester */}
                                  <div className="space-y-2 group/sem">
                                     <label htmlFor="currentSemester" className="block text-sm font-medium text-gray-300 text-left">
                                        Current Semester
@@ -409,7 +392,6 @@ const RegisterPage = () => {
                                  </div>
                               </div>
 
-                              {/* Course Selection */}
                               <div className="space-y-2 group/course">
                                  <label htmlFor="course" className="block text-sm font-medium text-gray-300 text-left">
                                     Course
@@ -454,7 +436,6 @@ const RegisterPage = () => {
 
                         {role === 'teacher' && (
                            <>
-                              {/* Teacher ID */}
                               <div className="space-y-2 group/teacher">
                                  <label htmlFor="teacherId" className="block text-sm font-medium text-gray-300 text-left">
                                     Teacher ID
@@ -479,9 +460,7 @@ const RegisterPage = () => {
                                  </div>
                               </div>
 
-                              {/* Teacher Optional Fields Row */}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                 {/* Contact Email */}
                                  <div className="space-y-2 group/contact">
                                     <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-300 text-left">
                                        Contact Email <span className="text-gray-400">(Optional)</span>
@@ -505,7 +484,6 @@ const RegisterPage = () => {
                                     </div>
                                  </div>
 
-                                 {/* Phone */}
                                  <div className="space-y-2 group/phone">
                                     <label htmlFor="phone" className="block text-sm font-medium text-gray-300 text-left">
                                        Phone <span className="text-gray-400">(Optional)</span>
@@ -530,7 +508,6 @@ const RegisterPage = () => {
                                  </div>
                               </div>
 
-                              {/* Department */}
                               <div className="space-y-2 group/department">
                                  <label htmlFor="department" className="block text-sm font-medium text-gray-300 text-left">
                                     Department <span className="text-gray-400">(Optional)</span>
@@ -556,7 +533,6 @@ const RegisterPage = () => {
                            </>
                         )}
 
-                        {/* Submit Button */}
                         <button
                            type="submit"
                            disabled={loading}
@@ -585,7 +561,6 @@ const RegisterPage = () => {
                         </button>
                      </form>
 
-                     {/* Login Link */}
                      <div className="mt-8 text-center">
                         <p className="text-gray-400">
                            Already have an account?{' '}
@@ -598,7 +573,6 @@ const RegisterPage = () => {
                         </p>
                      </div>
 
-                     {/* Back to Home Link */}
                      <div className="mt-4 text-center">
                         <Link
                            to="/"

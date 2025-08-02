@@ -99,7 +99,6 @@ const Header = () => {
                               </Link>
                            )}
 
-                           {/* Logout Button */}
                            <button
                               onClick={logoutHandler}
                               className="px-6 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all cursor-pointer"
@@ -109,7 +108,6 @@ const Header = () => {
                         </>
                      ) : (
                         <div className="flex items-center space-x-4">
-                           {/* Login Button */}
                            <Link
                               to="/login"
                               className="group relative px-8 py-3.5 backdrop-blur-xl bg-white/15 border border-white/30 rounded-2xl text-white font-semibold hover:bg-white/25 hover:border-white/40 transition-all duration-300 ease-out hover:scale-105 hover:shadow-lg"
@@ -122,7 +120,6 @@ const Header = () => {
                               <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/10 via-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                            </Link>
 
-                           {/* Register Button */}
                            <Link
                               to="/register"
                               className="group relative px-8 py-3.5 backdrop-blur-xl rounded-2xl text-white font-semibold hover:scale-105 transition-all duration-300 ease-out border border-purple-400/30 hover:border-purple-300/50"
@@ -208,7 +205,6 @@ const Header = () => {
                            </Link>
                         )}
 
-                        {/* Logout Button */}
                         <button
                            onClick={logoutHandler}
                            className="block w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all text-center"
@@ -218,7 +214,6 @@ const Header = () => {
                      </div>
                   ) : (
                      <div className="space-y-4">
-                        {/* Login Button */}
                         <Link
                            to="/login"
                            onClick={() => setIsMobileMenuOpen(false)}
@@ -231,7 +226,6 @@ const Header = () => {
                            Login
                         </Link>
 
-                        {/* Register Button */}
                         <Link
                            to="/register"
                            onClick={() => setIsMobileMenuOpen(false)}

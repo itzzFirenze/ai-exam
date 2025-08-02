@@ -32,9 +32,7 @@ const HomePage = () => {
             {/* Main Content Card */}
             <div className="max-w-4xl mx-auto">
                <div className="relative group">
-                  {/* Glassmorphism card */}
                   <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 md:p-12 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
-                     {/* Animated border */}
                      <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
                      {userInfo ? (

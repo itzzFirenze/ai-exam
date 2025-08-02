@@ -3,8 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../../redux/actions/authActions';
 
-// SVG icons are in public/icons folder
-
 const LoginPage = () => {
    const [email, setEmail] = useState('');
    const [password, setPassword] = useState('');
@@ -35,7 +33,6 @@ const LoginPage = () => {
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-         {/* Animated background blobs */}
          <div className="absolute inset-0">
             <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
             <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
@@ -43,7 +40,6 @@ const LoginPage = () => {
             <div className="absolute bottom-0 right-20 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-6000"></div>
          </div>
 
-         {/* Grid pattern overlay */}
          <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:60px_60px]"></div>
 
          {/* Main content */}
@@ -61,12 +57,9 @@ const LoginPage = () => {
 
                {/* Login Form Card */}
                <div className="relative group">
-                  {/* Glassmorphism card */}
                   <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
-                     {/* Animated border */}
-                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl"></div>
+                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
-                     {/* Error message */}
                      {error && (
                         <div className="mb-6 p-4 bg-gradient-to-r from-red-500/20 to-pink-500/20 backdrop-blur-sm border border-red-400/30 rounded-2xl">
                            <div className="flex items-center space-x-3">
@@ -78,7 +71,6 @@ const LoginPage = () => {
 
                      {/* Login Form */}
                      <form onSubmit={submitHandler} className="space-y-6">
-                        {/* Email Input */}
                         <div className="space-y-2">
                            <label htmlFor="email" className="block text-sm font-medium text-gray-300 text-left">
                               Email
@@ -100,7 +92,6 @@ const LoginPage = () => {
                            </div>
                         </div>
 
-                        {/* Password Input */}
                         <div className="space-y-2">
                            <label htmlFor="password" className="block text-sm font-medium text-gray-300 text-left">
                               Password
@@ -133,7 +124,6 @@ const LoginPage = () => {
                            </div>
                         </div>
 
-                        {/* Submit Button */}
                         <button
                            type="submit"
                            disabled={loading}
@@ -156,7 +146,6 @@ const LoginPage = () => {
                         </button>
                      </form>
 
-                     {/* Register Link */}
                      <div className="mt-8 text-center">
                         <p className="text-gray-400">
                            Don't have an account?{' '}
@@ -169,7 +158,6 @@ const LoginPage = () => {
                         </p>
                      </div>
 
-                     {/* Back to Home Link */}
                      <div className="mt-4 text-center">
                         <Link
                            to="/"

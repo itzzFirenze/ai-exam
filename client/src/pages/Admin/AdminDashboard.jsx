@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, BookOpen, Target, User, Book, GraduationCap, Library, SwatchBook } from 'lucide-react';
+import { Users, BookOpen, User, Book, GraduationCap, Library, SwatchBook } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
