@@ -212,11 +212,32 @@ const getAdminStats = async (req, res) => {
    }
 };
 
+// @desc    Get all approved teachers (Admin only)
+// @route   GET /api/admin/users/teachers
+// @access  Private/Admin
+const getAllTeachers = async (req, res) => {
+   try {
+      const teachers = await Teacher.find({ registrationStatus: 'approved' })
+         .populate('user', 'isVerified')
+         .select('firstName lastName teacherId contactEmail department registrationStatus')
+         .sort({ firstName: 1, lastName: 1 });
+      
+      // Filter only verified teachers
+      const verifiedTeachers = teachers.filter(teacher => teacher.user && teacher.user.isVerified);
+      
+      res.status(200).json(verifiedTeachers);
+   } catch (error) {
+      console.error('Error fetching teachers:', error);
+      res.status(500).json({ message: 'Server error fetching teachers.' });
+   }
+};
+
 
 module.exports = {
    getAllUsers,
    getUserById,
    verifyTeacher,
    deleteUser,
-   getAdminStats
+   getAdminStats,
+   getAllTeachers
 };

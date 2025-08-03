@@ -117,10 +117,10 @@ const AdminUserManagement = () => {
       return matchesSearch && matchesRole;
    }).sort((a, b) => {
       if (sortOrder === 'none') return 0;
-      
+
       const nameA = getUserDisplayName(a).toLowerCase();
       const nameB = getUserDisplayName(b).toLowerCase();
-      
+
       if (sortOrder === 'asc') {
          return nameA.localeCompare(nameB);
       } else {
@@ -221,16 +221,16 @@ const AdminUserManagement = () => {
             )}
 
             {/* Search and Filter Controls - Given a higher z-index */}
-            <div className="relative z-20 backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
+            <div className="relative z-20 backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
-                     <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50" />
+                     <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10 pointer-events-none" />
                      <input
                         type="text"
                         placeholder="Search by email or name..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                        className="w-full pl-12 pr-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all relative z-0"
                      />
                   </div>
                   {/* Custom Dropdown for Filter Role */}
@@ -249,10 +249,10 @@ const AdminUserManagement = () => {
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                      </div>
-                     {/* Dropdown Menu - Fixed backdrop blur */}
+                     {/* Dropdown Menu - Fixed backdrop blur with proper background */}
                      {isDropdownOpen && (
                         <div className="absolute top-full mt-2 w-full z-50">
-                           <div className="backdrop-blur-xl backdrop-saturate-150 bg-white/20 border border-white/30 rounded-2xl p-2 shadow-2xl">
+                           <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl">
                               <div
                                  onClick={() => handleRoleSelect('all')}
                                  className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
@@ -306,8 +306,8 @@ const AdminUserManagement = () => {
                                        className="ml-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
                                        title={`Sort ${sortOrder === 'none' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'None'}`}
                                     >
-                                       {React.createElement(getSortIcon(), { 
-                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}` 
+                                       {React.createElement(getSortIcon(), {
+                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}`
                                        })}
                                     </button>
                                  </div>
@@ -339,14 +339,8 @@ const AdminUserManagement = () => {
                                     </td>
                                     <td className="p-6 align-middle">
                                        <div className="flex items-center justify-center space-x-4">
-                                          <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
-                                             <span className="text-white font-bold">
-                                                {user.email?.charAt(0).toUpperCase()}
-                                             </span>
-                                          </div>
                                           <div>
                                              <p className="text-white font-medium">{user.email}</p>
-                                             <p className="text-white/50 text-sm">ID: {user._id.slice(-8)}</p>
                                           </div>
                                        </div>
                                     </td>

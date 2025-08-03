@@ -4,7 +4,8 @@ const {
    getUserById,
    verifyTeacher,
    deleteUser,
-   getAdminStats
+   getAdminStats,
+   getAllTeachers
 } = require('../controllers/userController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -13,7 +14,7 @@ const router = express.Router();
 
 router.use(protect);
 router.use(authorizeRoles('admin'));
-
+router.get('/teachers', getAllTeachers);
 router.get('/stats', getAdminStats);
 router.get('/', getAllUsers); // GET all users
 router.get('/:id', getUserById); // GET a single user by ID

@@ -71,13 +71,13 @@ const LoginPage = () => {
 
                      {/* Login Form */}
                      <form onSubmit={submitHandler} className="space-y-6">
-                        <div className="space-y-2">
+                        <div className="space-y-2 group/email">
                            <label htmlFor="email" className="block text-sm font-medium text-gray-300 text-left">
                               Email
                            </label>
                            <div className="relative">
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                 <img src="/icons/email.svg" alt="Email" className="w-5 h-5 text-gray-400" />
+                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+                                 <img src="/icons/email.svg" alt="Email" className="w-5 h-5 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0 group-focus-within/email:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                               </div>
                               <input
                                  type="email"
@@ -92,13 +92,13 @@ const LoginPage = () => {
                            </div>
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-2 group/password">
                            <label htmlFor="password" className="block text-sm font-medium text-gray-300 text-left">
                               Password
                            </label>
                            <div className="relative">
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                 <img src="/icons/lock.svg" alt="Password" className="w-5 h-5 text-gray-400" />
+                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+                                 <img src="/icons/lock.svg" alt="Password" className="w-5 h-5 transition-all duration-300 group-focus-within/password:invert group-focus-within/password:brightness-0 group-focus-within/password:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                               </div>
                               <input
                                  type={showPassword ? "text" : "password"}

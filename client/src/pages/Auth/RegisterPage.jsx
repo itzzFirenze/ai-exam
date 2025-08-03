@@ -167,7 +167,7 @@ const RegisterPage = () => {
                                  <img
                                     src="/icons/student.svg"
                                     alt="Student"
-                                    className={`w-5 h-5 transition duration-300 ${role === 'student' ? 'invert brightness-0' : 'invert-0'}`}
+                                    className={`w-5 h-5 transition duration-300 ${role === 'student' ? 'invert brightness-0 drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]' : 'invert-0'}`}
                                  />
                                  <span>Student</span>
                               </div>
@@ -184,7 +184,7 @@ const RegisterPage = () => {
                                  <img
                                     src="/icons/teacher.svg"
                                     alt="Teacher"
-                                    className={`w-5 h-5 transition duration-300 ${role === 'teacher' ? 'invert brightness-0' : 'invert-0'}`} />
+                                    className={`w-5 h-5 transition duration-300 ${role === 'teacher' ? 'invert brightness-0 drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]' : 'invert-0'}`} />
                                  <span>Teacher</span>
                               </div>
                            </button>
@@ -193,17 +193,17 @@ const RegisterPage = () => {
 
                      {/* Registration Form */}
                      <form onSubmit={submitHandler} className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 z-10">
                            <div className="space-y-2 group/first">
                               <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 text-left">
                                  First Name
                               </label>
                               <div className="relative">
-                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                     <img
                                        src="/icons/user.svg"
                                        alt="User"
-                                       className="w-5 h-5 transition-all duration-300 group-focus-within/first:invert group-focus-within/first:brightness-0" />
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/first:invert group-focus-within/first:brightness-0 group-focus-within/first:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                  </div>
                                  <input
                                     type="text"
@@ -223,11 +223,11 @@ const RegisterPage = () => {
                                  Last Name
                               </label>
                               <div className="relative">
-                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                     <img
                                        src="/icons/user.svg"
                                        alt="User"
-                                       className="w-5 h-5 transition-all duration-300 group-focus-within/last:invert group-focus-within/last:brightness-0" />
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/last:invert group-focus-within/last:brightness-0 group-focus-within/last:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                  </div>
                                  <input
                                     type="text"
@@ -248,11 +248,11 @@ const RegisterPage = () => {
                               Email Address
                            </label>
                            <div className="relative">
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                  <img
                                     src="/icons/email.svg"
                                     alt="Email"
-                                    className="w-5 h-5 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0" />
+                                    className="w-5 h-5 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0 group-focus-within/email:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                               </div>
                               <input
                                  type="email"
@@ -273,11 +273,11 @@ const RegisterPage = () => {
                                  Password
                               </label>
                               <div className="relative">
-                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                     <img
                                        src="/icons/password.svg"
                                        alt="Password"
-                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword:invert group-focus-within/pword:brightness-0" />
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword:invert group-focus-within/pword:brightness-0 group-focus-within/pword:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                  </div>
                                  <input
                                     type={showPassword ? "text" : "password"}
@@ -308,11 +308,11 @@ const RegisterPage = () => {
                                  Confirm Password
                               </label>
                               <div className="relative">
-                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                     <img
                                        src="/icons/password.svg"
                                        alt="Password"
-                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword2:invert group-focus-within/pword2:brightness-0" />
+                                       className="w-5 h-5 transition-all duration-300 group-focus-within/pword2:invert group-focus-within/pword2:brightness-0 group-focus-within/pword2:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                  </div>
                                  <input
                                     type={showConfirmPassword ? "text" : "password"}
@@ -347,11 +347,11 @@ const RegisterPage = () => {
                                        Registration No.
                                     </label>
                                     <div className="relative">
-                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                           <img
                                              src="/icons/id-card.svg"
                                              alt="ID"
-                                             className="w-5 h-5 transition-all duration-300 group-focus-within/reg:invert group-focus-within/reg:brightness-0" />
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/reg:invert group-focus-within/reg:brightness-0 group-focus-within/reg:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                        </div>
                                        <input
                                           type="text"
@@ -371,11 +371,11 @@ const RegisterPage = () => {
                                        Current Semester
                                     </label>
                                     <div className="relative">
-                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                           <img
                                              src="/icons/calendar.svg"
                                              alt="Semester"
-                                             className="w-5 h-5 transition-all duration-300 group-focus-within/sem:invert group-focus-within/sem:brightness-0" />
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/sem:invert group-focus-within/sem:brightness-0 group-focus-within/sem:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                        </div>
                                        <input
                                           type="number"
@@ -397,11 +397,11 @@ const RegisterPage = () => {
                                     Course
                                  </label>
                                  <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                                        <img
                                           src="/icons/course.svg"
                                           alt="Course"
-                                          className="w-5 h-5 transition-all duration-300 group-focus-within/course:invert group-focus-within/course:brightness-0" />
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/course:invert group-focus-within/course:brightness-0 group-focus-within/course:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                                     </div>
                                     <select
                                        id="course"
@@ -422,7 +422,7 @@ const RegisterPage = () => {
                                           ))
                                        )}
                                     </select>
-                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none z-10">
                                        <img
                                           src="/icons/arrow-down.svg"
                                           alt="Dropdown"
