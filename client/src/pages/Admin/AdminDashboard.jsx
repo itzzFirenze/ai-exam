@@ -102,7 +102,7 @@ const AdminDashboard = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6">
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
-            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8 select-none">
                <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
                   <div>
                      <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
@@ -132,7 +132,7 @@ const AdminDashboard = () => {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 select-none">
                {statsCards.map((stat, index) => {
                   const IconComponent = stat.icon;
 

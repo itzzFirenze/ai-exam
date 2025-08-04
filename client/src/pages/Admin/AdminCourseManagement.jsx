@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { BookOpen, Plus, Edit3, Trash2, ArrowLeft, User, Clock, Calendar, Code, XCircle, CheckCircle, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronUp } from 'lucide-react';
@@ -45,7 +45,7 @@ const AdminCourseManagement = () => {
    const { loading: loadingDelete, error: errorDelete, success: successDelete } = courseDelete;
 
    // Fetch teachers function
-   const fetchTeachers = async () => {
+   const fetchTeachers = useCallback(async () => {
       try {
          setLoadingTeachers(true);
          const response = await fetch('/api/users/teachers', {
@@ -68,12 +68,12 @@ const AdminCourseManagement = () => {
       } finally {
          setLoadingTeachers(false);
       }
-   };
+   }, [userInfo?.token]); // Only depend on userInfo.token
 
    useEffect(() => {
       if (userInfo && userInfo.role === 'admin') {
          dispatch(listCourses());
-         fetchTeachers();
+         fetchTeachers(); // Now this is stable
       } else {
          navigate('/login');
       }
@@ -97,7 +97,7 @@ const AdminCourseManagement = () => {
          dispatch({ type: COURSE_CREATE_RESET });
          dispatch({ type: COURSE_UPDATE_RESET });
       }
-   }, [dispatch, navigate, userInfo, successCreate, successUpdate, successDelete]);
+   }, [dispatch, navigate, userInfo, successCreate, successUpdate, successDelete, fetchTeachers]);
 
    // Filter teachers based on coordinator name input
    useEffect(() => {
@@ -308,7 +308,7 @@ const AdminCourseManagement = () => {
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
-                     <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50" />
+                     <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10" />
                      <input
                         type="text"
                         placeholder="Search by course name, code, or coordinator..."
