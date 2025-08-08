@@ -4,6 +4,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Users, Mail, Shield, CheckCircle, XCircle, Trash2, UserCheck, ArrowLeft, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { listUsers, deleteUser, verifyTeacher } from '../../redux/actions/userActions';
 import { USER_DELETE_SUCCESS, TEACHER_VERIFY_SUCCESS } from '../../redux/constants/userConstants';
+import DeleteConfirmationModal from './DeleteConfirmationModal';
+import VerifyTeacherModal from './VerifyTeacherModal';
 
 const AdminUserManagement = () => {
    const dispatch = useDispatch();
@@ -16,7 +18,7 @@ const AdminUserManagement = () => {
    const [selectedUserId, setSelectedUserId] = useState(null);
    const [selectedUserName, setSelectedUserName] = useState('');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-   const [sortOrder, setSortOrder] = useState('none'); // 'none', 'asc', 'desc'
+   const [sortOrder, setSortOrder] = useState('none');
 
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
@@ -53,9 +55,7 @@ const AdminUserManagement = () => {
    const confirmDelete = () => {
       if (selectedUserId) {
          dispatch(deleteUser(selectedUserId));
-         setShowDeleteModal(false);
-         setSelectedUserId(null);
-         setSelectedUserName('');
+         closeModals();
       }
    };
 
@@ -68,9 +68,7 @@ const AdminUserManagement = () => {
    const confirmVerify = () => {
       if (selectedUserId) {
          dispatch(verifyTeacher(selectedUserId));
-         setShowVerifyModal(false);
-         setSelectedUserId(null);
-         setSelectedUserName('');
+         closeModals();
       }
    };
 
@@ -81,7 +79,6 @@ const AdminUserManagement = () => {
       setSelectedUserName('');
    };
 
-   // Function to handle sorting toggle
    const handleSortToggle = () => {
       if (sortOrder === 'none') {
          setSortOrder('asc');
@@ -92,7 +89,6 @@ const AdminUserManagement = () => {
       }
    };
 
-   // Function to get user's display name for sorting
    const getUserDisplayName = (user) => {
       if (user.role === "admin") {
          return "Admin";
@@ -103,13 +99,11 @@ const AdminUserManagement = () => {
       }
    };
 
-   // A function to handle custom dropdown item selection
    const handleRoleSelect = (role) => {
       setFilterRole(role);
       setIsDropdownOpen(false);
    };
 
-   // Filter and sort users based on search term, role filter, and sort order
    const filteredAndSortedUsers = users?.filter(user => {
       const matchesSearch = user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
          (user.profile?.firstName + ' ' + user.profile?.lastName).toLowerCase().includes(searchTerm.toLowerCase());
@@ -146,7 +140,6 @@ const AdminUserManagement = () => {
       }
    };
 
-   // A mapping to get the display name for the selected role
    const getRoleDisplayName = (role) => {
       switch (role) {
          case 'all': return 'All Roles';
@@ -157,7 +150,6 @@ const AdminUserManagement = () => {
       }
    };
 
-   // Function to get sort icon
    const getSortIcon = () => {
       switch (sortOrder) {
          case 'asc': return ArrowUp;
@@ -220,7 +212,7 @@ const AdminUserManagement = () => {
                </div>
             )}
 
-            {/* Search and Filter Controls - Given a higher z-index */}
+            {/* Search and Filter Controls */}
             <div className="relative z-20 backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
@@ -249,7 +241,7 @@ const AdminUserManagement = () => {
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                      </div>
-                     {/* Dropdown Menu - Fixed backdrop blur with proper background */}
+                     {/* Dropdown Menu */}
                      {isDropdownOpen && (
                         <div className="absolute top-full mt-2 w-full z-50">
                            <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl">
@@ -284,7 +276,7 @@ const AdminUserManagement = () => {
                </div>
             </div>
 
-            {/* Users Table - Given a lower z-index to be behind the search bar */}
+            {/* Users Table */}
             {loadingUsers ? (
                <div className="relative z-10 backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
                   <div className="flex items-center justify-center space-x-3">
@@ -415,76 +407,27 @@ const AdminUserManagement = () => {
          </div>
 
          {/* Delete Confirmation Modal */}
-         {showDeleteModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-               <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in-95 duration-300">
-                  <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-red-500/20 border border-red-400/30">
-                     <Trash2 className="w-8 h-8 text-red-400" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-white text-center mb-4">Delete User</h3>
-                  <p className="text-white/80 text-center mb-2">
-                     Are you sure you want to delete this user?
-                  </p>
-                  <p className="text-white font-medium text-center mb-8 bg-white/10 rounded-lg p-3">
-                     {selectedUserName}
-                  </p>
-                  <p className="text-red-300 text-sm text-center mb-8">
-                     This action cannot be undone.
-                  </p>
-                  <div className="flex space-x-4">
-                     <button
-                        onClick={closeModals}
-                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 cursor-pointer"
-                     >
-                        Cancel
-                     </button>
-                     <button
-                        onClick={confirmDelete}
-                        disabled={loadingDelete}
-                        className="flex-1 backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                     >
-                        {loadingDelete ? 'Deleting...' : 'Delete'}
-                     </button>
-                  </div>
-               </div>
-            </div>
-         )}
+         <DeleteConfirmationModal
+            showModal={showDeleteModal}
+            title="Delete User"
+            message="Are you sure you want to delete this user?"
+            itemName={selectedUserName}
+            warningText="This action cannot be undone."
+            confirmText="Delete"
+            cancelText="Cancel"
+            loading={loadingDelete}
+            onConfirm={confirmDelete}
+            onCancel={closeModals}
+         />
 
          {/* Verify Teacher Modal */}
-         {showVerifyModal && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-               <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in-95 duration-300">
-                  <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-green-500/20 border border-green-400/30">
-                     <UserCheck className="w-8 h-8 text-green-400" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-white text-center mb-4">Verify Teacher</h3>
-                  <p className="text-white/80 text-center mb-2">
-                     Are you sure you want to verify this teacher?
-                  </p>
-                  <p className="text-white font-medium text-center mb-8 bg-white/10 rounded-lg p-3">
-                     {selectedUserName}
-                  </p>
-                  <p className="text-green-300 text-sm text-center mb-8">
-                     This will grant them full teacher privileges.
-                  </p>
-                  <div className="flex space-x-4">
-                     <button
-                        onClick={closeModals}
-                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 cursor-pointer"
-                     >
-                        Cancel
-                     </button>
-                     <button
-                        onClick={confirmVerify}
-                        disabled={loadingVerify}
-                        className="flex-1 backdrop-blur-xl bg-green-500/20 hover:bg-green-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                     >
-                        {loadingVerify ? 'Verifying...' : 'Verify'}
-                     </button>
-                  </div>
-               </div>
-            </div>
-         )}
+         <VerifyTeacherModal
+            isOpen={showVerifyModal}
+            onClose={closeModals}
+            onConfirm={confirmVerify}
+            teacherName={selectedUserName}
+            isLoading={loadingVerify}
+         />
       </div>
    );
 };
