@@ -7,6 +7,7 @@ import {
    XCircle,
    CheckCircle,
    X,
+   BookOpen,
 } from 'lucide-react';
 import { generateQuestions } from '../../redux/actions/questionActions';
 import { QUESTION_GENERATE_RESET } from '../../redux/constants/questionConstants';
@@ -17,6 +18,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [pdfFile, setPdfFile] = useState(null);
    const [selectedSubjectId, setSelectedSubjectId] = useState('');
    const [message, setMessage] = useState(null);
+   const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
 
    const dispatch = useDispatch();
 
@@ -25,6 +27,35 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
    const questionGenerate = useSelector((state) => state.questionGenerate);
    const { loading: loadingGenerate, error: errorGenerate, success: successGenerate, questionSet: generatedQuestionSet } = questionGenerate;
+
+   // Prevent body scrolling when modal is open
+   useEffect(() => {
+      if (isOpen) {
+         // Store current scroll position
+         const scrollY = window.scrollY;
+
+         // Apply styles to prevent scrolling
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+
+         return () => {
+            // Restore styles and scroll position
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.overflow = '';
+            document.body.style.width = '';
+
+            // Restore scroll position
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [isOpen]);
 
    // Memoize filtered subjects for the current teacher to prevent useEffect dependency issues
    const teacherAssignedSubjects = useMemo(() => {
@@ -39,6 +70,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       setNumberOfQuestions(3);
       setPdfFile(null);
       setMessage(null);
+      setIsSubjectDropdownOpen(false);
       if (teacherAssignedSubjects.length > 0) {
          setSelectedSubjectId(teacherAssignedSubjects[0]._id);
       }
@@ -87,6 +119,23 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       setPdfFile(null);
    };
 
+   const handleBackdropClick = (e) => {
+      // Only close if clicking on the backdrop, not on the modal content
+      if (e.target === e.currentTarget) {
+         handleClose();
+      }
+   };
+
+   const getSelectedSubjectName = () => {
+      const selectedSubject = teacherAssignedSubjects.find(subject => subject._id === selectedSubjectId);
+      return selectedSubject ? `${selectedSubject.name} (${selectedSubject.code})` : 'Select a subject';
+   };
+
+   const handleSubjectSelect = (subjectId) => {
+      setSelectedSubjectId(subjectId);
+      setIsSubjectDropdownOpen(false);
+   };
+
    const submitGenerateHandler = async (e) => {
       e.preventDefault();
       if (!selectedSubjectId || !moduleName || !numberOfQuestions || !pdfFile) {
@@ -100,8 +149,15 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    if (!isOpen) return null;
 
    return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-         <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+      <div
+         className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-hidden"
+         onClick={handleBackdropClick}
+         style={{ touchAction: 'none' }}
+      >
+         <div
+            className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+         >
             {/* Modal Header */}
             <div className="sticky top-0 backdrop-blur-2xl bg-white/10 border-b border-white/20 p-6">
                <div className="flex items-center justify-between">
@@ -156,7 +212,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                <form onSubmit={submitGenerateHandler} className="space-y-6">
                   {/* 2x2 Grid Layout */}
                   <div className="grid grid-cols-2 gap-6">
-                     {/* Subject Selection */}
+                     {/* Subject Selection - Custom Dropdown */}
                      <div>
                         <label className="block text-white font-medium mb-3">Subject</label>
                         {loadingSubjects ? (
@@ -172,19 +228,42 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                               <p className="text-yellow-300">No subjects assigned to you. Please ask Admin to assign subjects.</p>
                            </div>
                         ) : (
-                           <select
-                              value={selectedSubjectId}
-                              onChange={(e) => setSelectedSubjectId(e.target.value)}
-                              required
-                              disabled={loadingGenerate}
-                              className="w-full h-14 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
-                           >
-                              {teacherAssignedSubjects.map(subject => (
-                                 <option key={subject._id} value={subject._id} className="bg-slate-800 text-white">
-                                    {subject.name} ({subject.code})
-                                 </option>
-                              ))}
-                           </select>
+                           <div className="relative w-full">
+                              <BookOpen className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10" />
+                              <button
+                                 type="button"
+                                 onClick={() => !loadingGenerate && setIsSubjectDropdownOpen(!isSubjectDropdownOpen)}
+                                 disabled={loadingGenerate}
+                                 className="w-full h-14 pl-12 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50"
+                              >
+                                 {getSelectedSubjectName()}
+                              </button>
+                              {/* Custom dropdown arrow */}
+                              <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                 <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                 </svg>
+                              </div>
+                              {/* Dropdown Menu */}
+                              {isSubjectDropdownOpen && !loadingGenerate && (
+                                 <div className="absolute top-full mt-2 w-full z-50">
+                                    <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
+                                       {teacherAssignedSubjects.map(subject => (
+                                          <div
+                                             key={subject._id}
+                                             onClick={() => handleSubjectSelect(subject._id)}
+                                             className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
+                                          >
+                                             <span>{subject.name} ({subject.code})</span>
+                                             {selectedSubjectId === subject._id && (
+                                                <CheckCircle className="w-4 h-4 text-green-400" />
+                                             )}
+                                          </div>
+                                       ))}
+                                    </div>
+                                 </div>
+                              )}
+                           </div>
                         )}
                      </div>
 

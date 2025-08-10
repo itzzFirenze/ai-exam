@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
    Brain,
@@ -34,6 +34,35 @@ const QuestionSetDetailsModal = ({
    const questionDelete = useSelector((state) => state.questionDelete || {});
    const { loading: loadingDelete, error: errorDelete } = questionDelete;
 
+   // Prevent body scrolling when modal is open
+   useEffect(() => {
+      if (isOpen) {
+         // Store current scroll position
+         const scrollY = window.scrollY;
+         
+         // Apply styles to prevent scrolling
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+         
+         return () => {
+            // Restore styles and scroll position
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.overflow = '';
+            document.body.style.width = '';
+            
+            // Restore scroll position
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [isOpen]);
+
    const openEditQuestionForm = (question) => {
       setCurrentQuestionBeingEdited(question);
    };
@@ -65,22 +94,35 @@ const QuestionSetDetailsModal = ({
 
    return (
       <>
-         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-               <div className="p-8">
-                  {loading ? (
-                     <div className="flex items-center justify-center py-12">
-                        <div className="animate-spin w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full mr-3"></div>
-                        <p className="text-white">Loading set details...</p>
-                     </div>
-                  ) : error ? (
-                     <div className="text-center py-12">
-                        <XCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
-                        <p className="text-red-300">{error}</p>
-                     </div>
-                  ) : questionSet ? (
-                     <>
-                        <div className="flex items-center justify-between mb-6">
+         <div 
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            onClick={(e) => {
+               // Only close if clicking on the backdrop, not on the modal content
+               if (e.target === e.currentTarget) {
+                  onClose();
+               }
+            }}
+            style={{ touchAction: 'none' }}
+         >
+            <div 
+               className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col"
+               onClick={(e) => e.stopPropagation()}
+            >
+               {loading ? (
+                  <div className="flex items-center justify-center py-12">
+                     <div className="animate-spin w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full mr-3"></div>
+                     <p className="text-white">Loading set details...</p>
+                  </div>
+               ) : error ? (
+                  <div className="text-center py-12">
+                     <XCircle className="w-16 h-16 text-red-400 mx-auto mb-4" />
+                     <p className="text-red-300">{error}</p>
+                  </div>
+               ) : questionSet ? (
+                  <>
+                     {/* Fixed Header */}
+                     <div className="flex-shrink-0 p-8 pb-4">
+                        <div className="flex items-center justify-between">
                            <h2 className="text-3xl font-bold text-white">{questionSet.name.split(' - ')[0]}</h2>
                            <button
                               onClick={onClose}
@@ -89,7 +131,10 @@ const QuestionSetDetailsModal = ({
                               <XCircle className="w-6 h-6 text-white" />
                            </button>
                         </div>
+                     </div>
 
+                     {/* Scrollable Content */}
+                     <div className="flex-1 overflow-y-auto px-8 pb-8">
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                            <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4">
                               <p className="text-white/70 text-sm">Subject</p>
@@ -112,7 +157,6 @@ const QuestionSetDetailsModal = ({
                               </p>
                            </div>
                         </div>
-
                         <h3 className="text-2xl font-bold text-white mb-6 flex items-center">
                            <Brain className="w-6 h-6 mr-3 text-purple-400" />
                            Questions
@@ -211,14 +255,14 @@ const QuestionSetDetailsModal = ({
                               <p className="text-white/70 text-lg">No questions in this set</p>
                            </div>
                         )}
-                     </>
-                  ) : (
-                     <div className="text-center py-12">
-                        <XCircle className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                        <p className="text-white/70">No question set data available</p>
                      </div>
-                  )}
-               </div>
+                  </>
+               ) : (
+                  <div className="text-center py-12">
+                     <XCircle className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                     <p className="text-white/70">No question set data available</p>
+                  </div>
+               )}
             </div>
          </div>
 

@@ -15,25 +15,28 @@ import {
    ArrowUpDown,
    ArrowUp,
    ArrowDown,
-   Layers
+   Layers,
+   Trash2
 } from 'lucide-react';
-import { listQuestionSets, getQuestionSetDetails } from '../../redux/actions/questionActions';
+import { listQuestionSets, getQuestionSetDetails, deleteQuestionSet } from '../../redux/actions/questionActions';
 import { listSubjects } from '../../redux/actions/subjectActions';
 import {
    QUESTION_UPDATE_RESET,
-   QUESTION_DELETE_RESET,
+   QUESTION_SET_DELETE_RESET,
    QUESTION_SET_DETAILS_RESET,
 } from '../../redux/constants/questionConstants';
 import QuestionSetDetailsModal from './QuestionSetDetailsModal';
 import CreateQuestionSetModal from './CreateQuestionSetModal';
+import DeleteConfirmationModal from './DeleteConfirmationModal';
 
 const TeacherQuestionGeneration = () => {
    const [message, setMessage] = useState(null);
    const [showQuestionSetModal, setShowQuestionSetModal] = useState(false);
    const [showCreateModal, setShowCreateModal] = useState(false);
-   const [selectedQuestionSetId, setSelectedQuestionSetId] = useState(null);
    const [searchTerm, setSearchTerm] = useState('');
-   const [sortOrder, setSortOrder] = useState('desc');
+   const [sortOrder, setSortOrder] = useState('date');
+   const [showDeleteModal, setShowDeleteModal] = useState(false);
+   const [questionSetToDelete, setQuestionSetToDelete] = useState(null);
 
    const dispatch = useDispatch();
    const navigate = useNavigate();
@@ -53,11 +56,8 @@ const TeacherQuestionGeneration = () => {
    const questionSetDetails = useSelector((state) => state.questionSetDetails);
    const { loading: loadingSetDetails, error: errorSetDetails, questionSet: detailedQuestionSet } = questionSetDetails;
 
-   const questionUpdate = useSelector((state) => state.questionUpdate);
-   const { success: successUpdate, error: errorUpdate } = questionUpdate;
-
-   const questionDelete = useSelector((state) => state.questionDelete);
-   const { success: successDelete, error: errorDelete } = questionDelete;
+   const questionSetDelete = useSelector((state) => state.questionSetDelete);
+   const { success: successDelete, error: errorDelete, loading: loadingDelete } = questionSetDelete;
 
    // Fetch teacher's subjects and question sets
    useEffect(() => {
@@ -83,31 +83,44 @@ const TeacherQuestionGeneration = () => {
       }
    }, [dispatch, successGenerate, errorGenerate, generatedQuestionSet]);
 
-   // Handle update/delete success
+   // Handle delete success/error
    useEffect(() => {
-      if (successUpdate || successDelete) {
-         setMessage({ type: 'success', text: 'Operation successful!' });
+      if (successDelete) {
+         setMessage({
+            type: 'success',
+            text: 'Question set deleted successfully!'
+         });
+
+         // Close modal first, then refresh data
+         setShowDeleteModal(false);
+         setQuestionSetToDelete(null);
+
+         // Refresh the table data
          dispatch(listQuestionSets());
-         if (selectedQuestionSetId) {
-            dispatch(getQuestionSetDetails(selectedQuestionSetId));
-         }
-         dispatch({ type: QUESTION_UPDATE_RESET });
-         dispatch({ type: QUESTION_DELETE_RESET });
+
+         // Reset the delete state
+         dispatch({ type: QUESTION_SET_DELETE_RESET });
       }
-      if (errorUpdate || errorDelete) {
-         setMessage({ type: 'error', text: `Error: ${errorUpdate || errorDelete}` });
+
+      if (errorDelete) {
+         setMessage({ type: 'error', text: `Error deleting: ${errorDelete}` });
+
+         // Close modal on error
+         setShowDeleteModal(false);
+         setQuestionSetToDelete(null);
+
+         // Reset the delete state
+         dispatch({ type: QUESTION_SET_DELETE_RESET });
       }
-   }, [dispatch, successUpdate, successDelete, errorUpdate, errorDelete, selectedQuestionSetId]);
+   }, [dispatch, successDelete, errorDelete]);
 
    const openQuestionSetDetails = (setId) => {
-      setSelectedQuestionSetId(setId);
       setShowQuestionSetModal(true);
       dispatch(getQuestionSetDetails(setId));
    };
 
    const closeQuestionSetDetails = () => {
       setShowQuestionSetModal(false);
-      setSelectedQuestionSetId(null);
       dispatch({ type: QUESTION_SET_DETAILS_RESET });
    };
 
@@ -119,13 +132,29 @@ const TeacherQuestionGeneration = () => {
       setShowCreateModal(false);
    };
 
+   const handleDelete = (questionSet) => {
+      setQuestionSetToDelete(questionSet);
+      setShowDeleteModal(true);
+   };
+
+   const confirmDelete = () => {
+      if (questionSetToDelete) {
+         dispatch(deleteQuestionSet(questionSetToDelete._id));
+      }
+   };
+
+   const cancelDelete = () => {
+      setShowDeleteModal(false);
+      setQuestionSetToDelete(null);
+   };
+
    const handleSortToggle = () => {
-      if (sortOrder === 'none') {
+      if (sortOrder === 'date') {
          setSortOrder('asc');
       } else if (sortOrder === 'asc') {
          setSortOrder('desc');
       } else {
-         setSortOrder('none');
+         setSortOrder('date');
       }
    };
 
@@ -133,9 +162,12 @@ const TeacherQuestionGeneration = () => {
       switch (sortOrder) {
          case 'asc': return ArrowUp;
          case 'desc': return ArrowDown;
+         case 'date': return ArrowUpDown;
          default: return ArrowUpDown;
       }
    };
+
+
 
    // Filter and sort question sets
    const filteredAndSortedQuestionSets = questionSets?.filter(set => {
@@ -144,15 +176,14 @@ const TeacherQuestionGeneration = () => {
          (set.subject?.code && set.subject.code.toLowerCase().includes(searchTerm.toLowerCase()));
       return matchesSearch;
    }).sort((a, b) => {
-      if (sortOrder === 'none') return 0;
-
-      const nameA = a.name.toLowerCase();
-      const nameB = b.name.toLowerCase();
-
-      if (sortOrder === 'asc') {
-         return nameA.localeCompare(nameB);
-      } else {
-         return nameB.localeCompare(nameA);
+      switch (sortOrder) {
+         case 'asc':
+            return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+         case 'desc':
+            return b.name.toLowerCase().localeCompare(a.name.toLowerCase());
+         case 'date':
+         default:
+            return new Date(b.generatedAt || 0) - new Date(a.generatedAt || 0);
       }
    }) || [];
 
@@ -281,9 +312,10 @@ const TeacherQuestionGeneration = () => {
                                        <button
                                           onClick={handleSortToggle}
                                           className="ml-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
+                                          title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
                                        >
                                           {React.createElement(getSortIcon(), {
-                                             className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}`
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
                                           })}
                                        </button>
                                     </div>
@@ -328,13 +360,22 @@ const TeacherQuestionGeneration = () => {
                                        </div>
                                     </td>
                                     <td className="p-6 align-middle">
-                                       <div className="flex items-center justify-center">
+                                       <div className="flex items-center justify-center space-x-2">
                                           <button
                                              onClick={() => openQuestionSetDetails(set._id)}
                                              className="backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 cursor-pointer"
                                           >
                                              <Eye className="w-4 h-4" />
                                              <span>View/Edit</span>
+                                          </button>
+
+                                          <button
+                                             onClick={() => handleDelete(set)}
+                                             disabled={loadingDelete}
+                                             className="backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 cursor-pointer disabled:opacity-50"
+                                          >
+                                             <Trash2 className="w-4 h-4" />
+                                             <span>Delete</span>
                                           </button>
                                        </div>
                                     </td>
@@ -363,6 +404,20 @@ const TeacherQuestionGeneration = () => {
             onClose={closeCreateModal}
             subjects={subjects || []}
             userInfo={userInfo}
+         />
+
+         {/* Delete Confirmation Modal */}
+         <DeleteConfirmationModal
+            showModal={showDeleteModal}
+            title="Delete Question Set"
+            message="Are you sure you want to delete this question set?"
+            itemName={questionSetToDelete?.name}
+            warningText="This action cannot be undone. All questions in this set will be permanently deleted."
+            confirmText="Delete"
+            cancelText="Cancel"
+            loading={loadingDelete}
+            onConfirm={confirmDelete}
+            onCancel={cancelDelete}
          />
       </div>
    );

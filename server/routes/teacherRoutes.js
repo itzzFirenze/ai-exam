@@ -12,7 +12,8 @@ const {
    getRevaluationRequestsForTeacher,
    reviewStudentRevaluation,
    listMyExams,
-   getAllStudentProfiles 
+   getAllStudentProfiles,
+   deleteQuestionSet
 } = require('../controllers/teacherController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -56,6 +57,7 @@ router.post(
 router.get('/students/all-profiles', getAllStudentProfiles);
 router.get('/question-sets', getTeacherQuestionSets);
 router.get('/question-sets/:setId', getQuestionSetById);
+router.delete('/question-sets/:setId', deleteQuestionSet);
 router.put('/question-sets/:setId/questions/:questionId', updateQuestionInSet);
 router.delete('/question-sets/:setId/questions/:questionId', deleteQuestionFromSet);
 router.post('/exams', createExam);

@@ -515,6 +515,56 @@ const deleteExam = async (req, res) => {
    }
 };
 
+// @desc    Delete a question set created by the logged-in teacher
+// @route   DELETE /api/teachers/question-sets/:setId
+// @access  Private/Teacher
+const deleteQuestionSet = async (req, res) => {
+   try {
+      const teacherId = req.user.profile._id;
+      const { setId } = req.params;
+
+      // Find the question set
+      const questionSet = await QuestionSet.findById(setId);
+
+      if (!questionSet) {
+         return res.status(404).json({ message: 'Question set not found' });
+      }
+
+      // Check if the question set belongs to the logged-in teacher
+      if (questionSet.teacher.toString() !== teacherId.toString()) {
+         return res.status(403).json({ message: 'Not authorized to delete this question set' });
+      }
+
+      // Check if the question set is being used in any active exams
+      const activeExams = await Exam.find({ 
+         questionSet: setId,
+         status: { $in: ['scheduled', 'active'] } // Adjust status values based on your schema
+      });
+
+      if (activeExams.length > 0) {
+         return res.status(400).json({ 
+            message: 'Cannot delete question set. It is being used in active or scheduled exams.' 
+         });
+      }
+
+      // Delete all questions associated with this question set
+      if (questionSet.questions && questionSet.questions.length > 0) {
+         await Question.deleteMany({ _id: { $in: questionSet.questions } });
+      }
+
+      // Delete the question set
+      await QuestionSet.findByIdAndDelete(setId);
+
+      res.status(200).json({ 
+         message: 'Question set and associated questions deleted successfully' 
+      });
+
+   } catch (error) {
+      console.error('Error deleting question set:', error);
+      res.status(500).json({ message: 'Server error occurred while deleting question set' });
+   }
+};
+
 
 
 module.exports = {
@@ -528,5 +578,6 @@ module.exports = {
    reviewStudentRevaluation,
    listMyExams,
    getAllStudentProfiles,
-   deleteExam
+   deleteExam,
+   deleteQuestionSet
 };
