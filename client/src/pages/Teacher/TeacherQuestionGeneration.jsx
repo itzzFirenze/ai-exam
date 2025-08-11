@@ -59,7 +59,6 @@ const TeacherQuestionGeneration = () => {
    const questionSetDelete = useSelector((state) => state.questionSetDelete);
    const { success: successDelete, error: errorDelete, loading: loadingDelete } = questionSetDelete;
 
-   // Fetch teacher's subjects and question sets
    useEffect(() => {
       if (userInfo && userInfo.role === 'teacher' && userInfo.isVerified) {
          dispatch(listSubjects());
@@ -69,21 +68,19 @@ const TeacherQuestionGeneration = () => {
       }
    }, [dispatch, navigate, userInfo]);
 
-   // Handle generation success
    useEffect(() => {
       if (successGenerate) {
          setMessage({
             type: 'success',
             text: `Successfully generated ${generatedQuestionSet?.totalQuestions} questions!`
          });
-         dispatch(listQuestionSets()); // Refresh the question sets list
+         dispatch(listQuestionSets());
       }
       if (errorGenerate) {
          setMessage({ type: 'error', text: `Error generating questions: ${errorGenerate}` });
       }
    }, [dispatch, successGenerate, errorGenerate, generatedQuestionSet]);
 
-   // Handle delete success/error
    useEffect(() => {
       if (successDelete) {
          setMessage({
@@ -91,25 +88,20 @@ const TeacherQuestionGeneration = () => {
             text: 'Question set deleted successfully!'
          });
 
-         // Close modal first, then refresh data
          setShowDeleteModal(false);
          setQuestionSetToDelete(null);
 
-         // Refresh the table data
          dispatch(listQuestionSets());
 
-         // Reset the delete state
          dispatch({ type: QUESTION_SET_DELETE_RESET });
       }
 
       if (errorDelete) {
          setMessage({ type: 'error', text: `Error deleting: ${errorDelete}` });
 
-         // Close modal on error
          setShowDeleteModal(false);
          setQuestionSetToDelete(null);
 
-         // Reset the delete state
          dispatch({ type: QUESTION_SET_DELETE_RESET });
       }
    }, [dispatch, successDelete, errorDelete]);
@@ -167,9 +159,6 @@ const TeacherQuestionGeneration = () => {
       }
    };
 
-
-
-   // Filter and sort question sets
    const filteredAndSortedQuestionSets = questionSets?.filter(set => {
       const matchesSearch = set.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
          (set.subject?.name && set.subject.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -187,7 +176,6 @@ const TeacherQuestionGeneration = () => {
       }
    }) || [];
 
-   // Clear message after 5 seconds
    useEffect(() => {
       if (message) {
          const timer = setTimeout(() => setMessage(null), 5000);

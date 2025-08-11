@@ -13,7 +13,8 @@ const {
    reviewStudentRevaluation,
    listMyExams,
    getAllStudentProfiles,
-   deleteQuestionSet
+   deleteQuestionSet,
+   publishExam
 } = require('../controllers/teacherController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -63,6 +64,7 @@ router.delete('/question-sets/:setId/questions/:questionId', deleteQuestionFromS
 router.post('/exams', createExam);
 router.get('/my-exams', listMyExams);
 router.delete('/exams/:examId', deleteExam);
+router.put('/exams/:id/publish', publishExam);
 router.get('/revaluations', getRevaluationRequestsForTeacher);
 router.put('/revaluations/:revaluationId/review', reviewStudentRevaluation);
 

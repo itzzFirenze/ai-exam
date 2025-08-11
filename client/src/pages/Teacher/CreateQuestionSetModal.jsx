@@ -28,13 +28,10 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const questionGenerate = useSelector((state) => state.questionGenerate);
    const { loading: loadingGenerate, error: errorGenerate, success: successGenerate, questionSet: generatedQuestionSet } = questionGenerate;
 
-   // Prevent body scrolling when modal is open
    useEffect(() => {
       if (isOpen) {
-         // Store current scroll position
          const scrollY = window.scrollY;
 
-         // Apply styles to prevent scrolling
          document.body.style.position = 'fixed';
          document.body.style.top = `-${scrollY}px`;
          document.body.style.left = '0';
@@ -43,7 +40,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
          document.body.style.width = '100%';
 
          return () => {
-            // Restore styles and scroll position
             document.body.style.position = '';
             document.body.style.top = '';
             document.body.style.left = '';
@@ -51,20 +47,17 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
             document.body.style.overflow = '';
             document.body.style.width = '';
 
-            // Restore scroll position
             window.scrollTo(0, scrollY);
          };
       }
    }, [isOpen]);
 
-   // Memoize filtered subjects for the current teacher to prevent useEffect dependency issues
    const teacherAssignedSubjects = useMemo(() => {
       return subjects?.filter(subject =>
          subject.assignedTeachers.some(teacher => teacher._id === userInfo?.profile?._id)
       ) || [];
    }, [subjects, userInfo?.profile?._id]);
 
-   // Memoize resetForm function to prevent useEffect dependency issues
    const resetForm = useCallback(() => {
       setModuleName('');
       setNumberOfQuestions(3);
@@ -76,21 +69,18 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       }
    }, [teacherAssignedSubjects]);
 
-   // Set default subject when subjects load
    useEffect(() => {
       if (teacherAssignedSubjects.length > 0 && !selectedSubjectId) {
          setSelectedSubjectId(teacherAssignedSubjects[0]._id);
       }
    }, [teacherAssignedSubjects, selectedSubjectId]);
 
-   // Handle generation success/error
    useEffect(() => {
       if (successGenerate) {
          setMessage({
             type: 'success',
             text: `Successfully generated ${generatedQuestionSet?.totalQuestions} questions!`
          });
-         // Reset form and close modal after a delay
          setTimeout(() => {
             resetForm();
             onClose();
@@ -102,7 +92,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       }
    }, [dispatch, successGenerate, errorGenerate, generatedQuestionSet, onClose, resetForm]);
 
-   // Clear message after 5 seconds
    useEffect(() => {
       if (message) {
          const timer = setTimeout(() => setMessage(null), 5000);
@@ -120,7 +109,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    };
 
    const handleBackdropClick = (e) => {
-      // Only close if clicking on the backdrop, not on the modal content
       if (e.target === e.currentTarget) {
          handleClose();
       }
@@ -179,7 +167,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
             {/* Modal Content */}
             <div className="p-6">
-               {/* Loading State for Generation */}
                {loadingGenerate && (
                   <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
                      <div className="flex items-center space-x-3">
@@ -210,9 +197,8 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                )}
 
                <form onSubmit={submitGenerateHandler} className="space-y-6">
-                  {/* 2x2 Grid Layout */}
                   <div className="grid grid-cols-2 gap-6">
-                     {/* Subject Selection - Custom Dropdown */}
+                     {/* Subject Selection */}
                      <div>
                         <label className="block text-white font-medium mb-3">Subject</label>
                         {loadingSubjects ? (
@@ -238,7 +224,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                               >
                                  {getSelectedSubjectName()}
                               </button>
-                              {/* Custom dropdown arrow */}
                               <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                                  <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -267,7 +252,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                         )}
                      </div>
 
-                     {/* Module Name */}
                      <div>
                         <label className="block text-white font-medium mb-3">Module Name</label>
                         <input
@@ -281,7 +265,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                         />
                      </div>
 
-                     {/* Number of Questions */}
                      <div>
                         <label className="block text-white font-medium mb-3">Number of Questions</label>
                         <input
@@ -296,7 +279,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                         />
                      </div>
 
-                     {/* PDF Upload */}
                      <div>
                         <label className="block text-white font-medium mb-3">Upload PDF Notes</label>
                         <div className="relative">
@@ -330,7 +312,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                      </div>
                   </div>
 
-                  {/* Action Buttons */}
                   <div className="flex justify-end space-x-4 pt-6">
                      <button
                         type="button"

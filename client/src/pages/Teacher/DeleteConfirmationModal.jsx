@@ -13,37 +13,31 @@ const DeleteConfirmationModal = ({
    onConfirm,
    onCancel
 }) => {
-   // Prevent body scrolling when modal is open
    useEffect(() => {
       if (showModal) {
-         // Store current scroll position
          const scrollY = window.scrollY;
-         
-         // Apply styles to prevent scrolling
+
          document.body.style.position = 'fixed';
          document.body.style.top = `-${scrollY}px`;
          document.body.style.left = '0';
          document.body.style.right = '0';
          document.body.style.overflow = 'hidden';
          document.body.style.width = '100%';
-         
+
          return () => {
-            // Restore styles and scroll position
             document.body.style.position = '';
             document.body.style.top = '';
             document.body.style.left = '';
             document.body.style.right = '';
             document.body.style.overflow = '';
             document.body.style.width = '';
-            
-            // Restore scroll position
+
             window.scrollTo(0, scrollY);
          };
       }
    }, [showModal]);
 
    const handleBackdropClick = (e) => {
-      // Only close if clicking on the backdrop, not on the modal content
       if (e.target === e.currentTarget) {
          onCancel();
       }
@@ -52,12 +46,12 @@ const DeleteConfirmationModal = ({
    if (!showModal) return null;
 
    return (
-      <div 
+      <div
          className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
          onClick={handleBackdropClick}
          style={{ touchAction: 'none' }}
       >
-         <div 
+         <div
             className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4"
             onClick={(e) => e.stopPropagation()}
          >

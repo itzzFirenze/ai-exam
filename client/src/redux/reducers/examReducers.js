@@ -38,6 +38,10 @@ import {
    REVALUATION_REQUEST_CREATE_SUCCESS,
    REVALUATION_REQUEST_CREATE_FAIL,
    REVALUATION_REQUEST_CREATE_RESET,
+   EXAM_PUBLISH_REQUEST,
+   EXAM_PUBLISH_SUCCESS,
+   EXAM_PUBLISH_FAIL,
+   EXAM_PUBLISH_RESET
 } from '../constants/examConstants';
 
 // Teacher: List exams created by teacher
@@ -196,4 +200,27 @@ export const revaluationRequestCreateReducer = (state = {}, action) => {
         default:
             return state;
     }
+};
+
+// Teacher: Publish exam results
+export const examPublishReducer = (state = {}, action) => {
+   switch (action.type) {
+      case EXAM_PUBLISH_REQUEST:
+         return { loading: true };
+      case EXAM_PUBLISH_SUCCESS:
+         return { 
+            loading: false, 
+            success: true, 
+            exam: action.payload 
+         };
+      case EXAM_PUBLISH_FAIL:
+         return { 
+            loading: false, 
+            error: action.payload 
+         };
+      case EXAM_PUBLISH_RESET:
+         return {};
+      default:
+         return state;
+   }
 };

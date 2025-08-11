@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { deleteQuestion } from '../../redux/actions/questionActions';
 import EditQuestionModal from './EditQuestionModal';
-import DeleteConfirmationModal from './DeleteConfirmationModal'; // Add this import
+import DeleteConfirmationModal from './DeleteConfirmationModal';
 
 const QuestionSetDetailsModal = ({
    isOpen,
@@ -34,30 +34,25 @@ const QuestionSetDetailsModal = ({
    const questionDelete = useSelector((state) => state.questionDelete || {});
    const { loading: loadingDelete, error: errorDelete } = questionDelete;
 
-   // Prevent body scrolling when modal is open
    useEffect(() => {
       if (isOpen) {
-         // Store current scroll position
          const scrollY = window.scrollY;
-         
-         // Apply styles to prevent scrolling
+
          document.body.style.position = 'fixed';
          document.body.style.top = `-${scrollY}px`;
          document.body.style.left = '0';
          document.body.style.right = '0';
          document.body.style.overflow = 'hidden';
          document.body.style.width = '100%';
-         
+
          return () => {
-            // Restore styles and scroll position
             document.body.style.position = '';
             document.body.style.top = '';
             document.body.style.left = '';
             document.body.style.right = '';
             document.body.style.overflow = '';
             document.body.style.width = '';
-            
-            // Restore scroll position
+
             window.scrollTo(0, scrollY);
          };
       }
@@ -94,17 +89,16 @@ const QuestionSetDetailsModal = ({
 
    return (
       <>
-         <div 
+         <div
             className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
             onClick={(e) => {
-               // Only close if clicking on the backdrop, not on the modal content
                if (e.target === e.currentTarget) {
                   onClose();
                }
             }}
             style={{ touchAction: 'none' }}
          >
-            <div 
+            <div
                className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col"
                onClick={(e) => e.stopPropagation()}
             >
@@ -133,7 +127,6 @@ const QuestionSetDetailsModal = ({
                         </div>
                      </div>
 
-                     {/* Scrollable Content */}
                      <div className="flex-1 overflow-y-auto px-8 pb-8">
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                            <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4">

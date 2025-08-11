@@ -17,13 +17,10 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
    const questionUpdate = useSelector((state) => state.questionUpdate);
    const { loading: loadingUpdate, error: errorUpdate, success: successUpdate } = questionUpdate;
 
-   // Prevent body scrolling when modal is open
    useEffect(() => {
       if (isOpen) {
-         // Store current scroll position
          const scrollY = window.scrollY;
 
-         // Apply styles to prevent scrolling
          document.body.style.position = 'fixed';
          document.body.style.top = `-${scrollY}px`;
          document.body.style.left = '0';
@@ -32,7 +29,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
          document.body.style.width = '100%';
 
          return () => {
-            // Restore styles and scroll position
             document.body.style.position = '';
             document.body.style.top = '';
             document.body.style.left = '';
@@ -40,7 +36,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
             document.body.style.overflow = '';
             document.body.style.width = '';
 
-            // Restore scroll position
             window.scrollTo(0, scrollY);
          };
       }
@@ -58,7 +53,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
       }
    }, [question]);
 
-   // Close modal when update is successful
    useEffect(() => {
       if (successUpdate) {
          onClose();
@@ -66,7 +60,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
    }, [successUpdate, onClose]);
 
    const handleBackdropClick = (e) => {
-      // Only close if clicking on the backdrop, not on the modal content
       if (e.target === e.currentTarget) {
          onClose();
       }
@@ -125,7 +118,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                </div>
             </div>
 
-            {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto px-8 pb-8">
                {loadingUpdate && (
                   <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-4 mb-6">
@@ -146,7 +138,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                )}
 
                <form onSubmit={submitQuestionUpdateHandler} className="space-y-4">
-                  {/* Question Text */}
                   <div>
                      <label className="block text-white font-medium mb-3">Question Text</label>
                      <textarea
@@ -158,7 +149,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      />
                   </div>
 
-                  {/* Options Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                      {editQuestionData.options.map((option, index) => (
                         <div key={index}>
@@ -180,7 +170,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      ))}
                   </div>
 
-                  {/* Correct Answer - Custom Dropdown */}
+                  {/* Correct Answer */}
                   <div>
                      <label className="block text-white font-medium mb-3">Correct Answer</label>
                      <div className="relative w-full">
@@ -192,7 +182,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                         >
                            {getSelectedAnswerDisplay()}
                         </button>
-                        {/* Custom dropdown arrow */}
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                            <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -220,7 +209,6 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      </div>
                   </div>
 
-                  {/* Action Buttons */}
                   <div className="flex justify-end space-x-4 pt-6">
                      <button
                         type="button"

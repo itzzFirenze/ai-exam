@@ -32,6 +32,10 @@ import {
    REVALUATION_REQUEST_CREATE_SUCCESS,
    REVALUATION_REQUEST_CREATE_FAIL,
    REVALUATION_REQUEST_CREATE_RESET,
+   EXAM_PUBLISH_REQUEST,
+   EXAM_PUBLISH_SUCCESS,
+   EXAM_PUBLISH_FAIL,
+   EXAM_PUBLISH_RESET,
 } from '../constants/examConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -140,6 +144,32 @@ export const deleteExam = (id) => async (dispatch, getState) => {
       const message = error.response && error.response.data.message ? error.response.data.message : error.message;
       if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
       dispatch({ type: EXAM_DELETE_FAIL, payload: message });
+   }
+};
+
+// Teacher: Publish an exam (NEW ACTION)
+export const publishExam = (examId) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: EXAM_PUBLISH_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = { 
+         headers: { 
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userInfo.token}` 
+         } 
+      };
+
+      const { data } = await axios.put(`/api/teachers/exams/${examId}/publish`, {}, config);
+
+      dispatch({
+         type: EXAM_PUBLISH_SUCCESS,
+         payload: data.exam,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
+      dispatch({ type: EXAM_PUBLISH_FAIL, payload: message });
    }
 };
 

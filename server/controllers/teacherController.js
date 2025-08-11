@@ -283,7 +283,6 @@ const createExam = async (req, res) => {
          scheduledDate: new Date(scheduledDate),
          totalMarks,
          assignedStudents,
-         status: 'published',
       });
 
       res.status(201).json({ message: 'Exam created successfully', exam });
@@ -444,25 +443,46 @@ const reviewStudentRevaluation = async (req, res) => {
 // @route   GET /api/teachers/my-exams
 // @access  Private/Teacher
 const listMyExams = async (req, res) => {
-   const teacherProfileId = req.user.profile._id;
+    const teacherProfileId = req.user.profile._id;
 
-   try {
-      const exams = await Exam.find({ teacher: teacherProfileId })
-         .populate('subject', 'name code')
-         .populate('questionSet', 'name totalQuestions')
-         .populate({
-            path: 'assignedStudents',
-            model: 'Student',
-            select: 'firstName lastName registrationNo'
-         })
-         .sort({ scheduledDate: 1 });
+    try {
+        const exams = await Exam.find({ teacher: teacherProfileId })
+            .populate('subject', 'name code')
+            .populate('questionSet', 'name totalQuestions')
+            .populate({
+                path: 'assignedStudents',
+                model: 'Student',
+                select: 'firstName lastName registrationNo'
+            })
+            .sort({ scheduledDate: 1 });
 
-      res.status(200).json(exams);
+        const now = new Date();
+        const updatedExams = [];
 
-   } catch (error) {
-      console.error('Error fetching teacher\'s exams:', error);
-      res.status(500).json({ message: 'Server error fetching your exams.' });
-   }
+        for (const exam of exams) {
+            // Calculate the end time of the exam
+            const examEndTime = new Date(exam.scheduledDate.getTime() + exam.durationMinutes * 60000);
+
+            // Logic to update status: from 'published' to 'active'
+            if (exam.status === 'published' && now >= exam.scheduledDate) {
+                exam.status = 'active';
+                await exam.save();
+            } 
+            // Logic to update status: from 'active' to 'completed'
+            else if (exam.status === 'active' && now >= examEndTime) {
+                exam.status = 'completed';
+                await exam.save();
+            }
+
+            updatedExams.push(exam);
+        }
+
+        res.status(200).json(updatedExams);
+
+    } catch (error) {
+        console.error("Error fetching teacher's exams:", error);
+        res.status(500).json({ message: 'Server error fetching your exams.' });
+    }
 };
 
 // @desc    Get all student profiles for exam assignment
@@ -536,14 +556,14 @@ const deleteQuestionSet = async (req, res) => {
       }
 
       // Check if the question set is being used in any active exams
-      const activeExams = await Exam.find({ 
+      const activeExams = await Exam.find({
          questionSet: setId,
          status: { $in: ['scheduled', 'active'] } // Adjust status values based on your schema
       });
 
       if (activeExams.length > 0) {
-         return res.status(400).json({ 
-            message: 'Cannot delete question set. It is being used in active or scheduled exams.' 
+         return res.status(400).json({
+            message: 'Cannot delete question set. It is being used in active or scheduled exams.'
          });
       }
 
@@ -555,8 +575,8 @@ const deleteQuestionSet = async (req, res) => {
       // Delete the question set
       await QuestionSet.findByIdAndDelete(setId);
 
-      res.status(200).json({ 
-         message: 'Question set and associated questions deleted successfully' 
+      res.status(200).json({
+         message: 'Question set and associated questions deleted successfully'
       });
 
    } catch (error) {
@@ -565,6 +585,55 @@ const deleteQuestionSet = async (req, res) => {
    }
 };
 
+// @desc    Publish an exam
+// @route   PUT /api/teachers/exams/:id/publish
+// @access  Private/Teacher
+const publishExam = async (req, res) => {
+   try {
+      const examId = req.params.id; // Get exam ID from URL parameters
+      const teacherProfileId = req.user.profile._id; // Get logged-in teacher's profile ID from auth middleware
+
+      // 1. Find the exam by ID
+      const exam = await Exam.findById(examId);
+
+      // Check if exam exists
+      if (!exam) {
+         return res.status(404).json({ message: 'Exam not found.' });
+      }
+
+      // 2. Authorization: Ensure the logged-in teacher owns this exam
+      if (exam.teacher.toString() !== teacherProfileId.toString()) {
+         return res.status(403).json({ message: 'Not authorized to publish this exam. You do not own it.' });
+      }
+
+      // 3. Check current status: Only 'draft' exams can be published
+      if (exam.status !== 'draft') {
+         return res.status(400).json({ message: `Exam is already ${exam.status}. Only draft exams can be published.` });
+      }
+
+      // 4. Update the status to 'published'
+      exam.status = 'published';
+
+      // 5. Save the updated exam
+      const updatedExam = await exam.save();
+
+      // 6. Send success response with the updated exam data
+      res.status(200).json({
+         message: 'Exam published successfully',
+         exam: updatedExam
+      });
+
+   } catch (error) {
+      console.error('Error publishing exam:', error);
+
+      // Handle specific Mongoose CastError (e.g., invalid ID format)
+      if (error.name === 'CastError') {
+         return res.status(400).json({ message: 'Invalid exam ID format.' });
+      }
+
+      res.status(500).json({ message: 'Server error publishing exam.' });
+   }
+};
 
 
 module.exports = {
@@ -579,5 +648,6 @@ module.exports = {
    listMyExams,
    getAllStudentProfiles,
    deleteExam,
-   deleteQuestionSet
+   deleteQuestionSet,
+   publishExam
 };
