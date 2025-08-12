@@ -109,24 +109,32 @@ export const getExamDetails = (id) => async (dispatch, getState) => {
 };
 
 // Teacher: Update an exam
-export const updateExam = (examData) => async (dispatch, getState) => {
-   try {
-      dispatch({ type: EXAM_UPDATE_REQUEST });
-
-      const { userLogin: { userInfo } } = getState();
-      const config = { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userInfo.token}` } };
-
-      const { data } = await axios.put(`/api/teachers/exams/${examData._id}`, examData, config);
-
-      dispatch({
-         type: EXAM_UPDATE_SUCCESS,
-         payload: data.exam,
-      });
-   } catch (error) {
-      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
-      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
-      dispatch({ type: EXAM_UPDATE_FAIL, payload: message });
-   }
+export const updateExam = (examId, examData) => async (dispatch, getState) => {
+    try {
+        dispatch({ type: EXAM_UPDATE_REQUEST });
+        const { userLogin: { userInfo } } = getState();
+        const config = { 
+            headers: { 
+                'Content-Type': 'application/json', 
+                Authorization: `Bearer ${userInfo.token}` 
+            } 
+        };
+        
+        const { data } = await axios.put(`/api/teachers/exams/${examId}`, examData, config);
+        
+        dispatch({
+            type: EXAM_UPDATE_SUCCESS,
+            payload: data.exam,
+        });
+    } catch (error) {
+        const message = error.response && error.response.data.message 
+            ? error.response.data.message 
+            : error.message;
+        if (message === 'Not authorized, token failed' || message.includes('Access denied')) { 
+            dispatch({ type: USER_LOGOUT }); 
+        }
+        dispatch({ type: EXAM_UPDATE_FAIL, payload: message });
+    }
 };
 
 // Teacher: Delete an exam
@@ -147,7 +155,7 @@ export const deleteExam = (id) => async (dispatch, getState) => {
    }
 };
 
-// Teacher: Publish an exam (NEW ACTION)
+// Teacher: Publish an exam
 export const publishExam = (examId) => async (dispatch, getState) => {
    try {
       dispatch({ type: EXAM_PUBLISH_REQUEST });
@@ -264,7 +272,7 @@ export const listAllocatedExams = () => async (dispatch, getState) => {
          },
       };
 
-      const { data } = await axios.get('/api/students/exams', config); // Backend endpoint
+      const { data } = await axios.get('/api/students/exams', config);
 
       dispatch({
          type: EXAM_ALLOCATED_LIST_SUCCESS,
@@ -331,8 +339,7 @@ export const applyForRevaluation = (attemptId, requestData) => async (dispatch, 
             payload: data,
         });
 
-        // After a successful revaluation request, you might want to refresh the attempt details
-        dispatch(getMyExamAttemptDetails(attemptId)); // Refresh the details to update the UI
+        dispatch(getMyExamAttemptDetails(attemptId));
     } catch (error) {
         const message = error.response && error.response.data.message ? error.response.data.message : error.message;
         if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }

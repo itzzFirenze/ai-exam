@@ -20,7 +20,7 @@ const ExamSchema = new mongoose.Schema({
         ref: 'Teacher',
         required: true,
     },
-    questionSet: { // The chosen set of questions for this exam
+    questionSet: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'QuestionSet',
         required: true,
@@ -34,12 +34,12 @@ const ExamSchema = new mongoose.Schema({
         type: Date,
         required: true,
     },
-    totalMarks: { // Total marks for the exam (can be derived from question count)
+    totalMarks: {
         type: Number,
         required: true,
         min: 0,
     },
-    assignedStudents: [ // Students allocated to this exam
+    assignedStudents: [
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Student',

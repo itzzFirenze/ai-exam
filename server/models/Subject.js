@@ -23,7 +23,7 @@ const SubjectSchema = new mongoose.Schema({
         required: true,
         min: 1,
     },
-    assignedTeachers: [ // Teachers allowed to create exams for this subject
+    assignedTeachers: [
         {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Teacher',

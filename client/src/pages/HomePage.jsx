@@ -1,22 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { BackgroundLines } from '../components/ui/background-lines.jsx';
 
 const HomePage = () => {
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
 
    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
-         <div className="absolute inset-0">
-            <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-            <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-            <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-            <div className="absolute bottom-0 right-20 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-6000"></div>
-         </div>
-
-         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:60px_60px]"></div>
-
+      <BackgroundLines className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
          <div className="relative z-10 container mx-auto px-6 py-36">
             {/* Hero Section */}
             <div className="text-center mb-16">
@@ -185,7 +177,7 @@ const HomePage = () => {
                </div>
             </div>
          </div>
-      </div>
+      </BackgroundLines>
    );
 };
 

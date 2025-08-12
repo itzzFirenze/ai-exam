@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { register } from '../../redux/actions/authActions';
 import axios from 'axios';
+import { CheckCircle } from 'lucide-react';
 
 const RegisterPage = () => {
    const [role, setRole] = useState('student');
@@ -31,6 +32,30 @@ const RegisterPage = () => {
 
    const userRegister = useSelector((state) => state.userRegister);
    const { loading, error, success } = userRegister;
+
+   const getSelectedCourseName = () => {
+      if (!courseId) return "Select a course";
+      const selectedCourse = courses.find(course => course._id === courseId);
+      return selectedCourse ? `${selectedCourse.name} (${selectedCourse.code})` : "Select a course";
+   };
+
+   const handleCourseSelect = (selectedCourseId) => {
+      setCourseId(selectedCourseId);
+      setIsDropdownOpen(false);
+   };
+
+   useEffect(() => {
+      const handleClickOutside = (event) => {
+         if (isDropdownOpen && !event.target.closest('.relative')) {
+            setIsDropdownOpen(false);
+         }
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+         document.removeEventListener('mousedown', handleClickOutside);
+      };
+   }, [isDropdownOpen]);
 
    useEffect(() => {
       const fetchCourses = async () => {
@@ -396,40 +421,54 @@ const RegisterPage = () => {
                                  <label htmlFor="course" className="block text-sm font-medium text-gray-300 text-left">
                                     Course
                                  </label>
-                                 <div className="relative group">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
+
+                                 {courses.length === 0 ? (
+                                    <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-4 h-14 flex items-center">
+                                       <p className="text-white/70">Loading courses...</p>
+                                    </div>
+                                 ) : (
+                                    <div className="relative w-full">
                                        <img
                                           src="/icons/course.svg"
                                           alt="Course"
-                                          className="w-5 h-5 transition-all duration-300 group-focus-within/course:invert group-focus-within/course:brightness-0 group-focus-within/course:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
-                                    </div>
-                                    <select
-                                       id="course"
-                                       name="course"
-                                       value={courseId}
-                                       onChange={(e) => setCourseId(e.target.value)}
-                                       onMouseDown={() => setIsDropdownOpen(!isDropdownOpen)}
-                                       required
-                                       className="w-full pl-10 pr-8 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300 appearance-none"
-                                    >
-                                       {courses.length === 0 ? (
-                                          <option value="">Loading courses...</option>
-                                       ) : (
-                                          courses.map((c) => (
-                                             <option key={c._id} value={c._id} className="bg-slate-800">
-                                                {c.name} ({c.code})
-                                             </option>
-                                          ))
-                                       )}
-                                    </select>
-                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none z-10">
-                                       <img
-                                          src="/icons/arrow-down.svg"
-                                          alt="Dropdown"
-                                          className={`w-3 h-3 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                                          className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10 transition-all duration-300 group-focus-within/course:invert group-focus-within/course:brightness-0 group-focus-within/course:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]"
                                        />
+                                       <button
+                                          type="button"
+                                          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                          className="w-full h-14 pl-12 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-cyan-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer"
+                                       >
+                                          {getSelectedCourseName()}
+                                       </button>
+                                       <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                          <img
+                                             src="/icons/arrow-down.svg"
+                                             alt="Dropdown"
+                                             className={`w-3 h-3 text-gray-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                                          />
+                                       </div>
+
+                                       {/* Dropdown Menu */}
+                                       {isDropdownOpen && (
+                                          <div className="absolute top-full mt-2 w-full z-50">
+                                             <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
+                                                {courses.map(course => (
+                                                   <div
+                                                      key={course._id}
+                                                      onClick={() => handleCourseSelect(course._id)}
+                                                      className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
+                                                   >
+                                                      <span>{course.name} ({course.code})</span>
+                                                      {courseId === course._id && (
+                                                         <CheckCircle className="w-4 h-4 text-green-400" />
+                                                      )}
+                                                   </div>
+                                                ))}
+                                             </div>
+                                          </div>
+                                       )}
                                     </div>
-                                 </div>
+                                 )}
                               </div>
                            </>
                         )}
@@ -445,7 +484,7 @@ const RegisterPage = () => {
                                        <img
                                           src="/icons/id-card.svg"
                                           alt="ID"
-                                          className="w-5 h-5 transition-all duration-300 group-focus-within/teacher:invert group-focus-within/teacher:brightness-0" />
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/teacher:invert group-focus-within/teacher:brightness-0 z-10" />
                                     </div>
                                     <input
                                        type="text"
@@ -470,7 +509,7 @@ const RegisterPage = () => {
                                           <img
                                              src="/icons/email.svg"
                                              alt="Email"
-                                             className="w-5 h-5 transition-all duration-300 group-focus-within/contact:invert group-focus-within/contact:brightness-0" />
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/contact:invert group-focus-within/contact:brightness-0 z-10" />
                                        </div>
                                        <input
                                           type="email"
@@ -493,7 +532,7 @@ const RegisterPage = () => {
                                           <img
                                              src="/icons/phone.svg"
                                              alt="Phone"
-                                             className="w-5 h-5 transition-all duration-300 group-focus-within/phone:invert group-focus-within/phone:brightness-0" />
+                                             className="w-5 h-5 transition-all duration-300 group-focus-within/phone:invert group-focus-within/phone:brightness-0 z-10" />
                                        </div>
                                        <input
                                           type="tel"
@@ -517,7 +556,7 @@ const RegisterPage = () => {
                                        <img
                                           src="/icons/building.svg"
                                           alt="Department"
-                                          className="w-5 h-5 transition-all duration-300 group-focus-within/department:invert group-focus-within/department:brightness-0" />
+                                          className="w-5 h-5 transition-all duration-300 group-focus-within/department:invert group-focus-within/department:brightness-0 z-10" />
                                     </div>
                                     <input
                                        type="text"

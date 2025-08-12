@@ -1,8 +1,7 @@
-// TeacherExamCreation.js
 import React, { useEffect, useState, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { createExam, listMyExams, deleteExam, publishExam } from '../../redux/actions/examActions';
+import { createExam, listMyExams, deleteExam, publishExam, updateExam } from '../../redux/actions/examActions';
 import { listSubjects } from '../../redux/actions/subjectActions';
 import { listQuestionSets } from '../../redux/actions/questionActions';
 import { listStudentProfiles } from '../../redux/actions/userActions';
@@ -22,9 +21,10 @@ import {
    Share
 } from 'lucide-react';
 
-import { EXAM_CREATE_RESET } from '../../redux/constants/examConstants';
+import { EXAM_CREATE_RESET, EXAM_UPDATE_RESET } from '../../redux/constants/examConstants';
 import CreateExamModal from './CreateExamModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
+import PublishExamConfirmationModal from './PublishExamConfirmationModal';
 
 const TeacherExamCreation = () => {
    const [showModal, setShowModal] = useState(false);
@@ -33,6 +33,9 @@ const TeacherExamCreation = () => {
    const [searchTerm, setSearchTerm] = useState('');
    const [showDeleteModal, setShowDeleteModal] = useState(false);
    const [examToDelete, setExamToDelete] = useState(null);
+   const [showPublishModal, setShowPublishModal] = useState(false);
+   const [examToPublish, setExamToPublish] = useState(null);
+   const [publishLoading, setPublishLoading] = useState(false);
 
    const [title, setTitle] = useState('');
    const [description, setDescription] = useState('');
@@ -60,6 +63,9 @@ const TeacherExamCreation = () => {
 
    const examCreate = useSelector((state) => state.examCreate);
    const { loading: loadingCreate, error: errorCreate, success: successCreate } = examCreate;
+
+   const examUpdate = useSelector((state) => state.examUpdate);
+   const { loading: loadingUpdate, error: errorUpdate, success: successUpdate } = examUpdate;
 
    const examListMy = useSelector((state) => state.examListMy);
    const { loading: loadingExams, error: errorExams, exams = [] } = examListMy;
@@ -155,14 +161,17 @@ const TeacherExamCreation = () => {
    }, [teacherAssignedSubjects, filteredQuestionSets, selectedSubjectId, selectedQuestionSetId]);
 
    useEffect(() => {
-      const eligibleIds = eligibleStudents.map(student => student._id);
-      setAssignedStudentIds(eligibleIds);
-   }, [eligibleStudents]);
+      if (!editMode) {
+         const eligibleIds = eligibleStudents.map(student => student._id);
+         setAssignedStudentIds(eligibleIds);
+      }
+   }, [eligibleStudents, editMode]);
 
    useEffect(() => {
-      if (successCreate || successDelete || successPublish) {
+      if (successCreate || successUpdate || successDelete || successPublish) {
          let messageText = '';
          if (successCreate) messageText = 'Exam created successfully!';
+         if (successUpdate) messageText = 'Exam updated successfully!';
          if (successDelete) messageText = 'Exam deleted successfully!';
          if (successPublish) messageText = 'Exam published successfully!';
 
@@ -190,14 +199,15 @@ const TeacherExamCreation = () => {
 
          dispatch(listMyExams());
          dispatch({ type: EXAM_CREATE_RESET });
+         dispatch({ type: EXAM_UPDATE_RESET });
       }
-      if (errorCreate || errorDelete || errorPublish) {
+      if (errorCreate || errorUpdate || errorDelete || errorPublish) {
          setMessage({
             type: 'error',
-            text: `Error: ${errorCreate || errorDelete || errorPublish}`
+            text: `Error: ${errorCreate || errorUpdate || errorDelete || errorPublish}`
          });
       }
-   }, [dispatch, successCreate, errorCreate, successDelete, errorDelete, successPublish, errorPublish, teacherAssignedSubjects, teacherOwnedQuestionSets]);
+   }, [dispatch, successCreate, errorCreate, successUpdate, errorUpdate, successDelete, errorDelete, successPublish, errorPublish, teacherAssignedSubjects, teacherOwnedQuestionSets]);
 
    const openCreateModal = () => {
       setEditMode(false);
@@ -222,10 +232,19 @@ const TeacherExamCreation = () => {
 
    const submitHandler = (e) => {
       e.preventDefault();
+
       if (!selectedSubjectId || !selectedQuestionSetId || !title || !durationMinutes || !scheduledDate) {
          setMessage({
             type: 'error',
             text: 'Please fill all required fields.'
+         });
+         return;
+      }
+
+      if (editMode && !examId) {
+         setMessage({
+            type: 'error',
+            text: 'Error: No exam ID found for editing.'
          });
          return;
       }
@@ -238,22 +257,16 @@ const TeacherExamCreation = () => {
          durationMinutes: Number(durationMinutes),
          scheduledDate,
          assignedStudentIds: assignedStudentIds.filter(Boolean),
-         // The status is automatically set to 'draft' by the Mongoose model's default value.
-         // We do not need to explicitly set it here.
       };
 
       if (editMode) {
-         setMessage({
-            type: 'error',
-            text: 'Update functionality not yet implemented.'
-         });
+         dispatch(updateExam(examId, examData));
       } else {
          dispatch(createExam(examData));
       }
    };
 
    const openDeleteModal = (exam) => {
-      // Add a check to prevent opening the modal for active or completed exams
       if (exam.status === 'active' || exam.status === 'completed') {
          setMessage({
             type: 'error',
@@ -277,20 +290,75 @@ const TeacherExamCreation = () => {
    };
 
    const handlePublish = (examId) => {
-      const examToPublish = exams.find(exam => exam._id === examId);
-      if (examToPublish && examToPublish.status === 'draft') {
-         if (window.confirm(`Are you sure you want to publish "${examToPublish.title}"? This action cannot be undone.`)) {
-            dispatch(publishExam(examId));
-         }
+      const exam = exams.find(exam => exam._id === examId);
+      if (exam && exam.status === 'draft') {
+         setExamToPublish(exam);
+         setShowPublishModal(true);
       }
    };
 
+   const handlePublishConfirm = async () => {
+      if (!examToPublish) return;
+
+      setPublishLoading(true);
+      try {
+         await dispatch(publishExam(examToPublish._id));
+         setShowPublishModal(false);
+         setExamToPublish(null);
+         setMessage({
+            type: 'success',
+            text: `Exam "${examToPublish.title}" has been published successfully!`
+         });
+      } catch (error) {
+         console.error('Error publishing exam:', error);
+         setMessage({
+            type: 'error',
+            text: 'Failed to publish exam. Please try again.'
+         });
+      } finally {
+         setPublishLoading(false);
+      }
+   };
+
+   const handlePublishCancel = () => {
+      setShowPublishModal(false);
+      setExamToPublish(null);
+   };
+
    const handleEdit = (exam) => {
-      console.log('Editing exam:', exam);
+      if (exam.status !== 'draft') {
+         setMessage({
+            type: 'error',
+            text: 'Only exams in "draft" status can be edited.'
+         });
+         return;
+      }
+
+      setEditMode(true);
+      setExamId(exam._id);
+      setTitle(exam.title);
+      setDescription(exam.description || '');
+      setDurationMinutes(exam.durationMinutes);
+
+      const localDate = new Date(exam.scheduledDate);
+      const formattedDate = new Date(localDate.getTime() - (localDate.getTimezoneOffset() * 60000))
+         .toISOString().slice(0, 16);
+      setScheduledDate(formattedDate);
+      setSelectedSubjectId(exam.subject._id);
+      setSelectedQuestionSetId(exam.questionSet._id);
+
+      const studentIds = exam.assignedStudents.map(student =>
+         typeof student === 'object' ? student._id : student
+      );
+      setAssignedStudentIds(studentIds);
+      setMessage(null);
+      setShowModal(true);
    };
 
    const handleModalCancel = () => {
       setShowModal(false);
+      dispatch({ type: EXAM_CREATE_RESET });
+      dispatch({ type: EXAM_UPDATE_RESET });
    };
 
    const formatDateTime = (dateString) => {
@@ -370,7 +438,7 @@ const TeacherExamCreation = () => {
                </div>
             )}
 
-            {/* Loading States */}
+            {/* Loading States for actions */}
             {(loadingDelete || loadingPublish || errorDelete || errorPublish || errorExams) && (
                <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl p-6 mb-8">
                   {loadingDelete && (
@@ -466,12 +534,13 @@ const TeacherExamCreation = () => {
                         </p>
                      </div>
                   ) : (
-                     <div className="overflow-x-auto">
+                     <div className="w-full overflow-x-hidden">
                         <table className="w-full">
                            <thead className="bg-white/10 border-b border-white/20">
                               <tr>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Title</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Subject</th>
+                                 <th className="text-center p-6 text-white font-semibold align-middle">Course & Semester</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Scheduled Date & Time</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Status</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Actions</th>
@@ -485,11 +554,10 @@ const TeacherExamCreation = () => {
                                  const isActive = exam.status === 'active';
                                  const isCompleted = exam.status === 'completed';
 
-                                 // Set status text and color based on the current status
                                  let statusText;
                                  let statusColor;
 
-                                 if (isCompleted) { // Check for completed first
+                                 if (isCompleted) {
                                     statusText = 'Completed';
                                     statusColor = 'bg-red-500/20 text-red-300 border-red-400/30';
                                  } else if (isActive) {
@@ -521,6 +589,20 @@ const TeacherExamCreation = () => {
                                              <span className="text-white/50">N/A</span>
                                           )}
                                        </td>
+                                       <td className="p-4 align-middle text-center min-w-48">
+                                          {exam.subject?.course ? (
+                                             <div className="inline-flex flex-col items-center space-y-1 px-3 py-2 rounded-full border bg-indigo-500/20 text-indigo-300 border-indigo-400/30 min-w-32">
+                                                <div className="flex items-center space-x-1">
+                                                   <span className="text-sm font-medium">{exam.subject.course.code}</span>
+                                                </div>
+                                                <div className="text-xs opacity-80">
+                                                   Sem {exam.subject.semester}
+                                                </div>
+                                             </div>
+                                          ) : (
+                                             <span className="text-white/50">N/A</span>
+                                          )}
+                                       </td>
                                        <td className="p-6 align-middle text-center">
                                           <div className="inline-flex flex-col items-center space-y-1 px-3 py-2 rounded-full border bg-purple-500/20 text-purple-300 border-purple-400/30">
                                              <div className="flex items-center space-x-1">
@@ -544,10 +626,10 @@ const TeacherExamCreation = () => {
                                              <div className="relative group">
                                                 <button
                                                    onClick={() => handlePublish(exam._id)}
-                                                   disabled={!isDraft || loadingPublish} // Only enabled if status is 'draft'
+                                                   disabled={!isDraft || loadingPublish}
                                                    className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${!isDraft
                                                       ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed opacity-50'
-                                                      : 'bg-green-500/20 hover:bg-green-500/30 border-green-400/30 text-green-300 hover:scale-105'
+                                                      : 'bg-green-500/20 hover:bg-green-500/30 border-green-400/30 text-green-300 hover:scale-105 cursor-pointer'
                                                       }`}
                                                 >
                                                    <Share className="w-4 h-4" />
@@ -562,8 +644,8 @@ const TeacherExamCreation = () => {
                                              <div className="relative group">
                                                 <button
                                                    onClick={() => handleEdit(exam)}
-                                                   disabled={!isDraft} // Only enabled if status is 'draft'
-                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${!isDraft && !isPublished
+                                                   disabled={!isDraft || loadingUpdate}
+                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${!isDraft
                                                       ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed opacity-50'
                                                       : 'bg-blue-500/20 hover:bg-blue-500/30 border-blue-400/30 text-blue-300 cursor-pointer hover:scale-105'
                                                       }`}
@@ -571,7 +653,7 @@ const TeacherExamCreation = () => {
                                                    <Edit3 className="w-4 h-4" />
                                                 </button>
                                                 <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 px-3 py-2 backdrop-blur-xl bg-white/20 border border-white/20 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                                                   {!isDraft && !isPublished ? 'Cannot Edit' : 'Edit Exam'}
+                                                   {!isDraft ? 'Cannot Edit' : 'Edit Exam'}
                                                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/20"></div>
                                                 </div>
                                              </div>
@@ -580,8 +662,8 @@ const TeacherExamCreation = () => {
                                              <div className="relative group">
                                                 <button
                                                    onClick={() => openDeleteModal(exam)}
-                                                   disabled={isActive || loadingDelete} // Disabled if 'active'
-                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${isActive || isCompleted || loadingDelete
+                                                   disabled={isActive || isCompleted || loadingDelete}
+                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${isActive || isCompleted
                                                       ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed opacity-50'
                                                       : 'bg-red-500/20 hover:bg-red-500/30 border-red-400/30 text-red-300 cursor-pointer hover:scale-105'
                                                       }`}
@@ -589,7 +671,7 @@ const TeacherExamCreation = () => {
                                                    <Trash2 className="w-4 h-4" />
                                                 </button>
                                                 <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 px-3 py-2 backdrop-blur-xl bg-white/20 border border-white/20 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                                                   {isActive || isCompleted ? 'Cannot Delete Active Exam' : 'Delete Exam'}
+                                                   {isActive || isCompleted ? 'Cannot Delete' : 'Delete Exam'}
                                                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/20"></div>
                                                 </div>
                                              </div>
@@ -628,6 +710,8 @@ const TeacherExamCreation = () => {
                teacherAssignedSubjects={teacherAssignedSubjects}
                filteredQuestionSets={filteredQuestionSets}
                eligibleStudents={eligibleStudents}
+               loading={loadingCreate || loadingUpdate}
+               error={errorCreate || errorUpdate}
             />
 
             {/* Delete Confirmation Modal */}
@@ -641,6 +725,26 @@ const TeacherExamCreation = () => {
                loading={loadingDelete}
                onConfirm={handleDeleteConfirm}
                onCancel={handleDeleteCancel}
+            />
+
+            {/* Publish Confirmation Modal */}
+            <PublishExamConfirmationModal
+               showModal={showPublishModal}
+               title="Publish Exam"
+               message="Are you sure you want to publish this exam?"
+               examTitle={examToPublish?.title || ''}
+               examDetails={{
+                  subject: examToPublish?.subject?.name || examToPublish?.subject,
+                  scheduledDate: examToPublish?.scheduledDate,
+                  durationMinutes: examToPublish?.durationMinutes,
+                  assignedStudents: examToPublish?.assignedStudents || []
+               }}
+               warningText="Once published, students will be able to see and take this exam. You won't be able to edit it anymore."
+               confirmText="Publish Exam"
+               cancelText="Cancel"
+               loading={publishLoading}
+               onConfirm={handlePublishConfirm}
+               onCancel={handlePublishCancel}
             />
          </div>
       </div>

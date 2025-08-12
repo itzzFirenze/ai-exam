@@ -11,7 +11,7 @@ const TeacherSchema = new mongoose.Schema({
         required: true,
         trim: true,
     },
-    teacherId: { // Unique identifier provided by institution
+    teacherId: {
         type: String,
         required: true,
         unique: true,

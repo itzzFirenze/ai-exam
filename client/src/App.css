@@ -1,38 +1,136 @@
 .App {
-  text-align: center;
+   text-align: center;
 }
 
 .App-logo {
-  height: 40vmin;
-  pointer-events: none;
+   height: 40vmin;
+   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+   .App-logo {
+      animation: App-logo-spin infinite 20s linear;
+   }
 }
 
 .App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+   background-color: #282c34;
+   min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   font-size: calc(10px + 2vmin);
+   color: white;
 }
 
 .App-link {
-  color: #61dafb;
+   color: #61dafb;
 }
 
 @keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+   from {
+      transform: rotate(0deg);
+   }
+
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+/* Date Picker Styles */
+.glass-datepicker-popper {
+   z-index: 100 !important;
+}
+
+/* Use our custom class for high specificity */
+.glass-datepicker-popper .react-datepicker {
+   font-family: 'Inter', sans-serif;
+   background-color: rgba(26, 26, 41, 0.7);
+   border: 1px solid rgba(255, 255, 255, 0.2) !important;
+   backdrop-filter: blur(24px);
+   -webkit-backdrop-filter: blur(24px);
+   border-radius: 1rem !important;
+   color: #fff;
+   padding: 0.5rem;
+}
+
+/* Header */
+.glass-datepicker-popper .react-datepicker__header {
+   background-color: transparent !important;
+   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+   padding-top: 1rem;
+}
+
+/* Month/Year Text */
+.glass-datepicker-popper .react-datepicker__current-month,
+.glass-datepicker-popper .react-datepicker-time__header {
+   color: #fff !important;
+   font-size: 1.1rem;
+   font-weight: 600;
+}
+
+/* Navigation Arrows */
+.glass-datepicker-popper .react-datepicker__navigation-icon::before {
+   border-color: #fff !important;
+}
+
+.glass-datepicker-popper .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+   border-color: #c4b5fd !important;
+}
+
+/* Day Names & Day Cells */
+.glass-datepicker-popper .react-datepicker__day-name,
+.glass-datepicker-popper .react-datepicker__day {
+   color: #fff !important;
+   transition: all 0.2s ease;
+   border-radius: 0.5rem;
+}
+
+.glass-datepicker-popper .react-datepicker__day:hover {
+   background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.glass-datepicker-popper .react-datepicker__day--selected,
+.glass-datepicker-popper .react-datepicker__day--keyboard-selected {
+   background-color: rgba(139, 92, 246, 0.4) !important;
+}
+
+.glass-datepicker-popper .react-datepicker__day--outside-month {
+   color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Remove triangle pointer */
+.glass-datepicker-popper .react-datepicker__triangle::before,
+.glass-datepicker-popper .react-datepicker__triangle::after {
+   display: none !important;
+}
+
+/* Time Picker Styles */
+.glass-datepicker-popper .react-datepicker__time-container,
+.glass-datepicker-popper .react-datepicker__time,
+.glass-datepicker-popper .react-datepicker__time-box,
+.glass-datepicker-popper .react-datepicker__time-list {
+   background: transparent !important;
+   background-color: transparent !important;
+   border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Style individual time entries */
+.glass-datepicker-popper .react-datepicker__time-list-item {
+   color: #fff !important;
+   background-color: transparent !important;
+   border-radius: 0.5rem;
+   transition: all 0.2s ease;
+}
+
+/* Hover and Selected states for time */
+.glass-datepicker-popper .react-datepicker__time-list-item:hover {
+   background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.glass-datepicker-popper .react-datepicker__time-list-item--selected {
+   background-color: rgba(139, 92, 246, 0.4) !important;
+   color: #fff !important;
+   font-weight: bold !important;
 }

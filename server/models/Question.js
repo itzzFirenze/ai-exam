@@ -11,20 +11,19 @@ const QuestionSchema = new mongoose.Schema({
         required: true,
         validate: {
             validator: function (v) {
-                return v.length >= 2; // At least 2 options for MCQ
+                return v.length >= 2;
             },
             message: props => `${props.path} must have at least 2 options.`
         }
     },
-    correctAnswer: { // The correct option string
+    correctAnswer: {
         type: String,
         required: true,
         trim: true,
     },
-    // Adding optional fields for question metadata that might come from AI or manual creation
     difficulty: {
         type: String,
-        enum: ['easy', 'medium', 'hard'], // Can be set by teacher or AI
+        enum: ['easy', 'medium', 'hard'],
         default: 'medium',
     },
     createdAt: {

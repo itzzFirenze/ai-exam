@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import "react-datepicker/dist/react-datepicker.css";
 import './App.css';
 import Header from './components/Common/Header';
 import PrivateRoute from './components/PrivateRoute';
