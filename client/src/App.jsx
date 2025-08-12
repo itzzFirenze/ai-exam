@@ -21,6 +21,7 @@ import StudentTakeExam from './pages/Student/StudentTakeExam';
 import StudentMyResults from './pages/Student/StudentMyResults';
 import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
 import StudentMySubjects from './pages/Student/StudentMySubjects';
+import TeacherResultView from './pages/Teacher/TeacherResultView';
 
 function App() {
 
@@ -49,6 +50,7 @@ function App() {
                      <Route index element={<TeacherDashboard />} />
                      <Route path="question-generation" element={<TeacherQuestionGeneration />} />
                      <Route path="exam-creation" element={<TeacherExamCreation />} />
+                     <Route path="results" element={<TeacherResultView />} />
                      <Route path="revaluation-requests" element={<TeacherRevaluationRequests />} />
                   </Route>
 

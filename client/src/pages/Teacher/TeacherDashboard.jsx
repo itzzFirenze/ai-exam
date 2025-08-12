@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, PlusCircle, BookOpen, RotateCcw, User, ClipboardList, FileQuestion, Calendar } from 'lucide-react';
+import { FileText, PlusCircle, BookOpen, BookOpenCheck, RotateCcw, User, ClipboardList, FileQuestion, Calendar } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -25,13 +25,20 @@ const TeacherDashboard = () => {
                },
             };
 
-            const response = await axios.get('/api/teacher/stats', config);
+            const response = await axios.get('/api/teachers/stats', config);
+
+            // Debug: Log the entire response
+            console.log('API Response:', response.data);
+
             setStats({
                ...response.data,
                loading: false
             });
          } catch (error) {
             console.error('Error fetching stats:', error);
+            console.error('Error response:', error.response?.data);
+            console.error('Error status:', error.response?.status);
+
             setStats(prev => ({ ...prev, loading: false }));
          }
       };
@@ -61,10 +68,10 @@ const TeacherDashboard = () => {
          hoverGradient: 'hover:from-green-500/30 hover:to-emerald-500/30'
       },
       {
-         title: 'My Exams',
-         description: 'View, manage, and monitor all your created examinations',
-         link: '/teacher/dashboard/my-exams',
-         icon: BookOpen,
+         title: 'Results',
+         description: 'View and manage student results and performance',
+         link: '/teacher/dashboard/results',
+         icon: BookOpenCheck,
          gradient: 'from-purple-500/20 to-pink-500/20',
          borderColor: 'border-purple-400/30',
          hoverGradient: 'hover:from-purple-500/30 hover:to-pink-500/30'

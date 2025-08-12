@@ -16,6 +16,9 @@ const {
    deleteQuestionSet,
    publishExam,
    updateExam,
+   getTeacherStats,
+   listExamAttemptsByExam,
+   listAllExamAttemptsForTeacher
 } = require('../controllers/teacherController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -56,7 +59,9 @@ router.post(
    upload.single('pdfNotes'),
    uploadNotesAndGenerateQuestions
 );
+
 router.get('/students/all-profiles', getAllStudentProfiles);
+router.get('/stats', getTeacherStats);
 router.get('/question-sets', getTeacherQuestionSets);
 router.get('/question-sets/:setId', getQuestionSetById);
 router.delete('/question-sets/:setId', deleteQuestionSet);
@@ -69,5 +74,7 @@ router.delete('/exams/:examId', deleteExam);
 router.put('/exams/:id/publish', publishExam);
 router.get('/revaluations', getRevaluationRequestsForTeacher);
 router.put('/revaluations/:revaluationId/review', reviewStudentRevaluation);
+router.get('/exams/:examId/attempts', listExamAttemptsByExam);
+router.get('/results', listAllExamAttemptsForTeacher);
 
 module.exports = router;

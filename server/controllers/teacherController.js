@@ -3,6 +3,7 @@ const Question = require('../models/Question');
 const QuestionSet = require('../models/QuestionSet');
 const Student = require('../models/Student');
 const Exam = require('../models/Exam');
+const Teacher = require('../models/Teacher');
 const ExamAttempt = require('../models/ExamAttempt');
 const Revaluation = require('../models/Revaluation');
 const { extractTextFromPdf } = require('../services/ocrService');
@@ -722,6 +723,152 @@ const updateExam = async (req, res) => {
    }
 };
 
+// @desc    Get teacher dashboard statistics
+// @route   GET /api/teacher/stats
+// @access  Private/Teacher
+const getTeacherStats = async (req, res) => {
+   try {
+      const teacher = await Teacher.findOne({ user: req.user.id });
+
+      if (!teacher) {
+         return res.status(404).json({ message: 'Teacher profile not found' });
+      }
+
+      const teacherId = teacher._id;
+
+      const totalQuestions = await QuestionSet.aggregate([
+         { $match: { teacher: teacherId } },
+         { $group: { _id: null, total: { $sum: "$totalQuestions" } } }
+      ]);
+      const totalQuestionsCount = totalQuestions.length > 0 ? totalQuestions[0].total : 0;
+
+      const activeExams = await Exam.countDocuments({
+         teacher: teacherId,
+         status: 'active'
+      });
+
+      const pendingRevaluations = await Revaluation.countDocuments({
+         reviewedByTeacher: teacherId,
+         status: 'pending'
+      });
+
+      const mySubjects = await Subject.countDocuments({
+         assignedTeachers: { $in: [teacherId] }
+      });
+
+      const totalExams = await Exam.countDocuments({ teacher: teacherId });
+
+      const completedExams = await Exam.countDocuments({
+         teacher: teacherId,
+         status: 'completed'
+      });
+
+      const publishedExams = await Exam.countDocuments({
+         teacher: teacherId,
+         status: 'published'
+      });
+
+      const draftExams = await Exam.countDocuments({
+         teacher: teacherId,
+         status: 'draft'
+      });
+
+      const totalQuestionSets = await QuestionSet.countDocuments({ teacher: teacherId });
+
+      const totalStudentsAssigned = await Exam.aggregate([
+         { $match: { teacher: teacherId } },
+         { $unwind: "$assignedStudents" },
+         { $group: { _id: "$assignedStudents" } },
+         { $count: "total" }
+      ]);
+      const studentsCount = totalStudentsAssigned.length > 0 ? totalStudentsAssigned[0].total : 0;
+
+      res.json({
+         totalQuestions: totalQuestionsCount,
+         activeExams,
+         pendingRevaluations,
+         mySubjects,
+         totalExams,
+         completedExams,
+         publishedExams,
+         draftExams,
+         totalQuestionSets,
+         totalStudentsAssigned: studentsCount,
+      });
+   } catch (error) {
+      console.error('Error fetching teacher stats:', error);
+      res.status(500).json({
+         message: 'Server error while fetching teacher statistics',
+         error: error.message
+      });
+   }
+};
+
+// @desc    Get all exam attempts for a specific exam created by the logged-in teacher
+// @route   GET /api/teachers/exams/:examId/attempts
+// @access  Private/Teacher
+const listExamAttemptsByExam = async (req, res) => {
+   const teacherProfileId = req.user.profile._id;
+   const examId = req.params.examId;
+
+   try {
+      const exam = await Exam.findOne({ _id: examId, teacher: teacherProfileId });
+
+      if (!exam) {
+         return res.status(404).json({ message: 'Exam not found or you are not authorized to view its attempts.' });
+      }
+
+      const attempts = await ExamAttempt.find({ exam: examId })
+         .populate('student', 'firstName lastName studentId')
+         .populate('exam', 'title duration totalMarks')
+         .sort({ submissionDate: -1 });
+
+      res.status(200).json(attempts);
+
+   } catch (error) {
+      console.error(`Error fetching exam attempts for exam ${examId} by teacher ${teacherProfileId}:`, error);
+      if (error.name === 'CastError') {
+         return res.status(400).json({ message: 'Invalid exam ID format.' });
+      }
+      res.status(500).json({ message: 'Server error fetching exam attempts.' });
+   }
+};
+
+// @desc    Get all exam attempts for all exams created by the logged-in teacher
+// @route   GET /api/teachers/results
+// @access  Private/Teacher
+const listAllExamAttemptsForTeacher = async (req, res) => {
+   const teacherProfileId = req.user.profile._id;
+
+   try {
+      const attempts = await ExamAttempt.find({ teacher: teacherProfileId })
+         .populate('exam', 'title totalMarks durationMinutes questionSet')
+         .populate('student', 'firstName lastName registrationNo')
+         .populate({
+            path: 'exam',
+            populate: {
+               path: 'questionSet',
+               populate: {
+                  path: 'questions',
+                  model: 'Question'
+               }
+            }
+         })
+         .populate({
+            path: 'answers.question',
+            model: 'Question',
+            select: 'text questionText options correctAnswer'
+         })
+         .sort({ createdAt: -1 });
+
+      res.status(200).json(attempts);
+
+   } catch (error) {
+      console.error(`Error fetching all exam attempts for teacher ${teacherProfileId}:`, error);
+      res.status(500).json({ message: 'Server error fetching all exam attempts.' });
+   }
+};
+
 
 module.exports = {
    uploadNotesAndGenerateQuestions,
@@ -737,5 +884,8 @@ module.exports = {
    deleteExam,
    deleteQuestionSet,
    publishExam,
-   updateExam
+   updateExam,
+   getTeacherStats,
+   listExamAttemptsByExam,
+   listAllExamAttemptsForTeacher
 };

@@ -18,7 +18,11 @@ import {
    CheckCircle,
    XCircle,
    Layers,
-   Share
+   Share,
+   Filter,
+   ArrowUpDown,
+   ArrowUp,
+   ArrowDown,
 } from 'lucide-react';
 
 import { EXAM_CREATE_RESET, EXAM_UPDATE_RESET } from '../../redux/constants/examConstants';
@@ -46,6 +50,11 @@ const TeacherExamCreation = () => {
    const [assignedStudentIds, setAssignedStudentIds] = useState([]);
    const [message, setMessage] = useState(null);
 
+   const [filterCourse, setFilterCourse] = useState('all');
+   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+   const [availableCourses, setAvailableCourses] = useState([]);
+   const [sortOrder, setSortOrder] = useState('date');
+
    const dispatch = useDispatch();
    const navigate = useNavigate();
 
@@ -53,13 +62,13 @@ const TeacherExamCreation = () => {
    const { userInfo, loading: userLoading } = userLogin;
 
    const subjectList = useSelector((state) => state.subjectList);
-   const { loading: loadingSubjects, error: errorSubjects, subjects = [] } = subjectList;
+   const { subjects = [] } = subjectList;
 
    const questionSetList = useSelector((state) => state.questionSetList);
-   const { loading: loadingQuestionSets, error: errorQuestionSets, questionSets = [] } = questionSetList;
+   const { questionSets = [] } = questionSetList;
 
    const studentProfileList = useSelector((state) => state.studentProfileList);
-   const { loading: loadingStudents, error: errorStudents, students: allStudents = [] } = studentProfileList;
+   const { students: allStudents = [] } = studentProfileList;
 
    const examCreate = useSelector((state) => state.examCreate);
    const { loading: loadingCreate, error: errorCreate, success: successCreate } = examCreate;
@@ -75,6 +84,75 @@ const TeacherExamCreation = () => {
 
    const examPublish = useSelector((state) => state.examPublish);
    const { loading: loadingPublish, error: errorPublish, success: successPublish } = examPublish;
+
+   useEffect(() => {
+      const uniqueCourses = [];
+      const seenCourseIds = new Set();
+
+      exams.forEach(exam => {
+         if (exam.subject && exam.subject.course && !seenCourseIds.has(exam.subject.course._id)) {
+            uniqueCourses.push({
+               _id: exam.subject.course._id,
+               name: exam.subject.course.name,
+               code: exam.subject.course.code
+            });
+            seenCourseIds.add(exam.subject.course._id);
+         }
+      });
+
+      setAvailableCourses(uniqueCourses);
+   }, [exams]);
+
+   const getCourseDisplayName = (courseId) => {
+      if (courseId === 'all') return 'All Courses';
+      const selectedCourse = availableCourses.find(course => course._id === courseId);
+      return selectedCourse ? `${selectedCourse.code}` : 'All Courses';
+   };
+
+   const handleCourseFilter = (courseId) => {
+      setFilterCourse(courseId);
+      setIsDropdownOpen(false);
+   };
+
+   const filteredAndSortedExams = useMemo(() => {
+      const filtered = exams.filter(exam => {
+         const matchesSearch = exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            exam.subject.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            exam.subject.code.toLowerCase().includes(searchTerm.toLowerCase());
+
+         const matchesCourse = filterCourse === 'all' ||
+            (exam.subject.course && exam.subject.course._id === filterCourse);
+
+         return matchesSearch && matchesCourse;
+      });
+
+      const sorted = [...filtered].sort((a, b) => {
+         switch (sortOrder) {
+            case 'asc':
+               return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
+            case 'desc':
+               return b.title.toLowerCase().localeCompare(a.title.toLowerCase());
+            case 'date':
+            default:
+               return new Date(b.scheduledDate) - new Date(a.scheduledDate);
+         }
+      });
+
+      return sorted;
+   }, [exams, searchTerm, filterCourse, sortOrder]);
+
+   useEffect(() => {
+      const handleClickOutside = (event) => {
+         if (isDropdownOpen && !event.target.closest('.relative')) {
+            setIsDropdownOpen(false);
+         }
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+         document.removeEventListener('mousedown', handleClickOutside);
+      };
+   }, [isDropdownOpen]);
 
    useEffect(() => {
       if (userLoading) {
@@ -142,11 +220,6 @@ const TeacherExamCreation = () => {
             });
       });
    }, [allStudents, selectedSubjectId]);
-
-   const filteredExams = exams.filter(exam =>
-      exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (exam.subject?.name && exam.subject.name.toLowerCase().includes(searchTerm.toLowerCase()))
-   );
 
    useEffect(() => {
       if (teacherAssignedSubjects.length > 0 && !selectedSubjectId) {
@@ -361,6 +434,25 @@ const TeacherExamCreation = () => {
       dispatch({ type: EXAM_UPDATE_RESET });
    };
 
+   const handleSortToggle = () => {
+      if (sortOrder === 'date') {
+         setSortOrder('asc');
+      } else if (sortOrder === 'asc') {
+         setSortOrder('desc');
+      } else {
+         setSortOrder('date');
+      }
+   };
+
+   const getSortIcon = () => {
+      switch (sortOrder) {
+         case 'asc': return ArrowUp;
+         case 'desc': return ArrowDown;
+         case 'date': return ArrowUpDown;
+         default: return ArrowUpDown;
+      }
+   };
+
    const formatDateTime = (dateString) => {
       const date = new Date(dateString);
       return {
@@ -475,7 +567,7 @@ const TeacherExamCreation = () => {
             )}
 
             {/* Search and Filter Controls */}
-            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8 relative z-40">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10" />
@@ -486,6 +578,52 @@ const TeacherExamCreation = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full pl-12 pr-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
                      />
+                  </div>
+
+                  {/* Course Filter Dropdown */}
+                  <div className="relative min-w-[180px] z-50">
+                     <Filter className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10" />
+                     <button
+                        type="button"
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="w-full pl-12 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer"
+                     >
+                        {getCourseDisplayName(filterCourse)}
+                     </button>
+                     {/* Custom dropdown arrow */}
+                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                        <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                     </div>
+                     {/* Dropdown Menu */}
+                     {isDropdownOpen && (
+                        <div className="absolute top-full mt-2 w-full z-[9999]">
+                           <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
+                              <div
+                                 onClick={() => handleCourseFilter('all')}
+                                 className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
+                              >
+                                 <span>All Courses</span>
+                                 {filterCourse === 'all' && (
+                                    <CheckCircle className="w-4 h-4 text-green-400" />
+                                 )}
+                              </div>
+                              {availableCourses.map(course => (
+                                 <div
+                                    key={course._id}
+                                    onClick={() => handleCourseFilter(course._id)}
+                                    className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
+                                 >
+                                    <span>{course.code}</span>
+                                    {filterCourse === course._id && (
+                                       <CheckCircle className="w-4 h-4 text-green-400" />
+                                    )}
+                                 </div>
+                              ))}
+                           </div>
+                        </div>
+                     )}
                   </div>
                </div>
             </div>
@@ -525,7 +663,7 @@ const TeacherExamCreation = () => {
                      </div>
                   </div>
 
-                  {filteredExams.length === 0 ? (
+                  {filteredAndSortedExams.length === 0 ? (
                      <div className="p-12 text-center">
                         <FileText className="w-16 h-16 text-white/30 mx-auto mb-4" />
                         <p className="text-white/70 text-lg">No exams found</p>
@@ -538,7 +676,20 @@ const TeacherExamCreation = () => {
                         <table className="w-full">
                            <thead className="bg-white/10 border-b border-white/20">
                               <tr>
-                                 <th className="text-center p-6 text-white font-semibold align-middle">Title</th>
+                                 <th className="text-center p-6 text-white font-semibold align-middle">
+                                    <div className="flex items-center justify-center space-x-2">
+                                       <span>Title</span>
+                                       <button
+                                          onClick={handleSortToggle}
+                                          className="ml-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
+                                          title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
+                                       >
+                                          {React.createElement(getSortIcon(), {
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
+                                          })}
+                                       </button>
+                                    </div>
+                                 </th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Subject</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Course & Semester</th>
                                  <th className="text-center p-6 text-white font-semibold align-middle">Scheduled Date & Time</th>
@@ -547,7 +698,7 @@ const TeacherExamCreation = () => {
                               </tr>
                            </thead>
                            <tbody>
-                              {filteredExams.map((exam, index) => {
+                              {filteredAndSortedExams.map((exam, index) => {
                                  const { date, time } = formatDateTime(exam.scheduledDate);
                                  const isDraft = exam.status === 'draft';
                                  const isPublished = exam.status === 'published';

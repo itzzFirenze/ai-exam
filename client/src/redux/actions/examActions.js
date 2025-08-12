@@ -36,6 +36,13 @@ import {
    EXAM_PUBLISH_SUCCESS,
    EXAM_PUBLISH_FAIL,
    EXAM_PUBLISH_RESET,
+   EXAM_ATTEMPTS_BY_EXAM_REQUEST,
+   EXAM_ATTEMPTS_BY_EXAM_SUCCESS,
+   EXAM_ATTEMPTS_BY_EXAM_FAIL,
+   EXAM_ATTEMPTS_BY_EXAM_RESET,
+   EXAM_ATTEMPTS_ALL_LIST_REQUEST,
+   EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
+   EXAM_ATTEMPTS_ALL_LIST_FAIL,
 } from '../constants/examConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -110,31 +117,31 @@ export const getExamDetails = (id) => async (dispatch, getState) => {
 
 // Teacher: Update an exam
 export const updateExam = (examId, examData) => async (dispatch, getState) => {
-    try {
-        dispatch({ type: EXAM_UPDATE_REQUEST });
-        const { userLogin: { userInfo } } = getState();
-        const config = { 
-            headers: { 
-                'Content-Type': 'application/json', 
-                Authorization: `Bearer ${userInfo.token}` 
-            } 
-        };
-        
-        const { data } = await axios.put(`/api/teachers/exams/${examId}`, examData, config);
-        
-        dispatch({
-            type: EXAM_UPDATE_SUCCESS,
-            payload: data.exam,
-        });
-    } catch (error) {
-        const message = error.response && error.response.data.message 
-            ? error.response.data.message 
-            : error.message;
-        if (message === 'Not authorized, token failed' || message.includes('Access denied')) { 
-            dispatch({ type: USER_LOGOUT }); 
-        }
-        dispatch({ type: EXAM_UPDATE_FAIL, payload: message });
-    }
+   try {
+      dispatch({ type: EXAM_UPDATE_REQUEST });
+      const { userLogin: { userInfo } } = getState();
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userInfo.token}`
+         }
+      };
+
+      const { data } = await axios.put(`/api/teachers/exams/${examId}`, examData, config);
+
+      dispatch({
+         type: EXAM_UPDATE_SUCCESS,
+         payload: data.exam,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message
+         ? error.response.data.message
+         : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
+      }
+      dispatch({ type: EXAM_UPDATE_FAIL, payload: message });
+   }
 };
 
 // Teacher: Delete an exam
@@ -161,11 +168,11 @@ export const publishExam = (examId) => async (dispatch, getState) => {
       dispatch({ type: EXAM_PUBLISH_REQUEST });
 
       const { userLogin: { userInfo } } = getState();
-      const config = { 
-         headers: { 
+      const config = {
+         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${userInfo.token}` 
-         } 
+            Authorization: `Bearer ${userInfo.token}`
+         }
       };
 
       const { data } = await axios.put(`/api/teachers/exams/${examId}/publish`, {}, config);
@@ -321,30 +328,113 @@ export const getExamDetailsForStudent = (id) => async (dispatch, getState) => {
 // @param   attemptId: The ID of the exam attempt
 // @param   requestData: { questionInAttemptId: '...', requestDescription: '...' }
 export const applyForRevaluation = (attemptId, requestData) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: REVALUATION_REQUEST_CREATE_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userInfo.token}`,
+         },
+      };
+
+      const { data } = await axios.post(`/api/students/results/${attemptId}/revaluate`, requestData, config);
+
+      dispatch({
+         type: REVALUATION_REQUEST_CREATE_SUCCESS,
+         payload: data,
+      });
+
+      dispatch(getMyExamAttemptDetails(attemptId));
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
+      dispatch({
+         type: REVALUATION_REQUEST_CREATE_FAIL,
+         payload: message,
+      });
+   }
+};
+
+
+// Teacher: Get all exam attempts for a specific exam
+export const listExamAttemptsByExamForTeacher = (examId) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: EXAM_ATTEMPTS_BY_EXAM_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+
+      const { data } = await axios.get(`/api/teachers/exams/${examId}/attempts`, config);
+
+      const transformedData = data.map(attempt => ({
+         ...attempt,
+         exam: {
+            ...attempt.exam,
+            questions: attempt.exam.questionSet?.questions || [],
+            totalMarks: attempt.exam.totalMarks,
+            timeLimit: attempt.exam.durationMinutes
+         },
+         answers: attempt.answers?.map(answer => ({
+            questionId: answer.question?._id || answer.questionId,
+            selectedOption: answer.selectedOption,
+            isCorrect: answer.isCorrect
+         })) || []
+      }));
+
+      dispatch({
+         type: EXAM_ATTEMPTS_BY_EXAM_SUCCESS,
+         payload: transformedData,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
+      }
+      dispatch({
+         type: EXAM_ATTEMPTS_BY_EXAM_FAIL,
+         payload: message,
+      });
+   }
+};
+
+// Teacher: Get all exam attempts for all exams by a teacher
+export const listAllExamAttemptsForTeacher = () => async (dispatch, getState) => {
     try {
-        dispatch({ type: REVALUATION_REQUEST_CREATE_REQUEST });
+        dispatch({ type: EXAM_ATTEMPTS_ALL_LIST_REQUEST });
 
         const { userLogin: { userInfo } } = getState();
-        const config = {
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${userInfo.token}`,
-            },
-        };
+        const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
 
-        const { data } = await axios.post(`/api/students/results/${attemptId}/revaluate`, requestData, config);
+        const { data } = await axios.get('/api/teachers/results', config);
+
+        const transformedData = data.map(attempt => ({
+            ...attempt,
+            exam: {
+                ...attempt.exam,
+                questions: attempt.exam.questionSet?.questions || [],
+                totalMarks: attempt.exam.totalMarks,
+                timeLimit: attempt.exam.durationMinutes
+            },
+            answers: attempt.answers?.map(answer => ({
+                questionId: answer.question?._id || answer.questionId,
+                selectedOption: answer.studentSelectedOption,
+                isCorrect: answer.isCorrect
+            })) || []
+        }));
 
         dispatch({
-            type: REVALUATION_REQUEST_CREATE_SUCCESS,
-            payload: data,
+            type: EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
+            payload: transformedData,
         });
-
-        dispatch(getMyExamAttemptDetails(attemptId));
     } catch (error) {
         const message = error.response && error.response.data.message ? error.response.data.message : error.message;
-        if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
+        if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+            dispatch({ type: USER_LOGOUT });
+        }
         dispatch({
-            type: REVALUATION_REQUEST_CREATE_FAIL,
+            type: EXAM_ATTEMPTS_ALL_LIST_FAIL,
             payload: message,
         });
     }

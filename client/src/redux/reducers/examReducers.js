@@ -41,7 +41,15 @@ import {
    EXAM_PUBLISH_REQUEST,
    EXAM_PUBLISH_SUCCESS,
    EXAM_PUBLISH_FAIL,
-   EXAM_PUBLISH_RESET
+   EXAM_PUBLISH_RESET,
+   EXAM_ATTEMPTS_BY_EXAM_REQUEST,
+   EXAM_ATTEMPTS_BY_EXAM_SUCCESS,
+   EXAM_ATTEMPTS_BY_EXAM_FAIL,
+   EXAM_ATTEMPTS_BY_EXAM_RESET,
+   EXAM_ATTEMPTS_ALL_LIST_REQUEST,
+   EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
+   EXAM_ATTEMPTS_ALL_LIST_FAIL,
+   EXAM_ATTEMPTS_ALL_LIST_RESET
 } from '../constants/examConstants';
 
 // Teacher: List exams created by teacher
@@ -188,18 +196,18 @@ export const allocatedExamsListReducer = (state = { exams: [] }, action) => {
 
 // Student: Create revaluation request for an exam attempt
 export const revaluationRequestCreateReducer = (state = {}, action) => {
-    switch (action.type) {
-        case REVALUATION_REQUEST_CREATE_REQUEST:
-            return { loading: true };
-        case REVALUATION_REQUEST_CREATE_SUCCESS:
-            return { loading: false, success: true, revaluation: action.payload };
-        case REVALUATION_REQUEST_CREATE_FAIL:
-            return { loading: false, error: action.payload };
-        case REVALUATION_REQUEST_CREATE_RESET:
-            return {};
-        default:
-            return state;
-    }
+   switch (action.type) {
+      case REVALUATION_REQUEST_CREATE_REQUEST:
+         return { loading: true };
+      case REVALUATION_REQUEST_CREATE_SUCCESS:
+         return { loading: false, success: true, revaluation: action.payload };
+      case REVALUATION_REQUEST_CREATE_FAIL:
+         return { loading: false, error: action.payload };
+      case REVALUATION_REQUEST_CREATE_RESET:
+         return {};
+      default:
+         return state;
+   }
 };
 
 // Teacher: Publish exam results
@@ -208,19 +216,50 @@ export const examPublishReducer = (state = {}, action) => {
       case EXAM_PUBLISH_REQUEST:
          return { loading: true };
       case EXAM_PUBLISH_SUCCESS:
-         return { 
-            loading: false, 
-            success: true, 
-            exam: action.payload 
+         return {
+            loading: false,
+            success: true,
+            exam: action.payload
          };
       case EXAM_PUBLISH_FAIL:
-         return { 
-            loading: false, 
-            error: action.payload 
+         return {
+            loading: false,
+            error: action.payload
          };
       case EXAM_PUBLISH_RESET:
          return {};
       default:
          return state;
    }
+};
+
+// Teacher: List exam attempts for a specific exam
+export const examAttemptsByExamListReducer = (state = { attempts: [] }, action) => {
+   switch (action.type) {
+      case EXAM_ATTEMPTS_BY_EXAM_REQUEST:
+         return { loading: true, attempts: [] };
+      case EXAM_ATTEMPTS_BY_EXAM_SUCCESS:
+         return { loading: false, attempts: action.payload };
+      case EXAM_ATTEMPTS_BY_EXAM_FAIL:
+         return { loading: false, error: action.payload };
+      case EXAM_ATTEMPTS_BY_EXAM_RESET:
+         return { attempts: [] };
+      default:
+         return state;
+   }
+};
+
+export const examAttemptsAllListReducer = (state = { attempts: [] }, action) => {
+    switch (action.type) {
+        case EXAM_ATTEMPTS_ALL_LIST_REQUEST:
+            return { loading: true, attempts: [] };
+        case EXAM_ATTEMPTS_ALL_LIST_SUCCESS:
+            return { loading: false, attempts: action.payload };
+        case EXAM_ATTEMPTS_ALL_LIST_FAIL:
+            return { loading: false, error: action.payload };
+        case EXAM_ATTEMPTS_ALL_LIST_RESET:
+            return { attempts: [] };
+        default:
+            return state;
+    }
 };

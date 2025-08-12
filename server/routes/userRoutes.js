@@ -16,9 +16,9 @@ router.use(protect);
 router.use(authorizeRoles('admin'));
 router.get('/teachers', getAllTeachers);
 router.get('/stats', getAdminStats);
-router.get('/', getAllUsers); // GET all users
-router.get('/:id', getUserById); // GET a single user by ID
-router.put('/verify-teacher/:id', verifyTeacher); // PUT to verify a teacher
-router.delete('/:id', deleteUser); // DELETE a user by ID
+router.get('/', getAllUsers);
+router.get('/:id', getUserById);
+router.put('/verify-teacher/:id', verifyTeacher);
+router.delete('/:id', deleteUser);
 
 module.exports = router;
