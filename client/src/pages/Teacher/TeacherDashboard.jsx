@@ -186,18 +186,22 @@ const TeacherDashboard = () => {
                      <Link
                         key={index}
                         to={card.link}
-                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl p-8 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40`}
+                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl p-8 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40 flex flex-col`}
                      >
-                        <div className="relative z-10">
-                           <div className="flex items-center justify-center mx-auto w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm mb-6">
+                        <div className="relative z-10 flex-1 flex flex-col">
+                           <div className="flex items-center justify-center mx-auto w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm mb-4">
                               <IconComponent className="w-8 h-8 text-white" />
                            </div>
                            <h3 className="text-xl font-bold text-white mb-4 group-hover:text-white transition-colors">
                               {card.title}
                            </h3>
-                           <p className="text-white/80 mb-6 leading-relaxed text-sm">
+                           <p className="text-white/80 mb-6 leading-relaxed text-sm flex-1">
                               {card.description}
                            </p>
+                        </div>
+
+                        {/* Fixed Access section at bottom */}
+                        <div className="relative z-10 mt-auto pt-4">
                            <div className="flex items-center text-white font-medium">
                               <span>Access</span>
                               <svg
@@ -210,6 +214,7 @@ const TeacherDashboard = () => {
                               </svg>
                            </div>
                         </div>
+
                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-white/5 via-transparent to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                      </Link>
                   );

@@ -134,3 +134,308 @@
    color: #fff !important;
    font-weight: bold !important;
 }
+
+/* Enhanced App.css for Smooth Page Transitions - FIXED for scrolling */
+
+/* Base app styles */
+.App {
+  text-align: center;
+  overflow-x: hidden; /* RESTORED: Only hide horizontal overflow to prevent scrollbar during transitions */
+  position: relative;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a);
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+  background: #0f172a;
+  min-height: 100%;
+}
+
+/* Allow normal scrolling behavior but prevent horizontal overflow */
+body {
+  overflow-x: hidden; /* RESTORED: Only hide horizontal overflow to prevent scrollbar during transitions */
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a);
+  min-height: 100vh;
+}
+
+/* Root element background */
+#root {
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a);
+  min-height: 100vh;
+}
+
+/* Main content container - FIXED for scrolling */
+main {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  /* REMOVED: overflow: hidden; - this was preventing scroll */
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a);
+}
+
+/* Optimize for better performance during transitions */
+* {
+  box-sizing: border-box;
+}
+
+/* Prevent FOUC (Flash of Unstyled Content) */
+.page-transition-wrapper {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a);
+  min-height: 100vh;
+}
+
+/* Ensure consistent background during transitions */
+.page-entering,
+.page-exiting {
+  background: linear-gradient(135deg, #0f172a, #581c87, #0f172a) !important;
+}
+
+/* Custom scrollbar for better aesthetics */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #06b6d4, #8b5cf6);
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #0891b2, #7c3aed);
+}
+
+/* Loading states */
+.loading-enter {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.loading-enter-active {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.loading-exit {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.loading-exit-active {
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 200ms ease-in, transform 200ms ease-in;
+}
+
+/* Backdrop blur optimization */
+.backdrop-blur-xl {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Animation keyframes for blob animations */
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+.animation-delay-6000 {
+  animation-delay: 6s;
+}
+
+/* Grid background pattern */
+.bg-grid-white {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
+/* Gradient animations */
+@keyframes gradient-x {
+  0%, 100% {
+    transform: translateX(0%);
+  }
+  50% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes gradient-y {
+  0%, 100% {
+    transform: translateY(0%);
+  }
+  50% {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes gradient-xy {
+  0%, 100% {
+    transform: translate(0%, 0%);
+  }
+  25% {
+    transform: translate(-100%, 0%);
+  }
+  50% {
+    transform: translate(-100%, -100%);
+  }
+  75% {
+    transform: translate(0%, -100%);
+  }
+}
+
+.animate-gradient-x {
+  animation: gradient-x 15s ease infinite;
+  background-size: 200% 200%;
+}
+
+.animate-gradient-y {
+  animation: gradient-y 15s ease infinite;
+  background-size: 200% 200%;
+}
+
+.animate-gradient-xy {
+  animation: gradient-xy 15s ease infinite;
+  background-size: 400% 400%;
+}
+
+/* Pulse animation improvements */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .7;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Floating animation for interactive elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Performance optimizations */
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .animate-blob,
+  .animate-pulse,
+  .animate-float,
+  .animate-gradient-x,
+  .animate-gradient-y,
+  .animate-gradient-xy {
+    animation: none !important;
+  }
+}
+
+/* Focus management for better accessibility during transitions */
+.focus-visible {
+  outline: 2px solid #06b6d4;
+  outline-offset: 2px;
+}
+
+/* Smooth state transitions for interactive elements */
+button, 
+a, 
+input, 
+textarea, 
+select {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Prevent text selection during transitions */
+.no-select {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Ensure consistent font rendering */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Additional fix: Ensure content can scroll properly */
+.page-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding-bottom: 2rem; /* Add some bottom padding for better UX */
+}
+
+/* Fix for mobile scrolling issues */
+@media (max-width: 768px) {
+  body {
+    -webkit-overflow-scrolling: touch;
+  }
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../../redux/actions/authActions';
+import { AtSign, Lock, Eye, EyeOff, LogIn, ArrowLeft, LoaderCircle } from 'lucide-react';
 
 const LoginPage = () => {
    const [email, setEmail] = useState('');
@@ -77,7 +78,7 @@ const LoginPage = () => {
                            </label>
                            <div className="relative">
                               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                                 <img src="/icons/email.svg" alt="Email" className="w-5 h-5 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0 group-focus-within/email:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
+                                 <AtSign className="w-5 h-5 text-gray-400 transition-all duration-300 group-focus-within/email:invert group-focus-within/email:brightness-0 group-focus-within/email:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                               </div>
                               <input
                                  type="email"
@@ -98,7 +99,7 @@ const LoginPage = () => {
                            </label>
                            <div className="relative">
                               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                                 <img src="/icons/lock.svg" alt="Password" className="w-5 h-5 transition-all duration-300 group-focus-within/password:invert group-focus-within/password:brightness-0 group-focus-within/password:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
+                                 <Lock className="w-5 h-5 text-gray-400 transition-all duration-300 group-focus-within/password:invert group-focus-within/password:brightness-0 group-focus-within/password:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)]" />
                               </div>
                               <input
                                  type={showPassword ? "text" : "password"}
@@ -116,9 +117,9 @@ const LoginPage = () => {
                                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors cursor-pointer"
                               >
                                  {showPassword ? (
-                                    <img src="/icons/hidden.svg" alt="Hide Password" className="w-5 h-5" />
+                                    <Eye className="w-5 h-5" />
                                  ) : (
-                                    <img src="/icons/eye.svg" alt="Show Password" className="w-5 h-5" />
+                                    <EyeOff className="w-5 h-5" />
                                  )}
                               </button>
                            </div>
@@ -133,13 +134,13 @@ const LoginPage = () => {
                            <div className="relative flex items-center justify-center space-x-2">
                               {loading ? (
                                  <>
-                                    <img src="/icons/reload.svg" alt="Loading" className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" />
+                                    <LoaderCircle className="w-5 h-5 animate-spin" />
                                     <span className="text-lg">Signing In...</span>
                                  </>
                               ) : (
                                  <>
                                     <span className="text-lg">Sign In</span>
-                                    <img src="/icons/sign-in.svg" alt="Login" className="w-5 h-5 group-hover/signin:translate-x-1 transition-transform" />
+                                    <LogIn className="w-5 h-5 group-hover/signin:translate-x-1 transition-transform" />
                                  </>
                               )}
                            </div>
@@ -163,7 +164,7 @@ const LoginPage = () => {
                            to="/"
                            className="group/inner inline-flex items-center space-x-2 text-gray-400 hover:text-white transition-colors duration-300"
                         >
-                           <img src="/icons/left-arrow.svg" alt="Back" className="w-4 h-4 brightness-0 invert-[0.6] group-hover/inner:invert transition-all duration-300" />
+                           <ArrowLeft className="w-4 h-4 group-hover/inner:translate-x-1 transition-transform" />
                            <span>Back to Home</span>
                         </Link>
                      </div>

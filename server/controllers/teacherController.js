@@ -330,9 +330,14 @@ const getRevaluationRequestsForTeacher = async (req, res) => {
 
       const responseData = filteredRequests.map(req => {
          let questionText = 'Question text not available';
+         let correctAnswer = 'Not available';
 
          if (req.questionInAttempt?.text) {
             questionText = req.questionInAttempt.text;
+         }
+
+         if (req.questionInAttempt?.correctAnswer) {
+            correctAnswer = req.questionInAttempt.correctAnswer;
          }
 
          return {
@@ -343,12 +348,14 @@ const getRevaluationRequestsForTeacher = async (req, res) => {
                (req.examAttempt?.student ? `${req.examAttempt.student.firstName} ${req.examAttempt.student.lastName}` : 'N/A'),
             studentRegNo: req.student?.registrationNo || req.examAttempt?.student?.registrationNo || 'N/A',
             questionText: questionText,
+            correctAnswer: correctAnswer,
             studentAnswerSelected: req.studentAnswerSelected || 'N/A',
             requestDescription: req.requestDescription,
             requestDate: req.requestDate,
             status: req.status,
             questionInAttemptId: req.questionInAttempt?._id,
             originalScoreForQuestion: req.originalScoreForQuestion,
+            teacherComments: req.teacherComments || '',
          };
       });
 
@@ -393,34 +400,37 @@ const reviewStudentRevaluation = async (req, res) => {
          return res.status(400).json({ message: 'This revaluation request has already been processed.' });
       }
 
-      revaluationRequest.status = status || 'in_review';
       revaluationRequest.reviewedByTeacher = teacherProfileId;
       revaluationRequest.reviewDate = new Date();
       revaluationRequest.teacherComments = teacherComments;
 
-      if (newScore !== undefined && revaluationRequest.questionInAttempt) {
-         const attempt = await ExamAttempt.findById(revaluationRequest.examAttempt._id);
-         if (!attempt) {
-            throw new Error('Associated exam attempt not found.');
+      if (status === 'rejected') {
+         revaluationRequest.status = 'rejected';
+      } else if (status === 'completed') {
+         if (newScore !== undefined && revaluationRequest.questionInAttempt) {
+            const attempt = await ExamAttempt.findById(revaluationRequest.examAttempt._id);
+            if (!attempt) {
+               throw new Error('Associated exam attempt not found.');
+            }
+
+            const questionAnswer = attempt.answers.find(ans =>
+               ans.question.toString() === revaluationRequest.questionInAttempt.toString()
+            );
+
+            if (questionAnswer) {
+               const oldScore = questionAnswer.scoreEarned;
+               questionAnswer.scoreEarned = newScore;
+               attempt.totalScore = attempt.totalScore - oldScore + newScore;
+               revaluationRequest.finalScoreForQuestion = newScore;
+
+               await attempt.save();
+            } else {
+               return res.status(400).json({ message: 'Question for revaluation not found in attempt answers.' });
+            }
          }
-
-         const questionAnswer = attempt.answers.find(ans =>
-            ans.question.toString() === revaluationRequest.questionInAttempt.toString()
-         );
-
-         if (questionAnswer) {
-            const oldScore = questionAnswer.scoreEarned;
-            questionAnswer.scoreEarned = newScore;
-            attempt.totalScore = attempt.totalScore - oldScore + newScore;
-            revaluationRequest.finalScore = newScore;
-            revaluationRequest.status = 'completed';
-
-            await attempt.save();
-         } else {
-            return res.status(400).json({ message: 'Question for revaluation not found in attempt answers.' });
-         }
-      } else if (status === 'completed' || status === 'rejected') {
-         revaluationRequest.status = status;
+         revaluationRequest.status = 'completed';
+      } else {
+         revaluationRequest.status = status || 'in_review';
       }
 
       const updatedRevaluation = await revaluationRequest.save();

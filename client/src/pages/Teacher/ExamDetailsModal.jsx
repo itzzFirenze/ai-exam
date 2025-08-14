@@ -16,7 +16,10 @@ import {
    ArrowDown,
    Search,
    Download,
-   Eye
+   Eye,
+   FileText,
+   Table,
+   CheckCircle
 } from 'lucide-react';
 import StudentAttemptModal from './StudentAttemptModal';
 
@@ -25,6 +28,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
    const [sortOrder, setSortOrder] = useState('score');
    const [selectedAttempt, setSelectedAttempt] = useState(null);
    const [isAttemptModalOpen, setIsAttemptModalOpen] = useState(false);
+   const [isExporting, setIsExporting] = useState(false);
 
    if (!examGroup) return null;
 
@@ -78,6 +82,15 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
       return <TrendingDown className="w-4 h-4" />;
    };
 
+   const getPerformanceLabel = (score, totalMarks) => {
+      const percentage = (score / totalMarks) * 100;
+      if (percentage >= 90) return 'Excellent';
+      if (percentage >= 80) return 'Good';
+      if (percentage >= 70) return 'Average';
+      if (percentage >= 60) return 'Below Average';
+      return 'Poor';
+   };
+
    const filteredAndSortedAttempts = attempts?.filter(attempt => {
       const matchesSearch =
          attempt.student?.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -106,6 +119,79 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
    const handleCloseAttemptModal = () => {
       setIsAttemptModalOpen(false);
       setSelectedAttempt(null);
+   };
+
+   // Export functionality
+   const exportToCSV = async () => {
+      setIsExporting(true);
+
+      try {
+         // Prepare CSV data
+         const csvData = [
+            // Header row
+            ['Student Name', 'Student ID', 'Score', 'Total Marks', 'Percentage', 'Performance', 'Grade', 'Submission Date', 'Submission Time']
+         ];
+
+         // Add data rows
+         filteredAndSortedAttempts.forEach(attempt => {
+            const percentage = ((attempt.totalScore || 0) / (exam?.totalMarks || 1)) * 100;
+            const performance = getPerformanceLabel(attempt.totalScore || 0, exam?.totalMarks || 1);
+            const grade = percentage >= 90 ? 'A+' :
+               percentage >= 80 ? 'A' :
+                  percentage >= 70 ? 'B' :
+                     percentage >= 60 ? 'C' : 'F';
+
+            const submissionDate = new Date(attempt.createdAt);
+
+            csvData.push([
+               `${attempt.student?.firstName || ''} ${attempt.student?.lastName || ''}`.trim(),
+               attempt.student?.registrationNo || 'N/A',
+               attempt.totalScore || 0,
+               exam?.totalMarks || 0,
+               percentage.toFixed(1) + '%',
+               performance,
+               grade,
+               submissionDate.toLocaleDateString(),
+               submissionDate.toLocaleTimeString()
+            ]);
+         });
+
+         // Convert to CSV string
+         const csvContent = csvData.map(row =>
+            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+         ).join('\n');
+
+         // Add BOM for proper UTF-8 encoding in Excel
+         const BOM = '\uFEFF';
+         const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+
+         // Create download link
+         const link = document.createElement('a');
+         const url = URL.createObjectURL(blob);
+         link.setAttribute('href', url);
+
+         // Generate filename with exam title and current date
+         const fileName = `${exam?.title?.replace(/[^a-z0-9]/gi, '_') || 'exam'}_results_${new Date().toISOString().split('T')[0]}.csv`;
+         link.setAttribute('download', fileName);
+
+         // Trigger download
+         document.body.appendChild(link);
+         link.click();
+         document.body.removeChild(link);
+
+         // Clean up
+         URL.revokeObjectURL(url);
+
+         // Show success feedback
+         setTimeout(() => {
+            setIsExporting(false);
+         }, 1000);
+
+      } catch (error) {
+         console.error('Error exporting CSV:', error);
+         setIsExporting(false);
+         alert('Failed to export results. Please try again.');
+      }
    };
 
    const highestScore = Math.max(...attempts.map(a => a.totalScore || 0));
@@ -235,8 +321,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
                                  <td className="p-4 text-center">
                                     <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border bg-purple-500/20 text-purple-300 border-purple-400/30">
                                        <Hash className="w-4 h-4" />
-                                       <span>{attempt.student?.
-                                          registrationNo || 'N/A'}</span>
+                                       <span>{attempt.student?.registrationNo || 'N/A'}</span>
                                     </div>
                                  </td>
                                  <td className="p-4 text-center">
@@ -254,10 +339,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
                                     <div className={`inline-flex items-center space-x-2 px-3 py-1 rounded-full border ${getGradeColor(attempt.totalScore || 0, exam?.totalMarks || 1)}`}>
                                        {getPerformanceIcon(attempt.totalScore || 0, exam?.totalMarks || 1)}
                                        <span className="font-medium">
-                                          {percentage >= 90 ? 'Excellent' :
-                                             percentage >= 80 ? 'Good' :
-                                                percentage >= 70 ? 'Average' :
-                                                   percentage >= 60 ? 'Below Average' : 'Poor'}
+                                          {getPerformanceLabel(attempt.totalScore || 0, exam?.totalMarks || 1)}
                                        </span>
                                     </div>
                                  </td>
@@ -294,9 +376,22 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
                      Showing {filteredAndSortedAttempts.length} of {totalAttempts} students
                   </div>
                   <div className="flex items-center space-x-3">
-                     <button className="backdrop-blur-xl bg-green-500/20 hover:bg-green-500/30 border border-green-400/30 text-green-300 px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 cursor-pointer">
-                        <Download className="w-4 h-4" />
-                        <span>Export Results</span>
+                     <button
+                        onClick={exportToCSV}
+                        disabled={isExporting || filteredAndSortedAttempts.length === 0}
+                        className="backdrop-blur-xl bg-green-500/20 hover:bg-green-500/30 disabled:bg-green-500/10 disabled:cursor-not-allowed border border-green-400/30 text-green-300 disabled:text-green-300/50 px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 cursor-pointer"
+                     >
+                        {isExporting ? (
+                           <>
+                              <CheckCircle className="w-4 h-4 animate-pulse" />
+                              <span>Exporting...</span>
+                           </>
+                        ) : (
+                           <>
+                              <Download className="w-4 h-4" />
+                              <span>Export Results</span>
+                           </>
+                        )}
                      </button>
                      <button
                         onClick={onClose}
