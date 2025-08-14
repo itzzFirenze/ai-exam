@@ -22,6 +22,70 @@ const CourseFormModal = ({
    const [showTeacherDropdown, setShowTeacherDropdown] = useState(false);
    const [loadingTeachers, setLoadingTeachers] = useState(false);
 
+   useEffect(() => {
+      if (showModal) {
+         const scrollY = window.scrollY;
+
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+
+         return () => {
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.overflow = '';
+            document.body.style.width = '';
+
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [showModal]);
+
+   const handleIncrement = () => {
+      const currentValue = parseInt(durationYears) || 0;
+      setDurationYears((currentValue + 1).toString());
+   };
+
+   const handleDecrement = () => {
+      const currentValue = parseInt(durationYears) || 0;
+      if (currentValue > 1) {
+         setDurationYears((currentValue - 1).toString());
+      }
+   };
+
+   const handleInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
+         setDurationYears(value);
+      }
+   };
+
+   const handleSemestersIncrement = () => {
+      const currentValue = parseInt(semestersPerYear) || 0;
+      setSemestersPerYear((currentValue + 1).toString());
+   };
+
+   const handleSemestersDecrement = () => {
+      const currentValue = parseInt(semestersPerYear) || 0;
+      if (currentValue > 1) {
+         setSemestersPerYear((currentValue - 1).toString());
+      }
+   };
+
+   const handleSemestersInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
+         setSemestersPerYear(value);
+      }
+   };
+
    // Fetch teachers
    const fetchTeachers = useCallback(async () => {
       try {
@@ -137,6 +201,7 @@ const CourseFormModal = ({
       onCancel();
    };
 
+
    if (!showModal) return null;
 
    return (
@@ -178,27 +243,61 @@ const CourseFormModal = ({
                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                      <label className="block text-white/80 text-sm font-medium mb-2">Duration (Years)</label>
-                     <input
-                        type="number"
-                        value={durationYears}
-                        onChange={(e) => setDurationYears(e.target.value)}
-                        required
-                        min="1"
-                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
-                        placeholder="e.g., 4"
-                     />
+                     <div className="relative">
+                        <input
+                           type="text"
+                           value={durationYears}
+                           onChange={handleInputChange}
+                           required
+                           className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                           placeholder="e.g., 4"
+                        />
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                           <button
+                              type="button"
+                              onClick={handleIncrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleDecrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                        </div>
+                     </div>
                   </div>
                   <div>
                      <label className="block text-white/80 text-sm font-medium mb-2">Semesters per Year</label>
-                     <input
-                        type="number"
-                        value={semestersPerYear}
-                        onChange={(e) => setSemestersPerYear(e.target.value)}
-                        required
-                        min="1"
-                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
-                        placeholder="e.g., 2"
-                     />
+                     <div className="relative">
+                        <input
+                           type="text"
+                           value={semestersPerYear}
+                           onChange={handleSemestersInputChange}
+                           required
+                           className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                           placeholder="e.g., 2"
+                        />
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                           <button
+                              type="button"
+                              onClick={handleSemestersIncrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleSemestersDecrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                        </div>
+                     </div>
                   </div>
                </div>
 

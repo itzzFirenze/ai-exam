@@ -5,6 +5,7 @@ import {
    Edit3,
    Trash2,
    XCircle,
+   X,
    CheckCircle,
    BookOpen,
    Hash,
@@ -122,7 +123,7 @@ const QuestionSetDetailsModal = ({
                               onClick={onClose}
                               className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-3 hover:bg-white/15 transition-all duration-300 cursor-pointer"
                            >
-                              <XCircle className="w-6 h-6 text-white" />
+                              <X className="w-6 h-6 text-white" />
                            </button>
                         </div>
                      </div>

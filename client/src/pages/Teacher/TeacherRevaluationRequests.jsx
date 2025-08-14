@@ -285,7 +285,12 @@ const TeacherRevaluationRequests = () => {
                      </button>
                      {/* Custom dropdown arrow */}
                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                        <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg
+                           className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isStatusFilterDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                           fill="none"
+                           stroke="currentColor"
+                           viewBox="0 0 24 24"
+                        >
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                      </div>

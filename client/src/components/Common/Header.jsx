@@ -72,7 +72,7 @@ const Header = () => {
                            {userInfo.role === 'admin' && (
                               <Link
                                  to="/admin/dashboard"
-                                 className="px-6 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20 cursor-default"
+                                 className="px-6 py-3 backdrop-blur-xl rounded-2xl text-white font-medium hover:bg-white/20 transition-all border border-white/20"
                                  style={{ backgroundColor: 'rgba(127, 74, 211, 0.3)' }}
                               >
                                  Admin Dashboard

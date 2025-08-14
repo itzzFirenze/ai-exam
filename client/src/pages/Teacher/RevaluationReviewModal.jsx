@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
+   X,
    XCircle,
    CheckCircle,
    BookOpen,
    Users,
-   MessageSquare
+   MessageSquare,
+   ChevronDown,
+   ChevronUp
 } from 'lucide-react';
 
 
@@ -64,6 +67,28 @@ const RevaluationReviewModal = ({
       };
    }, [isStatusDropdownOpen]);
 
+   const handleNewScoreIncrement = () => {
+      const currentValue = parseInt(newScore) || 0;
+      if (currentValue < 1) {
+         setNewScore((currentValue + 1).toString());
+      }
+   };
+
+   const handleNewScoreDecrement = () => {
+      const currentValue = parseInt(newScore) || 0;
+      if (currentValue > 0) {
+         setNewScore((currentValue - 1).toString());
+      }
+   };
+
+   const handleNewScoreInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers 0 or 1
+      if (value === '' || (value === '0' || value === '1')) {
+         setNewScore(value);
+      }
+   };
+
    if (!showReviewModal) return null;
 
 
@@ -79,14 +104,14 @@ const RevaluationReviewModal = ({
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
          <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Fixed Header */}
-            <div className="sticky top-0 z-10 backdrop-blur-2xl bg-white/10 border-b border-white/20 p-6">
+            <div className="sticky top-0 z-10 backdrop-blur-2xl bg-white/10 border-b border-white/20 px-6 py-4">
                <div className="flex items-center justify-between">
                   <h2 className="text-2xl font-bold text-white">Review Revaluation Request</h2>
                   <button
                      onClick={onClose}
                      className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-3 hover:bg-white/15 transition-all duration-300 cursor-pointer"
                   >
-                     <XCircle className="w-6 h-6 text-white" />
+                     <X className="w-6 h-6 text-white" />
                   </button>
                </div>
             </div>
@@ -205,15 +230,34 @@ const RevaluationReviewModal = ({
                         <label className="block text-white/80 text-sm font-medium mb-3">
                            New Score for Question (0 or 1)
                         </label>
-                        <input
-                           type="number"
-                           value={newScore}
-                           onChange={(e) => setNewScore(e.target.value)}
-                           min="0"
-                           max="1"
-                           className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
-                           disabled={reviewStatus === 'rejected' || isProcessed}
-                        />
+                        <div className="relative">
+                           <input
+                              type="text"
+                              value={newScore}
+                              onChange={handleNewScoreInputChange}
+                              className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                              disabled={reviewStatus === 'rejected' || isProcessed}
+                              placeholder="0 or 1"
+                           />
+                           <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                              <button
+                                 type="button"
+                                 onClick={handleNewScoreIncrement}
+                                 disabled={reviewStatus === 'rejected' || isProcessed}
+                                 className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                 <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                              </button>
+                              <button
+                                 type="button"
+                                 onClick={handleNewScoreDecrement}
+                                 disabled={reviewStatus === 'rejected' || isProcessed}
+                                 className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                 <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                              </button>
+                           </div>
+                        </div>
                      </div>
                      <div className="relative min-w-[180px] z-50">
                         <label className="block text-white/80 text-sm font-medium mb-3">
@@ -231,7 +275,12 @@ const RevaluationReviewModal = ({
                         </button>
                         {/* Custom dropdown arrow */}
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none mt-4">
-                           <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <svg
+                              className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isStatusDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                           >
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                            </svg>
                         </div>

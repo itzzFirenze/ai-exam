@@ -10,7 +10,9 @@ import {
    FileText,
    X,
    XCircle,
-   CheckCircle, // Added for selected item indicator
+   CheckCircle,
+   ChevronDown,
+   ChevronUp
 } from 'lucide-react';
 
 const PortalContainer = ({ children }) => {
@@ -50,6 +52,26 @@ const CreateExamModal = ({
    const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
    const [isQuestionSetDropdownOpen, setIsQuestionSetDropdownOpen] = useState(false);
 
+   const handleDurationMinutesIncrement = () => {
+      const currentValue = parseInt(durationMinutes) || 0;
+      setDurationMinutes((currentValue + 1).toString());
+   };
+
+   const handleDurationMinutesDecrement = () => {
+      const currentValue = parseInt(durationMinutes) || 0;
+      if (currentValue > 1) {
+         setDurationMinutes((currentValue - 1).toString());
+      }
+   };
+
+   const handleDurationMinutesInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers >= 1
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
+         setDurationMinutes(value);
+      }
+   };
+
    useEffect(() => {
       if (showModal) {
          const scrollY = window.scrollY;
@@ -79,6 +101,7 @@ const CreateExamModal = ({
          onCancel();
       }
    };
+
 
    const handleStudentToggle = (studentId) => {
       setAssignedStudentIds(prev => {
@@ -142,9 +165,9 @@ const CreateExamModal = ({
             onClick={(e) => e.stopPropagation()}
          >
             {/* Fixed Modal Header */}
-            <div className="flex items-center justify-between p-6 pb-6 border-b border-white/10">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
                <div>
-                  <h2 className="text-3xl font-bold text-white mb-2">
+                  <h2 className="text-2xl font-bold text-white mb-2 items-start flex">
                      {editMode ? 'Edit Exam' : 'Create New Exam'}
                   </h2>
                   <p className="text-white/70">Configure your examination details</p>
@@ -197,15 +220,32 @@ const CreateExamModal = ({
                         </div>
                         <div>
                            <label className="block text-white font-medium mb-2">Duration (Minutes) *</label>
-                           <input
-                              type="number"
-                              value={durationMinutes}
-                              onChange={(e) => setDurationMinutes(e.target.value)}
-                              required
-                              min="1"
-                              className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
-                              placeholder="e.g., 60"
-                           />
+                           <div className="relative">
+                              <input
+                                 type="text"
+                                 value={durationMinutes}
+                                 onChange={handleDurationMinutesInputChange}
+                                 required
+                                 className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 pr-12 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                                 placeholder="e.g., 60"
+                              />
+                              <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                                 <button
+                                    type="button"
+                                    onClick={handleDurationMinutesIncrement}
+                                    className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                 >
+                                    <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                                 </button>
+                                 <button
+                                    type="button"
+                                    onClick={handleDurationMinutesDecrement}
+                                    className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                 >
+                                    <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                                 </button>
+                              </div>
+                           </div>
                         </div>
                      </div>
                      <div className="mt-6">
@@ -256,7 +296,12 @@ const CreateExamModal = ({
                                     {getSelectedSubjectName()}
                                  </button>
                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                                    <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg
+                                       className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isSubjectDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                                       fill="none"
+                                       stroke="currentColor"
+                                       viewBox="0 0 24 24"
+                                    >
                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                     </svg>
                                  </div>
@@ -313,7 +358,12 @@ const CreateExamModal = ({
                                     {getSelectedQuestionSetName()}
                                  </button>
                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                                    <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg
+                                       className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isQuestionSetDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
+                                       fill="none"
+                                       stroke="currentColor"
+                                       viewBox="0 0 24 24"
+                                    >
                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                     </svg>
                                  </div>

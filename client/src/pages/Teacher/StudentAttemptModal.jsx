@@ -291,7 +291,7 @@ const StudentAttemptModal = ({ attempt, exam, onClose }) => {
                   </div>
                   <button
                      onClick={onClose}
-                     className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 hover:from-purple-500/30 hover:to-blue-500/30 border border-purple-400/30 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer"
+                     className="backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-4 py-2 rounded-xl font-medium transition-all duration-300 cursor-pointer"
                   >
                      Close Review
                   </button>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
    X,
    User,
@@ -29,6 +29,30 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
    const [selectedAttempt, setSelectedAttempt] = useState(null);
    const [isAttemptModalOpen, setIsAttemptModalOpen] = useState(false);
    const [isExporting, setIsExporting] = useState(false);
+
+   useEffect(() => {
+      if (examGroup) {
+         const scrollY = window.scrollY;
+
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+
+         return () => {
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.overflow = '';
+            document.body.style.width = '';
+
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [examGroup]);
 
    if (!examGroup) return null;
 
@@ -201,16 +225,16 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
 
    return (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-         <div className="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 border border-white/20 rounded-3xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
+         <div className="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 border border-white/20 rounded-3xl w-full max-w-6xl max-h-[95vh] h-[95vh] overflow-hidden flex flex-col">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-white/20 backdrop-blur-xl bg-white/5">
+            <div className="px-6 py-4 border-b border-white/20 backdrop-blur-xl bg-white/5 flex-shrink-0">
                <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                      <div className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30 rounded-2xl p-3">
                         <BookOpen className="w-6 h-6 text-blue-300" />
                      </div>
                      <div>
-                        <h2 className="text-2xl font-bold text-white">{exam?.title}</h2>
+                        <h2 className="text-2xl font-bold text-white items-start flex">{exam?.title}</h2>
                         <p className="text-white/70">Detailed student results and performance analytics</p>
                      </div>
                   </div>
@@ -224,38 +248,38 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
             </div>
 
             {/* Statistics Cards */}
-            <div className="p-2 border-b border-white/20">
+            <div className="p-2 border-b border-white/20 flex-shrink-0">
                <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4 text-center">
-                     <Users className="w-6 h-6 text-blue-300 mx-auto mb-2 " />
-                     <p className="text-white/80 text-sm">Total Attempts</p>
-                     <p className="text-white font-bold text-lg">{totalAttempts}</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-2 text-center">
+                     <Users className="w-5 h-5 text-blue-300 mx-auto mb-1" />
+                     <p className="text-white/80 text-xs">Total Attempts</p>
+                     <p className="text-white font-bold text-sm">{totalAttempts}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4 text-center">
-                     <Award className="w-6 h-6 text-yellow-300 mx-auto mb-2" />
-                     <p className="text-white/80 text-sm">Average Score</p>
-                     <p className="text-white font-bold text-lg">{averageScore}/{exam?.totalMarks}</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-2 text-center">
+                     <Award className="w-5 h-5 text-yellow-300 mx-auto mb-1" />
+                     <p className="text-white/80 text-xs">Average Score</p>
+                     <p className="text-white font-bold text-sm">{averageScore}/{exam?.totalMarks}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4 text-center">
-                     <TrendingUp className="w-6 h-6 text-green-300 mx-auto mb-2" />
-                     <p className="text-white/80 text-sm">Highest Score</p>
-                     <p className="text-white font-bold text-lg">{highestScore}/{exam?.totalMarks}</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-2 text-center">
+                     <TrendingUp className="w-5 h-5 text-green-300 mx-auto mb-1" />
+                     <p className="text-white/80 text-xs">Highest Score</p>
+                     <p className="text-white font-bold text-sm">{highestScore}/{exam?.totalMarks}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4 text-center">
-                     <TrendingDown className="w-6 h-6 text-red-300 mx-auto mb-2" />
-                     <p className="text-white/80 text-sm">Lowest Score</p>
-                     <p className="text-white font-bold text-lg">{lowestScore}/{exam?.totalMarks}</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-2 text-center">
+                     <TrendingDown className="w-5 h-5 text-red-300 mx-auto mb-1" />
+                     <p className="text-white/80 text-xs">Lowest Score</p>
+                     <p className="text-white font-bold text-sm">{lowestScore}/{exam?.totalMarks}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-4 text-center">
-                     <Award className="w-6 h-6 text-purple-300 mx-auto mb-2" />
-                     <p className="text-white/80 text-sm">Pass Rate (50%+)</p>
-                     <p className="text-white font-bold text-lg">{passRate}%</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl p-2 text-center">
+                     <Award className="w-5 h-5 text-purple-300 mx-auto mb-1" />
+                     <p className="text-white/80 text-xs">Pass Rate (50%+)</p>
+                     <p className="text-white font-bold text-sm">{passRate}%</p>
                   </div>
                </div>
             </div>
 
             {/* Search and Controls */}
-            <div className="p-6 border-b border-white/20">
+            <div className="p-6 border-b border-white/20 flex-shrink-0">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10" />
@@ -269,7 +293,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
                   </div>
                   <button
                      onClick={handleSortToggle}
-                     className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 hover:bg-white/15 transition-all duration-300 flex items-center space-x-2 cursor-pointer"
+                     className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 hover:bg-white/15 transition-all duration-300 flex items-center space-x-2 cursor-pointer min-w-56"
                   >
                      {React.createElement(getSortIcon(), { className: "w-5 h-5 text-purple-400" })}
                      <span className="text-white font-medium">{getSortLabel()}</span>
@@ -278,7 +302,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
             </div>
 
             {/* Student Results Table */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 overflow-auto min-h-0">
                {filteredAndSortedAttempts.length === 0 ? (
                   <div className="p-12 text-center">
                      <Search className="w-16 h-16 text-white/30 mx-auto mb-4" />
@@ -370,7 +394,7 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
             </div>
 
             {/* Footer */}
-            <div className="p-6 border-t border-white/20 backdrop-blur-xl bg-white/5">
+            <div className="p-6 border-t border-white/20 backdrop-blur-xl bg-white/5 flex-shrink-0">
                <div className="flex items-center justify-between">
                   <div className="text-white/70">
                      Showing {filteredAndSortedAttempts.length} of {totalAttempts} students

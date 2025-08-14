@@ -8,6 +8,8 @@ import {
    CheckCircle,
    X,
    BookOpen,
+   ChevronDown,
+   ChevronUp,
 } from 'lucide-react';
 import { generateQuestions } from '../../redux/actions/questionActions';
 import { QUESTION_GENERATE_RESET } from '../../redux/constants/questionConstants';
@@ -19,6 +21,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [selectedSubjectId, setSelectedSubjectId] = useState('');
    const [message, setMessage] = useState(null);
    const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
+   const [dropdownPosition, setDropdownPosition] = useState('down');
 
    const dispatch = useDispatch();
 
@@ -28,26 +31,36 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const questionGenerate = useSelector((state) => state.questionGenerate);
    const { loading: loadingGenerate, error: errorGenerate, success: successGenerate, questionSet: generatedQuestionSet } = questionGenerate;
 
+   const handleNumberOfQuestionsIncrement = () => {
+      const currentValue = parseInt(numberOfQuestions) || 0;
+      if (currentValue < 10) {
+         setNumberOfQuestions(currentValue + 1);
+      }
+   };
+
+   const handleNumberOfQuestionsDecrement = () => {
+      const currentValue = parseInt(numberOfQuestions) || 0;
+      if (currentValue > 1) {
+         setNumberOfQuestions(currentValue - 1);
+      }
+   };
+
+   const handleNumberOfQuestionsInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers between 1-10
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1 && parseInt(value) <= 10)) {
+         setNumberOfQuestions(value === '' ? '' : parseInt(value));
+      }
+   };
+
+   // Prevent body scroll when modal is open
    useEffect(() => {
       if (isOpen) {
-         const scrollY = window.scrollY;
-
-         document.body.style.position = 'fixed';
-         document.body.style.top = `-${scrollY}px`;
-         document.body.style.left = '0';
-         document.body.style.right = '0';
+         const originalStyle = window.getComputedStyle(document.body).overflow;
          document.body.style.overflow = 'hidden';
-         document.body.style.width = '100%';
 
          return () => {
-            document.body.style.position = '';
-            document.body.style.top = '';
-            document.body.style.left = '';
-            document.body.style.right = '';
-            document.body.style.overflow = '';
-            document.body.style.width = '';
-
-            window.scrollTo(0, scrollY);
+            document.body.style.overflow = originalStyle;
          };
       }
    }, [isOpen]);
@@ -108,20 +121,33 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       setPdfFile(null);
    };
 
-   const handleBackdropClick = (e) => {
-      if (e.target === e.currentTarget) {
-         handleClose();
-      }
-   };
-
    const getSelectedSubjectName = () => {
       const selectedSubject = teacherAssignedSubjects.find(subject => subject._id === selectedSubjectId);
       return selectedSubject ? `${selectedSubject.name} (${selectedSubject.code})` : 'Select a subject';
    };
 
-   const handleSubjectSelect = (subjectId) => {
-      setSelectedSubjectId(subjectId);
+   const handleSubjectSelect = (subject) => {
+      setSelectedSubjectId(subject._id);
       setIsSubjectDropdownOpen(false);
+   };
+
+   const handleDropdownToggle = (e) => {
+      if (!isSubjectDropdownOpen) {
+         const button = e.currentTarget;
+         const rect = button.getBoundingClientRect();
+         const viewportHeight = window.innerHeight;
+         const spaceBelow = viewportHeight - rect.bottom;
+         const spaceAbove = rect.top;
+
+         const estimatedDropdownHeight = Math.min(teacherAssignedSubjects.length * 70, 300) + 20;
+
+         if (spaceBelow < estimatedDropdownHeight && spaceAbove > estimatedDropdownHeight) {
+            setDropdownPosition('up');
+         } else {
+            setDropdownPosition('down');
+         }
+      }
+      setIsSubjectDropdownOpen(!isSubjectDropdownOpen);
    };
 
    const submitGenerateHandler = async (e) => {
@@ -137,210 +163,225 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    if (!isOpen) return null;
 
    return (
-      <div
-         className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-hidden"
-         onClick={handleBackdropClick}
-         style={{ touchAction: 'none' }}
-      >
-         <div
-            className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-         >
-            {/* Modal Header */}
-            <div className="sticky top-0 backdrop-blur-2xl bg-white/10 border-b border-white/20 p-6">
-               <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                     <div className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-2xl p-3">
-                        <Brain className="w-6 h-6 text-purple-300" />
-                     </div>
-                     <h2 className="text-2xl font-bold text-white">Create New Question Set</h2>
-                  </div>
-                  <button
-                     onClick={handleClose}
-                     disabled={loadingGenerate}
-                     className="backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl p-2 transition-all duration-300 disabled:opacity-50 cursor-pointer"
-                  >
-                     <XCircle className="w-6 h-6 text-white" />
-                  </button>
-               </div>
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-hidden">
+         <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-5xl w-full mx-4 relative max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-purple-500/20 border border-purple-400/30">
+               <Brain className="w-8 h-8 text-purple-400" />
             </div>
+            <h3 className="text-2xl font-bold text-white text-center mb-8">
+               Create New Question Set
+            </h3>
 
-            {/* Modal Content */}
-            <div className="p-6">
-               {loadingGenerate && (
-                  <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
-                     <div className="flex items-center space-x-3">
-                        <div className="animate-spin w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full"></div>
-                        <p className="text-blue-300 font-medium">Generating questions from PDF (this may take a minute)...</p>
-                     </div>
+            {loadingGenerate && (
+               <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
+                  <div className="flex items-center space-x-3">
+                     <div className="animate-spin w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full"></div>
+                     <p className="text-blue-300 font-medium">Generating questions from PDF (this may take a minute)...</p>
                   </div>
-               )}
+               </div>
+            )}
 
-               {/* Modal Messages */}
-               {message && (
-                  <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-6 mb-6`}>
-                     <div className="flex items-center space-x-3">
-                        {message.type === 'error' ?
-                           <XCircle className="w-6 h-6 text-red-400" /> :
-                           <CheckCircle className="w-6 h-6 text-green-400" />
-                        }
-                        <div>
-                           <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
-                              {message.type === 'error' ? 'Error' : 'Success'}
-                           </p>
-                           <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'}`}>
-                              {message.text}
-                           </p>
-                        </div>
-                     </div>
-                  </div>
-               )}
-
-               <form onSubmit={submitGenerateHandler} className="space-y-6">
-                  <div className="grid grid-cols-2 gap-6">
-                     {/* Subject Selection */}
+            {message && (
+               <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-6 mb-6`}>
+                  <div className="flex items-center space-x-3">
+                     {message.type === 'error' ?
+                        <XCircle className="w-6 h-6 text-red-400" /> :
+                        <CheckCircle className="w-6 h-6 text-green-400" />
+                     }
                      <div>
-                        <label className="block text-white font-medium mb-3">Subject</label>
-                        {loadingSubjects ? (
-                           <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-4 h-14 flex items-center">
-                              <p className="text-white/70">Loading subjects...</p>
-                           </div>
-                        ) : errorSubjects ? (
-                           <div className="backdrop-blur-xl bg-red-500/10 border border-red-400/30 rounded-2xl px-4 py-4 h-14 flex items-center">
-                              <p className="text-red-300">{errorSubjects}</p>
-                           </div>
-                        ) : teacherAssignedSubjects.length === 0 ? (
-                           <div className="backdrop-blur-xl bg-yellow-500/10 border border-yellow-400/30 rounded-2xl px-4 py-4 h-14 flex items-center">
-                              <p className="text-yellow-300">No subjects assigned to you. Please ask Admin to assign subjects.</p>
-                           </div>
-                        ) : (
-                           <div className="relative w-full">
-                              <BookOpen className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10" />
-                              <button
-                                 type="button"
-                                 onClick={() => !loadingGenerate && setIsSubjectDropdownOpen(!isSubjectDropdownOpen)}
-                                 disabled={loadingGenerate}
-                                 className="w-full h-14 pl-12 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50"
-                              >
+                        <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
+                           {message.type === 'error' ? 'Error' : 'Success'}
+                        </p>
+                        <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'}`}>
+                           {message.text}
+                        </p>
+                     </div>
+                  </div>
+               </div>
+            )}
+
+            <form onSubmit={submitGenerateHandler} className="space-y-6">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Subject Selection */}
+                  <div>
+                     <label className="block text-white/80 text-sm font-medium mb-2">Subject</label>
+                     {loadingSubjects ? (
+                        <div className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white/70">
+                           Loading subjects...
+                        </div>
+                     ) : errorSubjects ? (
+                        <div className="w-full px-4 py-3 backdrop-blur-xl bg-red-500/10 border border-red-400/30 rounded-xl text-red-300">
+                           {errorSubjects}
+                        </div>
+                     ) : teacherAssignedSubjects.length === 0 ? (
+                        <div className="w-full px-4 py-3 backdrop-blur-xl bg-yellow-500/10 border border-yellow-400/30 rounded-xl text-yellow-300">
+                           No subjects assigned to you. Please ask Admin to assign subjects.
+                        </div>
+                     ) : (
+                        <div className="relative">
+                           <button
+                              type="button"
+                              onClick={handleDropdownToggle}
+                              onBlur={() => {
+                                 setTimeout(() => setIsSubjectDropdownOpen(false), 150);
+                              }}
+                              disabled={loadingGenerate}
+                              className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50"
+                           >
+                              <span className={selectedSubjectId ? "text-white" : "text-white/50"}>
                                  {getSelectedSubjectName()}
-                              </button>
-                              <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                                 <svg className="w-5 h-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                 </svg>
-                              </div>
-                              {/* Dropdown Menu */}
-                              {isSubjectDropdownOpen && !loadingGenerate && (
-                                 <div className="absolute top-full mt-2 w-full z-50">
-                                    <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
-                                       {teacherAssignedSubjects.map(subject => (
-                                          <div
-                                             key={subject._id}
-                                             onClick={() => handleSubjectSelect(subject._id)}
-                                             className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
-                                          >
+                              </span>
+                              <ChevronDown className={`w-5 h-5 text-white/50 transform transition-transform duration-200 ${isSubjectDropdownOpen ? 'rotate-180' : 'rotate-0'
+                                 }`} />
+                           </button>
+                           {/* Subject Dropdown */}
+                           {isSubjectDropdownOpen && !loadingGenerate && (
+                              <div className={`absolute z-[9999] w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl shadow-2xl max-h-72 overflow-y-auto ${dropdownPosition === 'up'
+                                 ? 'bottom-full mb-1'
+                                 : 'top-full mt-1'
+                                 }`}>
+                                 <div className="py-2">
+                                    {teacherAssignedSubjects.map((subject) => (
+                                       <button
+                                          key={subject._id}
+                                          type="button"
+                                          onMouseDown={() => handleSubjectSelect(subject)}
+                                          className="cursor-pointer w-full px-4 py-3 text-left hover:bg-white/10 transition-colors focus:outline-none focus:bg-white/10 border-b border-white/5 last:border-b-0"
+                                       >
+                                          <p className="text-white font-medium flex items-center justify-between">
                                              <span>{subject.name} ({subject.code})</span>
                                              {selectedSubjectId === subject._id && (
                                                 <CheckCircle className="w-4 h-4 text-green-400" />
                                              )}
-                                          </div>
-                                       ))}
-                                    </div>
+                                          </p>
+                                       </button>
+                                    ))}
                                  </div>
-                              )}
-                           </div>
-                        )}
-                     </div>
+                              </div>
+                           )}
+                        </div>
+                     )}
+                  </div>
 
-                     <div>
-                        <label className="block text-white font-medium mb-3">Module Name</label>
+                  {/* Module Name */}
+                  <div>
+                     <label className="block text-white/80 text-sm font-medium mb-2">Module Name</label>
+                     <input
+                        type="text"
+                        value={moduleName}
+                        onChange={(e) => setModuleName(e.target.value)}
+                        required
+                        disabled={loadingGenerate}
+                        placeholder="Enter module name"
+                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                     />
+                  </div>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Number of Questions */}
+                  <div>
+                     <label className="block text-white/80 text-sm font-medium mb-2">Number of Questions</label>
+                     <div className="relative">
                         <input
                            type="text"
-                           value={moduleName}
-                           onChange={(e) => setModuleName(e.target.value)}
-                           required
-                           disabled={loadingGenerate}
-                           placeholder="Enter module name"
-                           className="w-full h-14 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
-                        />
-                     </div>
-
-                     <div>
-                        <label className="block text-white font-medium mb-3">Number of Questions</label>
-                        <input
-                           type="number"
                            value={numberOfQuestions}
-                           onChange={(e) => setNumberOfQuestions(Number(e.target.value))}
+                           onChange={handleNumberOfQuestionsInputChange}
                            required
-                           min="1"
-                           max="10"
                            disabled={loadingGenerate}
-                           className="w-full h-14 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                           className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                           placeholder="1-10"
                         />
-                     </div>
-
-                     <div>
-                        <label className="block text-white font-medium mb-3">Upload PDF Notes</label>
-                        <div className="relative">
-                           <input
-                              type="file"
-                              accept="application/pdf"
-                              onChange={(e) => setPdfFile(e.target.files[0])}
-                              required
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                           <button
+                              type="button"
+                              onClick={handleNumberOfQuestionsIncrement}
                               disabled={loadingGenerate}
-                              className="w-full h-14 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-purple-500/20 file:text-purple-300 hover:file:bg-purple-500/30 transition-all disabled:opacity-50 cursor-pointer"
-                           />
-                           <Upload className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none" />
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                           >
+                              <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleNumberOfQuestionsDecrement}
+                              disabled={loadingGenerate}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                           >
+                              <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
                         </div>
-                        {pdfFile && (
-                           <div className="mt-3 backdrop-blur-xl bg-green-500/10 border border-green-400/30 rounded-2xl p-3 flex items-center justify-between">
-                              <div className="flex items-center text-green-300 text-sm">
-                                 <FileText className="w-4 h-4 mr-2" />
-                                 <span className="truncate">{pdfFile.name}</span>
-                              </div>
-                              <button
-                                 type="button"
-                                 onClick={handleRemovePdf}
-                                 disabled={loadingGenerate}
-                                 className="ml-2 p-1 hover:bg-red-500/20 rounded-lg transition-all duration-200 disabled:opacity-50 cursor-pointer"
-                                 title="Remove PDF"
-                              >
-                                 <X className="w-4 h-4 text-red-400" />
-                              </button>
-                           </div>
-                        )}
                      </div>
                   </div>
 
-                  <div className="flex justify-end space-x-4 pt-6">
-                     <button
-                        type="button"
-                        onClick={handleClose}
-                        disabled={loadingGenerate}
-                        className="backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white px-6 py-3 rounded-2xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
-                     >
-                        Cancel
-                     </button>
-                     <button
-                        type="submit"
-                        disabled={loadingGenerate || teacherAssignedSubjects.length === 0}
-                        className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 hover:from-purple-500/30 hover:to-blue-500/30 border border-purple-400/30 text-purple-300 px-8 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:opacity-50 cursor-pointer"
-                     >
-                        {loadingGenerate ? (
-                           <>
-                              <div className="animate-spin w-5 h-5 border-2 border-purple-300 border-t-transparent rounded-full"></div>
-                              <span>Generating...</span>
-                           </>
-                        ) : (
-                           <>
-                              <Brain className="w-5 h-5" />
-                              <span>Generate Questions</span>
-                           </>
-                        )}
-                     </button>
+                  {/* PDF Upload */}
+                  <div>
+                     <label className="block text-white/80 text-sm font-medium mb-2">Upload PDF Notes</label>
+                     <div className="relative">
+                        <input
+                           type="file"
+                           accept="application/pdf"
+                           onChange={(e) => setPdfFile(e.target.files[0])}
+                           required
+                           disabled={loadingGenerate}
+                           className="w-full h-[50px] px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-purple-500/20 file:text-purple-300 hover:file:bg-purple-500/30 transition-all disabled:opacity-50 cursor-pointer"
+                        />
+                        <Upload className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none" />
+                     </div>
                   </div>
-               </form>
-            </div>
+               </div>
+
+               {/* PDF File Display */}
+               {pdfFile && (
+                  <div className="backdrop-blur-xl bg-green-500/10 border border-green-400/30 rounded-xl p-4">
+                     <div className="flex items-center justify-between">
+                        <div className="flex items-center text-green-300">
+                           <FileText className="w-5 h-5 mr-3" />
+                           <div>
+                              <p className="font-medium">PDF File Selected</p>
+                              <p className="text-sm text-green-200 truncate">{pdfFile.name}</p>
+                           </div>
+                        </div>
+                        <button
+                           type="button"
+                           onClick={handleRemovePdf}
+                           disabled={loadingGenerate}
+                           className="ml-4 p-2 hover:bg-red-500/20 rounded-lg transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                           title="Remove PDF"
+                        >
+                           <X className="w-5 h-5 text-red-400" />
+                        </button>
+                     </div>
+                  </div>
+               )}
+
+               <div className="flex space-x-4 pt-4">
+                  <button
+                     type="button"
+                     onClick={handleClose}
+                     disabled={loadingGenerate}
+                     className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                  >
+                     Cancel
+                  </button>
+                  <button
+                     type="submit"
+                     disabled={loadingGenerate || teacherAssignedSubjects.length === 0}
+                     className="flex-1 backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                  >
+                     {loadingGenerate ? (
+                        <span className="flex items-center justify-center space-x-2">
+                           <div className="animate-spin w-5 h-5 border-2 border-purple-300 border-t-transparent rounded-full"></div>
+                           <span>Generating...</span>
+                        </span>
+                     ) : (
+                        <span className="flex items-center justify-center space-x-2">
+                           <Brain className="w-5 h-5" />
+                           <span>Generate Questions</span>
+                        </span>
+                     )}
+                  </button>
+               </div>
+            </form>
          </div>
       </div>
    );

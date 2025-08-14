@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
 
 const DeleteConfirmationModal = ({
@@ -13,11 +13,48 @@ const DeleteConfirmationModal = ({
    onConfirm,
    onCancel
 }) => {
+   useEffect(() => {
+      if (showModal) {
+         const scrollY = window.scrollY;
+
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+
+         return () => {
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.overflow = '';
+            document.body.style.width = '';
+
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [showModal]);
+
+   const handleBackdropClick = (e) => {
+      if (e.target === e.currentTarget) {
+         onCancel();
+      }
+   };
+
    if (!showModal) return null;
 
    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-         <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4">
+      <div
+         className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+         onClick={handleBackdropClick}
+         style={{ touchAction: 'none' }}
+      >
+         <div
+            className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4"
+            onClick={(e) => e.stopPropagation()}
+         >
             <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-red-500/20 border border-red-400/30">
                <Trash2 className="w-8 h-8 text-red-400" />
             </div>

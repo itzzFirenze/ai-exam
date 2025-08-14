@@ -35,6 +35,26 @@ const SubjectModal = ({
 
    if (!showModal) return null;
 
+   const handleSemesterIncrement = () => {
+      const currentValue = parseInt(semester) || 0;
+      setSemester((currentValue + 1).toString());
+   };
+
+   const handleSemesterDecrement = () => {
+      const currentValue = parseInt(semester) || 0;
+      if (currentValue > 1) {
+         setSemester((currentValue - 1).toString());
+      }
+   };
+
+   const handleSemesterInputChange = (e) => {
+      const value = e.target.value;
+      // Allow empty string or valid numbers
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
+         setSemester(value);
+      }
+   };
+
    const handleCourseSelect = (course) => {
       setCourseId(course._id);
       setShowCourseDropdown(false);
@@ -69,7 +89,7 @@ const SubjectModal = ({
 
    return (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-hidden">
-         <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-2xl w-full mx-4 relative max-h-[90vh] overflow-y-auto">
+         <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-4xl w-full mx-4 relative max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-purple-500/20 border border-purple-400/30">
                <BookOpen className="w-8 h-8 text-purple-400" />
             </div>
@@ -113,12 +133,14 @@ const SubjectModal = ({
                            onBlur={() => {
                               setTimeout(() => setShowCourseDropdown(false), 150);
                            }}
-                           className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between"
+                           className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between cursor-pointer"
                         >
                            <span className={selectedCourse ? "text-white" : "text-white/50"}>
                               {selectedCourse ? `${selectedCourse.name} (${selectedCourse.code})` : "Select a course"}
                            </span>
-                           {showCourseDropdown ? <ChevronUp className="w-5 h-5 text-white/50" /> : <ChevronDown className="w-5 h-5 text-white/50" />}
+                           <ChevronDown
+                              className={`w-5 h-5 text-white/50 transition-transform duration-200 ${showCourseDropdown ? 'rotate-180' : 'rotate-0'}`}
+                           />
                         </button>
 
                         {/* Course Dropdown */}
@@ -138,7 +160,7 @@ const SubjectModal = ({
                                           key={course._id}
                                           type="button"
                                           onMouseDown={() => handleCourseSelect(course)}
-                                          className="w-full px-4 py-3 text-left hover:bg-white/10 transition-colors focus:outline-none focus:bg-white/10 border-b border-white/5 last:border-b-0"
+                                          className="cursor-pointer w-full px-4 py-3 text-left hover:bg-white/10 transition-colors focus:outline-none focus:bg-white/10 border-b border-white/5 last:border-b-0"
                                        >
                                           <p className="text-white font-medium">
                                              {course.name}
@@ -156,15 +178,32 @@ const SubjectModal = ({
                   </div>
                   <div>
                      <label className="block text-white/80 text-sm font-medium mb-2">Semester</label>
-                     <input
-                        type="number"
-                        value={semester}
-                        onChange={(e) => setSemester(e.target.value)}
-                        required
-                        min="1"
-                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
-                        placeholder="e.g., 1"
-                     />
+                     <div className="relative">
+                        <input
+                           type="text"
+                           value={semester}
+                           onChange={handleSemesterInputChange}
+                           required
+                           className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                           placeholder="e.g., 1"
+                        />
+                        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                           <button
+                              type="button"
+                              onClick={handleSemesterIncrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleSemesterDecrement}
+                              className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                           >
+                              <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                           </button>
+                        </div>
+                     </div>
                   </div>
                </div>
 

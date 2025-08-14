@@ -38,6 +38,46 @@ const TeacherManagementModal = ({
       }
    }, [showModal]);
 
+   useEffect(() => {
+      if (showModal) {
+         const scrollY = window.scrollY;
+         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
+         // Save original styles
+         const originalStyle = window.getComputedStyle(document.body);
+         const originalPosition = originalStyle.position;
+         const originalTop = originalStyle.top;
+         const originalLeft = originalStyle.left;
+         const originalRight = originalStyle.right;
+         const originalOverflow = originalStyle.overflow;
+         const originalWidth = originalStyle.width;
+         const originalPaddingRight = originalStyle.paddingRight;
+
+         // Apply scroll lock styles
+         document.body.style.position = 'fixed';
+         document.body.style.top = `-${scrollY}px`;
+         document.body.style.left = '0';
+         document.body.style.right = '0';
+         document.body.style.overflow = 'hidden';
+         document.body.style.width = '100%';
+         document.body.style.paddingRight = `${scrollbarWidth}px`;
+
+         return () => {
+            // Restore original styles
+            document.body.style.position = originalPosition;
+            document.body.style.top = originalTop;
+            document.body.style.left = originalLeft;
+            document.body.style.right = originalRight;
+            document.body.style.overflow = originalOverflow;
+            document.body.style.width = originalWidth;
+            document.body.style.paddingRight = originalPaddingRight;
+
+            // Restore scroll position
+            window.scrollTo(0, scrollY);
+         };
+      }
+   }, [showModal]);
+
    if (!showModal || !subject) return null;
 
    const handleTeacherSelect = (teacher) => {
@@ -146,7 +186,7 @@ const TeacherManagementModal = ({
                      <button
                         onClick={handleAssignTeacher}
                         disabled={loadingAssign || loadingRemove || !selectedTeacherId}
-                        className="flex-1 backdrop-blur-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                        className="flex-1 backdrop-blur-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer flex items-center justify-center space-x-2"
                      >
                         <UserPlus className="w-5 h-5" />
                         <span>Assign Teacher</span>
@@ -174,7 +214,7 @@ const TeacherManagementModal = ({
                                     <button
                                        onClick={() => openRemoveConfirm(teacher)}
                                        disabled={loadingAssign || loadingRemove}
-                                       className="backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 w-10 h-10 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                                       className="backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 w-10 h-10 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer flex items-center justify-center"
                                     >
                                        <UserMinus className="w-4 h-4" />
                                     </button>
@@ -234,14 +274,14 @@ const TeacherManagementModal = ({
                   <div className="flex space-x-4">
                      <button
                         onClick={closeRemoveConfirm}
-                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 cursor-pointer"
                      >
                         Cancel
                      </button>
                      <button
                         onClick={confirmRemoveTeacher}
                         disabled={loadingRemove}
-                        className="flex-1 backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
                      >
                         {loadingRemove ? 'Removing...' : 'Remove Teacher'}
                      </button>
