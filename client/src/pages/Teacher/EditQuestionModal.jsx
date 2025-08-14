@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Edit3, XCircle, X, CheckCircle } from 'lucide-react';
-import { updateQuestion } from '../../redux/actions/questionActions';
+import {
+   updateQuestion
+} from '../../redux/actions/questionActions';
 
 const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
    const [editQuestionData, setEditQuestionData] = useState({

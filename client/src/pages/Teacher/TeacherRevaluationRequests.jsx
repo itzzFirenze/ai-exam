@@ -1,25 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, FileCheck, User, Calendar, Clock, CheckCircle, XCircle, AlertCircle, Search, ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit3 } from 'lucide-react';
 import {
-   ArrowLeft,
-   FileCheck,
-   User,
-   BookOpen,
-   Calendar,
-   Clock,
-   CheckCircle,
-   XCircle,
-   AlertCircle,
-   Search,
-   ArrowUpDown,
-   ArrowUp,
-   ArrowDown,
-   Eye,
-   Edit3,
-   Users
-} from 'lucide-react';
-import { listRevaluationRequests, reviewRevaluationRequest } from '../../redux/actions/revaluationActions';
+   listRevaluationRequests,
+   reviewRevaluationRequest
+} from '../../redux/actions/revaluationActions';
 import { REVALUATION_REVIEW_RESET } from '../../redux/constants/revaluationConstants';
 import RevaluationReviewModal from './RevaluationReviewModal';
 
@@ -283,7 +269,6 @@ const TeacherRevaluationRequests = () => {
                                  statusFilter === 'completed' ? 'Completed' :
                                     statusFilter === 'rejected' ? 'Rejected' : 'Select Status'}
                      </button>
-                     {/* Custom dropdown arrow */}
                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                         <svg
                            className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isStatusFilterDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
@@ -418,7 +403,7 @@ const TeacherRevaluationRequests = () => {
                                           title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
                                        >
                                           {React.createElement(getSortIcon(), {
-                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-white/60' : 'text-white/60'}`
                                           })}
                                        </button>
                                     </div>
@@ -440,7 +425,7 @@ const TeacherRevaluationRequests = () => {
                                     >
                                        <td className="p-6 align-middle text-center">
                                           <div className="flex items-center justify-center space-x-2">
-                                             <BookOpen className="w-4 h-4 text-blue-400" />
+                                             {/* <BookOpen className="w-4 h-4 text-blue-400" /> */}
                                              <span className="text-white font-medium">{request.examTitle}</span>
                                           </div>
                                        </td>

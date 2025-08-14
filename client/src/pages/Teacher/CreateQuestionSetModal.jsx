@@ -1,18 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Brain, Upload, FileText, XCircle, CheckCircle, X, ChevronDown, ChevronUp } from 'lucide-react';
 import {
-   Brain,
-   Upload,
-   FileText,
-   XCircle,
-   CheckCircle,
-   X,
-   BookOpen,
-   ChevronDown,
-   ChevronUp,
-} from 'lucide-react';
-import { generateQuestions } from '../../redux/actions/questionActions';
-import { QUESTION_GENERATE_RESET } from '../../redux/constants/questionConstants';
+   generateQuestions
+} from '../../redux/actions/questionActions';
+import {
+   QUESTION_GENERATE_RESET
+} from '../../redux/constants/questionConstants';
 
 const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [moduleName, setModuleName] = useState('');
@@ -47,13 +41,11 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
    const handleNumberOfQuestionsInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers between 1-10
       if (value === '' || (!isNaN(value) && parseInt(value) >= 1 && parseInt(value) <= 10)) {
          setNumberOfQuestions(value === '' ? '' : parseInt(value));
       }
    };
 
-   // Prevent body scroll when modal is open
    useEffect(() => {
       if (isOpen) {
          const originalStyle = window.getComputedStyle(document.body).overflow;

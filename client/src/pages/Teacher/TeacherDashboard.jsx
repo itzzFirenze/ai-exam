@@ -27,9 +27,6 @@ const TeacherDashboard = () => {
 
             const response = await axios.get('/api/teachers/stats', config);
 
-            // Debug: Log the entire response
-            console.log('API Response:', response.data);
-
             setStats({
                ...response.data,
                loading: false
@@ -200,7 +197,6 @@ const TeacherDashboard = () => {
                            </p>
                         </div>
 
-                        {/* Fixed Access section at bottom */}
                         <div className="relative z-10 mt-auto pt-4">
                            <div className="flex items-center text-white font-medium">
                               <span>Access</span>

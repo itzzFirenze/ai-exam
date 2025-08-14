@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, UserMinus, User, Search, Trash2 } from 'lucide-react';
+import { UserPlus, UserMinus, User, Search } from 'lucide-react';
 
 const TeacherManagementModal = ({
    showModal,
@@ -43,7 +43,6 @@ const TeacherManagementModal = ({
          const scrollY = window.scrollY;
          const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 
-         // Save original styles
          const originalStyle = window.getComputedStyle(document.body);
          const originalPosition = originalStyle.position;
          const originalTop = originalStyle.top;
@@ -53,7 +52,6 @@ const TeacherManagementModal = ({
          const originalWidth = originalStyle.width;
          const originalPaddingRight = originalStyle.paddingRight;
 
-         // Apply scroll lock styles
          document.body.style.position = 'fixed';
          document.body.style.top = `-${scrollY}px`;
          document.body.style.left = '0';
@@ -63,7 +61,6 @@ const TeacherManagementModal = ({
          document.body.style.paddingRight = `${scrollbarWidth}px`;
 
          return () => {
-            // Restore original styles
             document.body.style.position = originalPosition;
             document.body.style.top = originalTop;
             document.body.style.left = originalLeft;
@@ -72,7 +69,6 @@ const TeacherManagementModal = ({
             document.body.style.width = originalWidth;
             document.body.style.paddingRight = originalPaddingRight;
 
-            // Restore scroll position
             window.scrollTo(0, scrollY);
          };
       }

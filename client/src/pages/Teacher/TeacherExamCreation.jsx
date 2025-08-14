@@ -1,31 +1,21 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { createExam, listMyExams, deleteExam, publishExam, updateExam } from '../../redux/actions/examActions';
+import { 
+   createExam, 
+   listMyExams, 
+   deleteExam, 
+   publishExam, 
+   updateExam 
+} from '../../redux/actions/examActions';
 import { listSubjects } from '../../redux/actions/subjectActions';
 import { listQuestionSets } from '../../redux/actions/questionActions';
 import { listStudentProfiles } from '../../redux/actions/userActions';
-import {
-   PlusCircle,
-   Calendar,
-   Clock,
-   BookOpen,
-   FileText,
-   Trash2,
-   Edit3,
-   ArrowLeft,
-   Search,
-   CheckCircle,
-   XCircle,
-   Layers,
-   Share,
-   Filter,
-   ArrowUpDown,
-   ArrowUp,
-   ArrowDown,
-} from 'lucide-react';
-
-import { EXAM_CREATE_RESET, EXAM_UPDATE_RESET } from '../../redux/constants/examConstants';
+import { PlusCircle, Calendar, Clock, BookOpen, FileText, Trash2, Edit3, ArrowLeft, Search, CheckCircle, XCircle, Layers, Share, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { 
+   EXAM_CREATE_RESET, 
+   EXAM_UPDATE_RESET 
+} from '../../redux/constants/examConstants';
 import CreateExamModal from './CreateExamModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import PublishExamConfirmationModal from './PublishExamConfirmationModal';
@@ -590,7 +580,6 @@ const TeacherExamCreation = () => {
                      >
                         {getCourseDisplayName(filterCourse)}
                      </button>
-                     {/* Custom dropdown arrow */}
                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                         <svg
                            className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
@@ -690,7 +679,7 @@ const TeacherExamCreation = () => {
                                           title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
                                        >
                                           {React.createElement(getSortIcon(), {
-                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-white/60' : 'text-white/60'}`
                                           })}
                                        </button>
                                     </div>

@@ -1,12 +1,12 @@
 import React from 'react';
 import { UserCheck } from 'lucide-react';
 
-const VerifyTeacherModal = ({ 
-   isOpen, 
-   onClose, 
-   onConfirm, 
-   teacherName, 
-   isLoading 
+const VerifyTeacherModal = ({
+   isOpen,
+   onClose,
+   onConfirm,
+   teacherName,
+   isLoading
 }) => {
    if (!isOpen) return null;
 

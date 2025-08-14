@@ -2,8 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { Users, ChevronDown, Shield, CheckCircle, XCircle, Trash2, UserCheck, ArrowLeft, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import { listUsers, deleteUser, verifyTeacher } from '../../redux/actions/userActions';
-import { USER_DELETE_SUCCESS, TEACHER_VERIFY_SUCCESS } from '../../redux/constants/userConstants';
+import {
+   listUsers,
+   deleteUser,
+   verifyTeacher
+} from '../../redux/actions/userActions';
+import {
+   USER_DELETE_SUCCESS,
+   TEACHER_VERIFY_SUCCESS
+} from '../../redux/constants/userConstants';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import VerifyTeacherModal from './VerifyTeacherModal';
 
@@ -18,7 +25,7 @@ const AdminUserManagement = () => {
    const [selectedUserId, setSelectedUserId] = useState(null);
    const [selectedUserName, setSelectedUserName] = useState('');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-   const [sortOrder, setSortOrder] = useState('none');
+   const [sortOrder, setSortOrder] = useState('latest');
 
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
@@ -80,12 +87,12 @@ const AdminUserManagement = () => {
    };
 
    const handleSortToggle = () => {
-      if (sortOrder === 'none') {
+      if (sortOrder === 'latest') {
          setSortOrder('asc');
       } else if (sortOrder === 'asc') {
          setSortOrder('desc');
       } else {
-         setSortOrder('none');
+         setSortOrder('latest');
       }
    };
 
@@ -110,16 +117,22 @@ const AdminUserManagement = () => {
       const matchesRole = filterRole === 'all' || user.role === filterRole;
       return matchesSearch && matchesRole;
    }).sort((a, b) => {
-      if (sortOrder === 'none') return 0;
+      if (sortOrder === 'latest') {
+         const dateA = new Date(a.createdAt || a._id);
+         const dateB = new Date(b.createdAt || b._id);
+         return dateB - dateA;
+      }
 
       const nameA = getUserDisplayName(a).toLowerCase();
       const nameB = getUserDisplayName(b).toLowerCase();
 
       if (sortOrder === 'asc') {
          return nameA.localeCompare(nameB);
-      } else {
+      } else if (sortOrder === 'desc') {
          return nameB.localeCompare(nameA);
       }
+
+      return 0;
    }) || [];
 
    const getRoleIcon = (role) => {
@@ -152,9 +165,19 @@ const AdminUserManagement = () => {
 
    const getSortIcon = () => {
       switch (sortOrder) {
+         case 'latest': return ArrowUpDown;
          case 'asc': return ArrowUp;
          case 'desc': return ArrowDown;
          default: return ArrowUpDown;
+      }
+   };
+
+   const getSortTitle = () => {
+      switch (sortOrder) {
+         case 'latest': return 'Sort A-Z';
+         case 'asc': return 'Sort Z-A';
+         case 'desc': return 'Sort by Latest';
+         default: return 'Sort by Latest';
       }
    };
 
@@ -278,10 +301,10 @@ const AdminUserManagement = () => {
 
             {/* Users Table */}
             {loadingUsers ? (
-               <div className="relative z-10 backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
                   <div className="flex items-center justify-center space-x-3">
                      <div className="animate-spin w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full"></div>
-                     <p className="text-white text-lg">Loading users...</p>
+                     <p className="text-white text-lg">Loading Users...</p>
                   </div>
                </div>
             ) : (
@@ -296,20 +319,20 @@ const AdminUserManagement = () => {
                                     <button
                                        onClick={handleSortToggle}
                                        className="ml-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
-                                       title={`Sort ${sortOrder === 'none' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'None'}`}
+                                       title={getSortTitle()}
                                     >
                                        {React.createElement(getSortIcon(), {
-                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}`
+                                          className: `w-4 h-4 ${sortOrder !== 'latest' ? 'text-white/60' : 'text-white/60'}`
                                        })}
                                     </button>
                                  </div>
-                              </th>
+                              </th >
                               <th className="text-center p-6 text-white font-semibold align-middle">User</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Role</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Status</th>
                               <th className="text-center pr-8 pl-6 py-6 text-white font-semibold align-middle">Actions</th>
-                           </tr>
-                        </thead>
+                           </tr >
+                        </thead >
                         <tbody>
                            {filteredAndSortedUsers.map((user, index) => {
                               const RoleIcon = getRoleIcon(user.role);
@@ -392,22 +415,24 @@ const AdminUserManagement = () => {
                               );
                            })}
                         </tbody>
-                     </table>
-                  </div>
+                     </table >
+                  </div >
 
-                  {filteredAndSortedUsers.length === 0 && (
-                     <div className="p-12 text-center">
-                        <Users className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                        <p className="text-white/70 text-lg">No users found</p>
-                        <p className="text-white/50">Try adjusting your search or filter criteria</p>
-                     </div>
-                  )}
-               </div>
+                  {
+                     filteredAndSortedUsers.length === 0 && (
+                        <div className="p-12 text-center">
+                           <Users className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                           <p className="text-white/70 text-lg">No users found</p>
+                           <p className="text-white/50">Try adjusting your search or filter criteria</p>
+                        </div>
+                     )
+                  }
+               </div >
             )}
-         </div>
+         </div >
 
          {/* Delete Confirmation Modal */}
-         <DeleteConfirmationModal
+         < DeleteConfirmationModal
             showModal={showDeleteModal}
             title="Delete User"
             message="Are you sure you want to delete this user?"
@@ -421,14 +446,14 @@ const AdminUserManagement = () => {
          />
 
          {/* Verify Teacher Modal */}
-         <VerifyTeacherModal
+         < VerifyTeacherModal
             isOpen={showVerifyModal}
             onClose={closeModals}
             onConfirm={confirmVerify}
             teacherName={selectedUserName}
             isLoading={loadingVerify}
          />
-      </div>
+      </div >
    );
 };
 

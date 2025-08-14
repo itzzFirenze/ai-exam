@@ -1,18 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Brain, Edit3, Trash2, XCircle, X, CheckCircle } from 'lucide-react';
 import {
-   Brain,
-   Edit3,
-   Trash2,
-   XCircle,
-   X,
-   CheckCircle,
-   BookOpen,
-   Hash,
-   FileText,
-   Calendar
-} from 'lucide-react';
-import { deleteQuestion } from '../../redux/actions/questionActions';
+   deleteQuestion
+} from '../../redux/actions/questionActions';
 import EditQuestionModal from './EditQuestionModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 

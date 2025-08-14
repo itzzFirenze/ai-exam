@@ -1,27 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
+import { Brain, Plus, ArrowLeft, FileText, BookOpen, Hash, Eye, XCircle, CheckCircle, Search, ArrowUpDown, ArrowUp, ArrowDown, Layers, Trash2 } from 'lucide-react';
 import {
-   Brain,
-   Plus,
-   ArrowLeft,
-   FileText,
-   BookOpen,
-   Hash,
-   Eye,
-   XCircle,
-   CheckCircle,
-   Search,
-   ArrowUpDown,
-   ArrowUp,
-   ArrowDown,
-   Layers,
-   Trash2
-} from 'lucide-react';
-import { listQuestionSets, getQuestionSetDetails, deleteQuestionSet } from '../../redux/actions/questionActions';
+   listQuestionSets,
+   getQuestionSetDetails,
+   deleteQuestionSet
+} from '../../redux/actions/questionActions';
 import { listSubjects } from '../../redux/actions/subjectActions';
 import {
-   QUESTION_UPDATE_RESET,
    QUESTION_SET_DELETE_RESET,
    QUESTION_SET_DETAILS_RESET,
 } from '../../redux/constants/questionConstants';
@@ -303,7 +290,7 @@ const TeacherQuestionGeneration = () => {
                                           title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
                                        >
                                           {React.createElement(getSortIcon(), {
-                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-white/60' : 'text-white/60'}`
                                           })}
                                        </button>
                                     </div>

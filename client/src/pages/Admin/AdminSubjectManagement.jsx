@@ -1,10 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-   BookOpen, Plus, Edit3, Trash2, ArrowLeft, User, Calendar, Code, XCircle,
-   Search, UserPlus, ArrowUpDown, ArrowUp, ArrowDown, GraduationCap
-} from 'lucide-react';
+import { BookOpen, Plus, Edit3, Trash2, ArrowLeft, User, Calendar, Code, XCircle, Search, UserPlus, ArrowUpDown, ArrowUp, ArrowDown, GraduationCap } from 'lucide-react';
 import {
    listSubjects,
    createSubject,
@@ -320,7 +317,7 @@ const AdminSubjectManagement = () => {
                                        title={`Sort ${sortOrder === 'none' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'None'}`}
                                     >
                                        {React.createElement(getSortIcon(), {
-                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}`
+                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-white/60' : 'text-white/60'}`
                                        })}
                                     </button>
                                  </div>

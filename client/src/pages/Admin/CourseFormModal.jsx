@@ -60,7 +60,6 @@ const CourseFormModal = ({
 
    const handleInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers
       if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
          setDurationYears(value);
       }
@@ -80,13 +79,11 @@ const CourseFormModal = ({
 
    const handleSemestersInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers
       if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
          setSemestersPerYear(value);
       }
    };
 
-   // Fetch teachers
    const fetchTeachers = useCallback(async () => {
       try {
          setLoadingTeachers(true);
@@ -121,7 +118,6 @@ const CourseFormModal = ({
             setCoordinator(course.coordinator?._id || '');
             setCoordinatorName(course.coordinator ? `${course.coordinator.firstName} ${course.coordinator.lastName}` : '');
          } else {
-            // Reset form for create mode
             setName('');
             setCode('');
             setDurationYears('');

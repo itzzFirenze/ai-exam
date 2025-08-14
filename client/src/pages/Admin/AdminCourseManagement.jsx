@@ -13,7 +13,7 @@ const AdminCourseManagement = () => {
    const [editMode, setEditMode] = useState(false);
    const [selectedCourse, setSelectedCourse] = useState(null);
    const [searchTerm, setSearchTerm] = useState('');
-   const [sortOrder, setSortOrder] = useState('desc');
+   const [sortOrder, setSortOrder] = useState('latest');
 
    const dispatch = useDispatch();
    const navigate = useNavigate();
@@ -95,20 +95,30 @@ const AdminCourseManagement = () => {
    };
 
    const handleSortToggle = () => {
-      if (sortOrder === 'none') {
+      if (sortOrder === 'latest') {
          setSortOrder('asc');
       } else if (sortOrder === 'asc') {
          setSortOrder('desc');
       } else {
-         setSortOrder('none');
+         setSortOrder('latest');
       }
    };
 
    const getSortIcon = () => {
       switch (sortOrder) {
+         case 'latest': return ArrowUpDown;
          case 'asc': return ArrowUp;
          case 'desc': return ArrowDown;
          default: return ArrowUpDown;
+      }
+   };
+
+   const getSortTitle = () => {
+      switch (sortOrder) {
+         case 'latest': return 'Sort A-Z';
+         case 'asc': return 'Sort Z-A';
+         case 'desc': return 'Sort by Latest';
+         default: return 'Sort by Latest';
       }
    };
 
@@ -119,16 +129,22 @@ const AdminCourseManagement = () => {
          (course.coordinator?.firstName + ' ' + course.coordinator?.lastName).toLowerCase().includes(searchTerm.toLowerCase());
       return matchesSearch;
    }).sort((a, b) => {
-      if (sortOrder === 'none') return 0;
+      if (sortOrder === 'latest') {
+         const dateA = new Date(a.createdAt || a._id);
+         const dateB = new Date(b.createdAt || b._id);
+         return dateB - dateA;
+      }
 
       const nameA = a.name.toLowerCase();
       const nameB = b.name.toLowerCase();
 
       if (sortOrder === 'asc') {
          return nameA.localeCompare(nameB);
-      } else {
+      } else if (sortOrder === 'desc') {
          return nameB.localeCompare(nameA);
       }
+
+      return 0;
    }) || [];
 
    return (
@@ -229,10 +245,10 @@ const AdminCourseManagement = () => {
                                     <button
                                        onClick={handleSortToggle}
                                        className="ml-2 p-1 rounded-lg hover:bg-white/10 transition-all duration-200"
-                                       title={`Sort ${sortOrder === 'none' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'None'}`}
+                                       title={getSortTitle()}
                                     >
                                        {React.createElement(getSortIcon(), {
-                                          className: `w-4 h-4 ${sortOrder !== 'none' ? 'text-purple-400' : 'text-white/60'}`
+                                          className: `w-4 h-4 ${sortOrder !== 'latest' ? 'text-white/60' : 'text-white/60'}`
                                        })}
                                     </button>
                                  </div>
@@ -346,4 +362,4 @@ const AdminCourseManagement = () => {
    );
 };
 
-export default AdminCourseManagement;
+export default AdminCourseManagement; 

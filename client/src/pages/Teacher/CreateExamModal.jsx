@@ -2,18 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { useSelector } from 'react-redux';
 import DatePicker from 'react-datepicker';
-import {
-   PlusCircle,
-   Calendar,
-   Users,
-   BookOpen,
-   FileText,
-   X,
-   XCircle,
-   CheckCircle,
-   ChevronDown,
-   ChevronUp
-} from 'lucide-react';
+import { PlusCircle, Calendar, Users, BookOpen, FileText, X, XCircle, CheckCircle, ChevronDown, ChevronUp } from 'lucide-react';
 
 const PortalContainer = ({ children }) => {
    return ReactDOM.createPortal(children, document.body);
@@ -48,7 +37,6 @@ const CreateExamModal = ({
    const { loading: loadingQuestionSets, error: errorQuestionSets } = useSelector((state) => state.questionSetList);
    const { loading: loadingStudents, error: errorStudents } = useSelector((state) => state.studentProfileList);
 
-   // State for custom dropdowns
    const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
    const [isQuestionSetDropdownOpen, setIsQuestionSetDropdownOpen] = useState(false);
 
@@ -66,7 +54,6 @@ const CreateExamModal = ({
 
    const handleDurationMinutesInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers >= 1
       if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
          setDurationMinutes(value);
       }
@@ -113,7 +100,6 @@ const CreateExamModal = ({
       });
    };
 
-   // Helper functions to get display names for dropdowns
    const getSelectedSubjectName = () => {
       if (!selectedSubjectId || teacherAssignedSubjects.length === 0) return 'Select a subject';
       const selected = teacherAssignedSubjects.find(s => s._id === selectedSubjectId);
@@ -126,7 +112,6 @@ const CreateExamModal = ({
       return selected ? `${selected.name.split(' - ')[0]} (${selected.totalQuestions} Questions)` : 'Select a question set';
    };
 
-   // Handlers to open one dropdown at a time
    const handleSubjectDropdownToggle = () => {
       if (loading) return;
       setIsSubjectDropdownOpen(!isSubjectDropdownOpen);
@@ -139,10 +124,9 @@ const CreateExamModal = ({
       setIsSubjectDropdownOpen(false);
    };
 
-   // Handlers for selecting an item from the dropdown
    const handleSubjectSelect = (subjectId) => {
       setSelectedSubjectId(subjectId);
-      setSelectedQuestionSetId(''); // Reset question set when subject changes
+      setSelectedQuestionSetId('');
       setIsSubjectDropdownOpen(false);
    };
 
@@ -260,7 +244,7 @@ const CreateExamModal = ({
                      </div>
                   </div>
 
-                  {/* Subject and Question Set with Custom Dropdowns */}
+                  {/* Subject and Question Set Dropdowns */}
                   <div
                      className={`relative backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl p-6 ${isSubjectDropdownOpen || isQuestionSetDropdownOpen ? 'z-10' : ''
                         }`}

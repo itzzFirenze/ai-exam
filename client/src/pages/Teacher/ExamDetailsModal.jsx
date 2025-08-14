@@ -1,26 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-   X,
-   User,
-   Hash,
-   Calendar,
-   Award,
-   Clock,
-   BookOpen,
-   Users,
-   TrendingUp,
-   TrendingDown,
-   Minus,
-   ArrowUpDown,
-   ArrowUp,
-   ArrowDown,
-   Search,
-   Download,
-   Eye,
-   FileText,
-   Table,
-   CheckCircle
-} from 'lucide-react';
+import { X, User, Hash, Calendar, Award, Clock, BookOpen, Users, TrendingUp, TrendingDown, Minus, ArrowUpDown, ArrowUp, ArrowDown, Search, Download, Eye, CheckCircle } from 'lucide-react';
 import StudentAttemptModal from './StudentAttemptModal';
 
 const ExamDetailsModal = ({ examGroup, onClose }) => {
@@ -145,18 +124,14 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
       setSelectedAttempt(null);
    };
 
-   // Export functionality
    const exportToCSV = async () => {
       setIsExporting(true);
 
       try {
-         // Prepare CSV data
          const csvData = [
-            // Header row
             ['Student Name', 'Student ID', 'Score', 'Total Marks', 'Percentage', 'Performance', 'Grade', 'Submission Date', 'Submission Time']
          ];
 
-         // Add data rows
          filteredAndSortedAttempts.forEach(attempt => {
             const percentage = ((attempt.totalScore || 0) / (exam?.totalMarks || 1)) * 100;
             const performance = getPerformanceLabel(attempt.totalScore || 0, exam?.totalMarks || 1);
@@ -180,33 +155,26 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
             ]);
          });
 
-         // Convert to CSV string
          const csvContent = csvData.map(row =>
             row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
          ).join('\n');
 
-         // Add BOM for proper UTF-8 encoding in Excel
          const BOM = '\uFEFF';
          const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
 
-         // Create download link
          const link = document.createElement('a');
          const url = URL.createObjectURL(blob);
          link.setAttribute('href', url);
 
-         // Generate filename with exam title and current date
          const fileName = `${exam?.title?.replace(/[^a-z0-9]/gi, '_') || 'exam'}_results_${new Date().toISOString().split('T')[0]}.csv`;
          link.setAttribute('download', fileName);
 
-         // Trigger download
          document.body.appendChild(link);
          link.click();
          document.body.removeChild(link);
 
-         // Clean up
          URL.revokeObjectURL(url);
 
-         // Show success feedback
          setTimeout(() => {
             setIsExporting(false);
          }, 1000);

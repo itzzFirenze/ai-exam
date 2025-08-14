@@ -1,14 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-   X,
-   User,
-   Award,
-   CheckCircle,
-   XCircle,
-   AlertCircle,
-   Timer,
-   FileText
-} from 'lucide-react';
+import { X, User, Award, CheckCircle, XCircle, AlertCircle, Timer, FileText } from 'lucide-react';
 
 const StudentAttemptModal = ({ attempt, exam, onClose }) => {
    const transformedData = useMemo(() => {

@@ -1,15 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-   X,
-   XCircle,
-   CheckCircle,
-   BookOpen,
-   Users,
-   MessageSquare,
-   ChevronDown,
-   ChevronUp
-} from 'lucide-react';
-
+import { X, XCircle, CheckCircle, BookOpen, Users, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react';
 
 const RevaluationReviewModal = ({
    showReviewModal,
@@ -83,7 +73,6 @@ const RevaluationReviewModal = ({
 
    const handleNewScoreInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers 0 or 1
       if (value === '' || (value === '0' || value === '1')) {
          setNewScore(value);
       }
@@ -91,9 +80,7 @@ const RevaluationReviewModal = ({
 
    if (!showReviewModal) return null;
 
-
    const isProcessed = currentRevaluation.status === 'completed' || currentRevaluation.status === 'rejected';
-
 
    const handleSubmit = (e) => {
       e.preventDefault();
@@ -116,7 +103,6 @@ const RevaluationReviewModal = ({
                </div>
             </div>
 
-            {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto p-8">
                {loadingReview && (
                   <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
@@ -273,7 +259,6 @@ const RevaluationReviewModal = ({
                               reviewStatus === 'rejected' ? 'Rejected' :
                                  reviewStatus === 'in_review' ? 'In Review' : 'Select Status'}
                         </button>
-                        {/* Custom dropdown arrow */}
                         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none mt-4">
                            <svg
                               className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isStatusDropdownOpen ? 'rotate-180' : 'rotate-0'}`}

@@ -1,24 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import {
-   ArrowLeft,
-   FileText,
-   BookOpen,
-   Users,
-   Eye,
-   Search,
-   ArrowUpDown,
-   ArrowUp,
-   ArrowDown,
-   Award,
-   Calendar,
-   User,
-   Hash,
-   CheckCircle,
-   XCircle,
-   Clock
-} from 'lucide-react';
+import { ArrowLeft, FileText, Users, Eye, Search, ArrowUpDown, ArrowUp, ArrowDown, Award, Calendar, XCircle } from 'lucide-react';
 import { listAllExamAttemptsForTeacher } from '../../redux/actions/examActions';
 import ExamDetailsModal from './ExamDetailsModal';
 
@@ -229,7 +212,7 @@ const TeacherResultView = () => {
                                           title={`Sort ${sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}`}
                                        >
                                           {React.createElement(getSortIcon(), {
-                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-purple-400' : 'text-white/60'}`
+                                             className: `w-4 h-4 ${sortOrder !== 'date' ? 'text-white/60' : 'text-white/60'}`
                                           })}
                                        </button>
                                     </div>
@@ -247,11 +230,8 @@ const TeacherResultView = () => {
                                     key={examGroup.exam._id}
                                     className={`border-b border-white/10 hover:bg-white/5 transition-colors align-middle ${index % 2 === 0 ? 'bg-white/2' : ''}`}
                                  >
-                                    <td className="p-6 align-middle text-center">
-                                       <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border bg-blue-500/20 text-blue-300 border-blue-400/30">
-                                          <BookOpen className="w-4 h-4" />
-                                          <span className="font-medium">{examGroup.exam?.title || 'N/A'}</span>
-                                       </div>
+                                    <td className="p-6 align-middle text-center text-white">
+                                       <span className="font-medium">{examGroup.exam?.title || 'N/A'}</span>
                                     </td>
                                     <td className="p-6 align-middle text-center">
                                        <div className="text-white font-semibold text-lg">

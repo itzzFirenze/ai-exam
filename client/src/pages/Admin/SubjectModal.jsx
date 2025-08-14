@@ -21,7 +21,6 @@ const SubjectModal = ({
    const [showCourseDropdown, setShowCourseDropdown] = useState(false);
    const [dropdownPosition, setDropdownPosition] = useState('down');
 
-   // Prevent body scroll when modal is open
    React.useEffect(() => {
       if (showModal) {
          const originalStyle = window.getComputedStyle(document.body).overflow;
@@ -49,7 +48,6 @@ const SubjectModal = ({
 
    const handleSemesterInputChange = (e) => {
       const value = e.target.value;
-      // Allow empty string or valid numbers
       if (value === '' || (!isNaN(value) && parseInt(value) >= 1)) {
          setSemester(value);
       }
