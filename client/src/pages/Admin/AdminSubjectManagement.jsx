@@ -21,6 +21,7 @@ import {
 import SubjectModal from './SubjectModal';
 import TeacherManagementModal from './TeacherManagementModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
+import Toast from '../../components/Toast';
 
 const AdminSubjectManagement = () => {
    const [showSubjectModal, setShowSubjectModal] = useState(false);
@@ -37,6 +38,8 @@ const AdminSubjectManagement = () => {
 
    const [searchTerm, setSearchTerm] = useState('');
    const [sortOrder, setSortOrder] = useState('date');
+   const [visibleToast, setVisibleToast] = useState(null);
+   const [hasPerformedAction, setHasPerformedAction] = useState(false);
 
    const [teachers, setTeachers] = useState([]);
 
@@ -70,6 +73,13 @@ const AdminSubjectManagement = () => {
    const userList = useSelector((state) => state.userList);
    const { users: allUsers } = userList;
 
+   const showToast = useCallback((type, title, message) => {
+      setVisibleToast({ type, title, message });
+      setTimeout(() => {
+         setVisibleToast(null);
+      }, 2000);
+   }, []);
+
    const fetchInitialData = useCallback(() => {
       if (userInfo && userInfo.role === 'admin') {
          dispatch(listSubjects());
@@ -82,21 +92,123 @@ const AdminSubjectManagement = () => {
 
    useEffect(() => {
       fetchInitialData();
-   }, [fetchInitialData]);
+      dispatch({ type: SUBJECT_CREATE_RESET });
+      dispatch({ type: SUBJECT_UPDATE_RESET });
+      dispatch({ type: SUBJECT_ASSIGN_TEACHER_RESET });
+      dispatch({ type: SUBJECT_REMOVE_TEACHER_RESET });
+   }, [fetchInitialData, dispatch]);
 
    useEffect(() => {
-      if (successCreate || successUpdate || successDelete || successAssign || successRemove) {
-         setShowSubjectModal(false);
-         setShowDeleteModal(false);
-         setShowTeacherModal(false);
-         resetForm();
-         dispatch(listSubjects());
+      return () => {
          dispatch({ type: SUBJECT_CREATE_RESET });
          dispatch({ type: SUBJECT_UPDATE_RESET });
          dispatch({ type: SUBJECT_ASSIGN_TEACHER_RESET });
          dispatch({ type: SUBJECT_REMOVE_TEACHER_RESET });
+      };
+   }, [dispatch]);
+
+   useEffect(() => {
+      if (successCreate) {
+         setShowSubjectModal(false);
+         resetForm();
+         dispatch(listSubjects());
+         if (hasPerformedAction) {
+            showToast('success', 'Subject Created', 'Subject has been created successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_CREATE_RESET });
       }
-   }, [dispatch, successCreate, successUpdate, successDelete, successAssign, successRemove]);
+
+      if (errorCreate) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Create Subject', errorCreate);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_CREATE_RESET });
+      }
+   }, [successCreate, errorCreate, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successUpdate) {
+         setShowSubjectModal(false);
+         resetForm();
+         dispatch(listSubjects());
+         if (hasPerformedAction) {
+            showToast('success', 'Subject Updated', 'Subject has been updated successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_UPDATE_RESET });
+      }
+
+      if (errorUpdate) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Update Subject', errorUpdate);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_UPDATE_RESET });
+      }
+   }, [successUpdate, errorUpdate, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successDelete) {
+         setShowDeleteModal(false);
+         setSelectedSubject(null);
+         dispatch(listSubjects());
+         if (hasPerformedAction) {
+            showToast('success', 'Subject Deleted', 'Subject has been deleted successfully');
+            setHasPerformedAction(false);
+         }
+      }
+
+      if (errorDelete) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Delete Subject', errorDelete);
+            setHasPerformedAction(false);
+         }
+      }
+   }, [successDelete, errorDelete, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successAssign) {
+         setShowTeacherModal(false);
+         setSelectedSubject(null);
+         dispatch(listSubjects());
+         if (hasPerformedAction) {
+            showToast('success', 'Teacher Assigned', 'Teacher has been assigned to subject successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_ASSIGN_TEACHER_RESET });
+      }
+
+      if (errorAssign) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Assign Teacher', errorAssign);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_ASSIGN_TEACHER_RESET });
+      }
+   }, [successAssign, errorAssign, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successRemove) {
+         setShowTeacherModal(false);
+         setSelectedSubject(null);
+         dispatch(listSubjects());
+         if (hasPerformedAction) {
+            showToast('success', 'Teacher Removed', 'Teacher has been removed from subject successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_REMOVE_TEACHER_RESET });
+      }
+
+      if (errorRemove) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Remove Teacher', errorRemove);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: SUBJECT_REMOVE_TEACHER_RESET });
+      }
+   }, [successRemove, errorRemove, hasPerformedAction, dispatch, showToast]);
 
    useEffect(() => {
       if (allUsers && allUsers.length > 0) {
@@ -149,6 +261,7 @@ const AdminSubjectManagement = () => {
    };
 
    const handleSubjectSubmit = (subjectData) => {
+      setHasPerformedAction(true);
       if (editMode) {
          dispatch(updateSubject({ ...subjectData, _id: subjectId }));
       } else {
@@ -158,15 +271,18 @@ const AdminSubjectManagement = () => {
 
    const confirmDelete = () => {
       if (selectedSubject) {
+         setHasPerformedAction(true);
          dispatch(deleteSubject(selectedSubject._id));
       }
    };
 
    const handleAssignTeacher = (subjectId, teacherId) => {
+      setHasPerformedAction(true);
       dispatch(assignTeacherToSubject(subjectId, teacherId));
    };
 
    const handleRemoveTeacher = (subjectId, teacherId) => {
+      setHasPerformedAction(true);
       dispatch(removeTeacherFromSubject(subjectId, teacherId));
    };
 
@@ -216,6 +332,16 @@ const AdminSubjectManagement = () => {
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+         {/* Toast Notification */}
+         {visibleToast && (
+            <Toast
+               type={visibleToast.type}
+               title={visibleToast.title}
+               message={visibleToast.message}
+               onClose={() => setVisibleToast(null)}
+            />
+         )}
+
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
@@ -243,19 +369,7 @@ const AdminSubjectManagement = () => {
                </div>
             </div>
 
-            {/* Error/Loading Messages */}
-            {(errorDelete || errorSubjects || errorCreate || errorUpdate || errorAssign || errorRemove) && (
-               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6 mb-8">
-                  <div className="flex items-center space-x-3">
-                     <XCircle className="w-6 h-6 text-red-400" />
-                     <div>
-                        <p className="text-red-300 font-semibold">Error</p>
-                        <p className="text-red-200">{errorDelete || errorSubjects || errorCreate || errorUpdate || errorAssign || errorRemove}</p>
-                     </div>
-                  </div>
-               </div>
-            )}
-
+            {/* Loading Messages for ongoing operations */}
             {(loadingDelete || loadingCreate || loadingUpdate || loadingAssign || loadingRemove) && (
                <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-8">
                   <div className="flex items-center space-x-3">
@@ -267,6 +381,19 @@ const AdminSubjectManagement = () => {
                         {loadingAssign && 'Assigning teacher...'}
                         {loadingRemove && 'Removing teacher...'}
                      </p>
+                  </div>
+               </div>
+            )}
+
+            {/* Error message for subjects loading */}
+            {errorSubjects && (
+               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6 mb-8">
+                  <div className="flex items-center space-x-3">
+                     <XCircle className="w-6 h-6 text-red-400" />
+                     <div>
+                        <p className="text-red-300 font-semibold">Error</p>
+                        <p className="text-red-200">{errorSubjects}</p>
+                     </div>
                   </div>
                </div>
             )}

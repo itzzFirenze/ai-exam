@@ -6,9 +6,11 @@ import {
    USER_DELETE_REQUEST,
    USER_DELETE_SUCCESS,
    USER_DELETE_FAIL,
+   USER_DELETE_RESET,
    TEACHER_VERIFY_REQUEST,
    TEACHER_VERIFY_SUCCESS,
    TEACHER_VERIFY_FAIL,
+   TEACHER_VERIFY_RESET,
    STUDENT_PROFILE_LIST_REQUEST,
    STUDENT_PROFILE_LIST_SUCCESS,
    STUDENT_PROFILE_LIST_FAIL,
@@ -37,6 +39,8 @@ export const userDeleteReducer = (state = {}, action) => {
          return { loading: false, success: true };
       case USER_DELETE_FAIL:
          return { loading: false, error: action.payload };
+      case USER_DELETE_RESET:
+         return { users: [] };
       default:
          return state;
    }
@@ -50,6 +54,8 @@ export const teacherVerifyReducer = (state = {}, action) => {
          return { loading: false, success: true };
       case TEACHER_VERIFY_FAIL:
          return { loading: false, error: action.payload };
+      case TEACHER_VERIFY_RESET:
+         return { users: [] };
       default:
          return state;
    }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { Users, ChevronDown, Shield, CheckCircle, XCircle, Trash2, UserCheck, ArrowLeft, Search, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
@@ -8,11 +8,12 @@ import {
    verifyTeacher
 } from '../../redux/actions/userActions';
 import {
-   USER_DELETE_SUCCESS,
-   TEACHER_VERIFY_SUCCESS
+   USER_DELETE_RESET,
+   TEACHER_VERIFY_RESET
 } from '../../redux/constants/userConstants';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import VerifyTeacherModal from './VerifyTeacherModal';
+import Toast from '../../components/Toast';
 
 const AdminUserManagement = () => {
    const dispatch = useDispatch();
@@ -26,12 +27,14 @@ const AdminUserManagement = () => {
    const [selectedUserName, setSelectedUserName] = useState('');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
    const [sortOrder, setSortOrder] = useState('latest');
+   const [visibleToast, setVisibleToast] = useState(null);
+   const [hasPerformedAction, setHasPerformedAction] = useState(false); // Add this state
 
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
 
    const userList = useSelector((state) => state.userList);
-   const { loading: loadingUsers, error: errorUsers, users } = userList;
+   const { loading: loadingUsers, users } = userList;
 
    const userDelete = useSelector((state) => state.userDelete);
    const { loading: loadingDelete, error: errorDelete, success: successDelete } = userDelete;
@@ -39,19 +42,73 @@ const AdminUserManagement = () => {
    const teacherVerify = useSelector((state) => state.teacherVerify);
    const { loading: loadingVerify, error: errorVerify, success: successVerify } = teacherVerify;
 
+   const showToast = useCallback((type, title, message) => {
+      setVisibleToast({ type, title, message });
+      setTimeout(() => {
+         setVisibleToast(null);
+      }, 2000);
+   }, []);
+
    useEffect(() => {
       if (userInfo && userInfo.role === 'admin') {
          dispatch(listUsers());
+         dispatch({ type: USER_DELETE_RESET });
+         dispatch({ type: TEACHER_VERIFY_RESET });
       } else {
          navigate('/login');
       }
+   }, [dispatch, navigate, userInfo]);
 
-      if (successDelete || successVerify) {
+   useEffect(() => {
+      return () => {
+         dispatch({ type: USER_DELETE_RESET });
+         dispatch({ type: TEACHER_VERIFY_RESET });
+      };
+   }, [dispatch]);
+
+   useEffect(() => {
+      if (successDelete) {
+         setShowDeleteModal(false);
+         setSelectedUserId(null);
+         setSelectedUserName('');
          dispatch(listUsers());
-         if (successDelete) { dispatch({ type: USER_DELETE_SUCCESS, payload: false }); }
-         if (successVerify) { dispatch({ type: TEACHER_VERIFY_SUCCESS, payload: false }); }
+         if (hasPerformedAction) {
+            showToast('success', 'User Deleted Successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: USER_DELETE_RESET });
       }
-   }, [dispatch, navigate, userInfo, successDelete, successVerify]);
+
+      if (errorDelete) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Delete User', errorDelete);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: USER_DELETE_RESET });
+      }
+   }, [successDelete, errorDelete, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successVerify) {
+         setShowVerifyModal(false);
+         setSelectedUserId(null);
+         setSelectedUserName('');
+         dispatch(listUsers());
+         if (hasPerformedAction) {
+            showToast('success', 'Teacher Verified Successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: TEACHER_VERIFY_RESET });
+      }
+
+      if (errorVerify) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Verify Teacher', errorVerify);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: TEACHER_VERIFY_RESET });
+      }
+   }, [successVerify, errorVerify, hasPerformedAction, dispatch, showToast]);
 
    const deleteHandler = (id, userName) => {
       setSelectedUserId(id);
@@ -61,8 +118,8 @@ const AdminUserManagement = () => {
 
    const confirmDelete = () => {
       if (selectedUserId) {
+         setHasPerformedAction(true);
          dispatch(deleteUser(selectedUserId));
-         closeModals();
       }
    };
 
@@ -74,8 +131,8 @@ const AdminUserManagement = () => {
 
    const confirmVerify = () => {
       if (selectedUserId) {
+         setHasPerformedAction(true);
          dispatch(verifyTeacher(selectedUserId));
-         closeModals();
       }
    };
 
@@ -211,16 +268,13 @@ const AdminUserManagement = () => {
             </div>
 
             {/* Error/Loading Messages */}
-            {(errorDelete || errorVerify || errorUsers) && (
-               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6 mb-8">
-                  <div className="flex items-center space-x-3">
-                     <XCircle className="w-6 h-6 text-red-400" />
-                     <div>
-                        <p className="text-red-300 font-semibold">Error</p>
-                        <p className="text-red-200">{errorDelete || errorVerify || errorUsers}</p>
-                     </div>
-                  </div>
-               </div>
+            {visibleToast && (
+               <Toast
+                  type={visibleToast.type}
+                  title={visibleToast.title}
+                  message={visibleToast.message}
+                  onClose={() => setVisibleToast(null)}
+               />
             )}
 
             {(loadingDelete || loadingVerify) && (
@@ -326,13 +380,13 @@ const AdminUserManagement = () => {
                                        })}
                                     </button>
                                  </div>
-                              </th >
+                              </th>
                               <th className="text-center p-6 text-white font-semibold align-middle">User</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Role</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Status</th>
                               <th className="text-center pr-8 pl-6 py-6 text-white font-semibold align-middle">Actions</th>
-                           </tr >
-                        </thead >
+                           </tr>
+                        </thead>
                         <tbody>
                            {filteredAndSortedUsers.map((user, index) => {
                               const RoleIcon = getRoleIcon(user.role);
@@ -415,8 +469,8 @@ const AdminUserManagement = () => {
                               );
                            })}
                         </tbody>
-                     </table >
-                  </div >
+                     </table>
+                  </div>
 
                   {
                      filteredAndSortedUsers.length === 0 && (
@@ -427,12 +481,12 @@ const AdminUserManagement = () => {
                         </div>
                      )
                   }
-               </div >
+               </div>
             )}
-         </div >
+         </div>
 
          {/* Delete Confirmation Modal */}
-         < DeleteConfirmationModal
+         <DeleteConfirmationModal
             showModal={showDeleteModal}
             title="Delete User"
             message="Are you sure you want to delete this user?"
@@ -446,14 +500,14 @@ const AdminUserManagement = () => {
          />
 
          {/* Verify Teacher Modal */}
-         < VerifyTeacherModal
+         <VerifyTeacherModal
             isOpen={showVerifyModal}
             onClose={closeModals}
             onConfirm={confirmVerify}
             teacherName={selectedUserName}
             isLoading={loadingVerify}
          />
-      </div >
+      </div>
    );
 };
 

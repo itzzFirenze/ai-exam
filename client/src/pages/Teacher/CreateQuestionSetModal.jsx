@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Brain, Upload, FileText, XCircle, CheckCircle, X, ChevronDown, ChevronUp } from 'lucide-react';
-import {
-   generateQuestions
-} from '../../redux/actions/questionActions';
-import {
-   QUESTION_GENERATE_RESET
-} from '../../redux/constants/questionConstants';
+import { Brain, Upload, FileText, XCircle, CheckCircle, X, ChevronDown, ChevronUp, Lightbulb, RefreshCw } from 'lucide-react';
+import { generateQuestions } from '../../redux/actions/questionActions';
+import { QUESTION_GENERATE_RESET } from '../../redux/constants/questionConstants';
+import QuestionGenerateLoader from '../../components/QuestionGenerateLoader';
 
 const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [moduleName, setModuleName] = useState('');
@@ -16,6 +13,8 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [message, setMessage] = useState(null);
    const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
    const [dropdownPosition, setDropdownPosition] = useState('down');
+   const [currentFunFact, setCurrentFunFact] = useState('');
+   const [factError, setFactError] = useState(false);
 
    const dispatch = useDispatch();
 
@@ -24,6 +23,52 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
    const questionGenerate = useSelector((state) => state.questionGenerate);
    const { loading: loadingGenerate, error: errorGenerate, success: successGenerate, questionSet: generatedQuestionSet } = questionGenerate;
+
+   const fetchRandomFact = async () => {
+      try {
+         const response = await fetch('https://uselessfacts.jsph.pl/api/v2/facts/random?language=en');
+
+         if (!response.ok) {
+            throw new Error('Failed to fetch fact');
+         }
+
+         const data = await response.json();
+         return data.text || 'Did you know facts make learning more interesting?';
+      } catch (error) {
+         console.error('Error fetching fact:', error);
+         setFactError(true);
+         const fallbackFacts = [
+            "Learning new facts can help improve memory and cognitive function.",
+            "The human brain can process visual information in as little as 13 milliseconds.",
+            "Reading regularly can increase your lifespan by up to 2 years.",
+            "The act of learning creates new neural pathways in your brain.",
+            "Curiosity has been linked to higher levels of life satisfaction."
+         ];
+         return fallbackFacts[Math.floor(Math.random() * fallbackFacts.length)];
+      }
+   };
+
+   useEffect(() => {
+      let funFactInterval;
+
+      if (loadingGenerate) {
+         fetchRandomFact().then(fact => {
+            setCurrentFunFact(fact);
+            setFactError(false);
+         });
+
+         funFactInterval = setInterval(async () => {
+            const newFact = await fetchRandomFact();
+            setCurrentFunFact(newFact);
+         }, 8000);
+      }
+
+      return () => {
+         if (funFactInterval) {
+            clearInterval(funFactInterval);
+         }
+      };
+   }, [loadingGenerate]);
 
    const handleNumberOfQuestionsIncrement = () => {
       const currentValue = parseInt(numberOfQuestions) || 0;
@@ -69,6 +114,8 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       setPdfFile(null);
       setMessage(null);
       setIsSubjectDropdownOpen(false);
+      setCurrentFunFact('');
+      setFactError(false);
       if (teacherAssignedSubjects.length > 0) {
          setSelectedSubjectId(teacherAssignedSubjects[0]._id);
       }
@@ -142,6 +189,13 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
       setIsSubjectDropdownOpen(!isSubjectDropdownOpen);
    };
 
+   const handleRefreshFact = async () => {
+      if (loadingGenerate) {
+         const newFact = await fetchRandomFact();
+         setCurrentFunFact(newFact);
+      }
+   };
+
    const submitGenerateHandler = async (e) => {
       e.preventDefault();
       if (!selectedSubjectId || !moduleName || !numberOfQuestions || !pdfFile) {
@@ -166,9 +220,38 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
             {loadingGenerate && (
                <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
-                  <div className="flex items-center space-x-3">
-                     <div className="animate-spin w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full"></div>
-                     <p className="text-blue-300 font-medium">Generating questions from PDF (this may take a minute)...</p>
+                  <div className="flex flex-col items-center space-y-4">
+                     <QuestionGenerateLoader />
+                     <p className="text-blue-300 font-medium text-center">
+                        AI is analyzing your PDF and generating questions...
+                        <br />
+                        <span className="text-sm text-blue-200">This may take a minute</span>
+                     </p>
+
+                     {/* Fun Fact Section */}
+                     <div className="mt-6 p-4 backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-xl max-w-md w-full">
+                        <div className="flex items-center justify-between mb-2">
+                           <div className="flex items-center space-x-2">
+                              <Lightbulb className="w-5 h-5 text-yellow-400 animate-pulse" />
+                              <span className="text-purple-300 font-semibold text-sm">Did you know?</span>
+                           </div>
+                           <button
+                              onClick={handleRefreshFact}
+                              className="p-1 hover:bg-white/10 rounded-full transition-all duration-200"
+                              title="Get new fact"
+                           >
+                              <RefreshCw className="w-4 h-4 text-purple-300 hover:text-white" />
+                           </button>
+                        </div>
+                        <p className="text-white/90 text-sm leading-relaxed animate-fade-in">
+                           {currentFunFact || 'Loading an interesting fact...'}
+                        </p>
+                        {factError && (
+                           <p className="text-yellow-300 text-xs mt-2 opacity-75">
+                              Using offline facts (internet connection may be limited)
+                           </p>
+                        )}
+                     </div>
                   </div>
                </div>
             )}
@@ -362,7 +445,6 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                   >
                      {loadingGenerate ? (
                         <span className="flex items-center justify-center space-x-2">
-                           <div className="animate-spin w-5 h-5 border-2 border-purple-300 border-t-transparent rounded-full"></div>
                            <span>Generating...</span>
                         </span>
                      ) : (
@@ -374,6 +456,24 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                   </button>
                </div>
             </form>
+
+            {/* CSS Animation for fade-in effect */}
+            <style jsx>{`
+               @keyframes fade-in {
+                  from {
+                     opacity: 0;
+                     transform: translateY(10px);
+                  }
+                  to {
+                     opacity: 1;
+                     transform: translateY(0);
+                  }
+               }
+               
+               .animate-fade-in {
+                  animation: fade-in 0.8s ease-in-out;
+               }
+            `}</style>
          </div>
       </div>
    );

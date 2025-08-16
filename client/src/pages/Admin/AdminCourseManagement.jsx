@@ -1,11 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { BookOpen, Plus, Edit3, Trash2, ArrowLeft, User, Clock, Calendar, Code, XCircle, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import { listCourses, createCourse, updateCourse, deleteCourse } from '../../redux/actions/courseActions';
-import { COURSE_CREATE_RESET, COURSE_UPDATE_RESET } from '../../redux/constants/courseConstants';
+import {
+   listCourses,
+   createCourse,
+   updateCourse,
+   deleteCourse
+} from '../../redux/actions/courseActions';
+import {
+   COURSE_CREATE_RESET,
+   COURSE_UPDATE_RESET,
+   COURSE_DELETE_RESET
+} from '../../redux/constants/courseConstants';
 import CourseFormModal from './CourseFormModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
+import Toast from '../../components/Toast';
 
 const AdminCourseManagement = () => {
    const [showFormModal, setShowFormModal] = useState(false);
@@ -14,6 +24,8 @@ const AdminCourseManagement = () => {
    const [selectedCourse, setSelectedCourse] = useState(null);
    const [searchTerm, setSearchTerm] = useState('');
    const [sortOrder, setSortOrder] = useState('latest');
+   const [visibleToast, setVisibleToast] = useState(null);
+   const [hasPerformedAction, setHasPerformedAction] = useState(false);
 
    const dispatch = useDispatch();
    const navigate = useNavigate();
@@ -33,24 +45,96 @@ const AdminCourseManagement = () => {
    const courseDelete = useSelector((state) => state.courseDelete);
    const { loading: loadingDelete, error: errorDelete, success: successDelete } = courseDelete;
 
+   const showToast = useCallback((type, title, message) => {
+      setVisibleToast({ type, title, message });
+      setTimeout(() => {
+         setVisibleToast(null);
+      }, 2000);
+   }, []);
+
    useEffect(() => {
       if (userInfo && userInfo.role === 'admin') {
          dispatch(listCourses());
+         dispatch({ type: COURSE_CREATE_RESET });
+         dispatch({ type: COURSE_UPDATE_RESET });
+         dispatch({ type: COURSE_DELETE_RESET });
       } else {
          navigate('/login');
       }
+   }, [dispatch, navigate, userInfo]);
 
-      if (successCreate || successUpdate || successDelete) {
-         setShowFormModal(false);
-         setShowDeleteModal(false);
-         setEditMode(false);
-         setSelectedCourse(null);
-
-         dispatch(listCourses());
+   useEffect(() => {
+      return () => {
          dispatch({ type: COURSE_CREATE_RESET });
          dispatch({ type: COURSE_UPDATE_RESET });
+         dispatch({ type: COURSE_DELETE_RESET });
+      };
+   }, [dispatch]);
+
+   useEffect(() => {
+      if (successCreate) {
+         setShowFormModal(false);
+         setEditMode(false);
+         setSelectedCourse(null);
+         dispatch(listCourses());
+         if (hasPerformedAction) {
+            showToast('success', 'Course Created', 'Course has been created successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_CREATE_RESET });
       }
-   }, [dispatch, navigate, userInfo, successCreate, successUpdate, successDelete]);
+
+      if (errorCreate) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Create Course', errorCreate);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_CREATE_RESET });
+      }
+   }, [successCreate, errorCreate, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successUpdate) {
+         setShowFormModal(false);
+         setEditMode(false);
+         setSelectedCourse(null);
+         dispatch(listCourses());
+         if (hasPerformedAction) {
+            showToast('success', 'Course Updated', 'Course has been updated successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_UPDATE_RESET });
+      }
+
+      if (errorUpdate) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Update Course', errorUpdate);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_UPDATE_RESET });
+      }
+   }, [successUpdate, errorUpdate, hasPerformedAction, dispatch, showToast]);
+
+   useEffect(() => {
+      if (successDelete) {
+         setShowDeleteModal(false);
+         setSelectedCourse(null);
+         dispatch(listCourses());
+         if (hasPerformedAction) {
+            showToast('success', 'Course Deleted', 'Course has been deleted successfully');
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_DELETE_RESET });
+      }
+
+      if (errorDelete) {
+         if (hasPerformedAction) {
+            showToast('error', 'Failed to Delete Course', errorDelete);
+            setHasPerformedAction(false);
+         }
+         dispatch({ type: COURSE_DELETE_RESET });
+      }
+   }, [successDelete, errorDelete, hasPerformedAction, dispatch, showToast]);
 
    const openCreateModal = () => {
       setEditMode(false);
@@ -70,6 +154,7 @@ const AdminCourseManagement = () => {
    };
 
    const handleFormSubmit = (courseData) => {
+      setHasPerformedAction(true);
       if (editMode) {
          dispatch(updateCourse(courseData));
       } else {
@@ -79,6 +164,7 @@ const AdminCourseManagement = () => {
 
    const handleDeleteConfirm = () => {
       if (selectedCourse) {
+         setHasPerformedAction(true);
          dispatch(deleteCourse(selectedCourse._id));
       }
    };
@@ -149,6 +235,16 @@ const AdminCourseManagement = () => {
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+         {/* Toast Notification */}
+         {visibleToast && (
+            <Toast
+               type={visibleToast.type}
+               title={visibleToast.title}
+               message={visibleToast.message}
+               onClose={() => setVisibleToast(null)}
+            />
+         )}
+
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
@@ -176,19 +272,7 @@ const AdminCourseManagement = () => {
                </div>
             </div>
 
-            {/* Error/Loading Messages */}
-            {(errorDelete || errorCourses || errorCreate || errorUpdate) && (
-               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6 mb-8">
-                  <div className="flex items-center space-x-3">
-                     <XCircle className="w-6 h-6 text-red-400" />
-                     <div>
-                        <p className="text-red-300 font-semibold">Error</p>
-                        <p className="text-red-200">{errorDelete || errorCourses || errorCreate || errorUpdate}</p>
-                     </div>
-                  </div>
-               </div>
-            )}
-
+            {/* Loading Messages for ongoing operations */}
             {(loadingDelete || loadingCreate || loadingUpdate) && (
                <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-8">
                   <div className="flex items-center space-x-3">
@@ -198,6 +282,19 @@ const AdminCourseManagement = () => {
                         {loadingCreate && 'Creating course...'}
                         {loadingUpdate && 'Updating course...'}
                      </p>
+                  </div>
+               </div>
+            )}
+
+            {/* Error message for courses loading */}
+            {errorCourses && (
+               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6 mb-8">
+                  <div className="flex items-center space-x-3">
+                     <XCircle className="w-6 h-6 text-red-400" />
+                     <div>
+                        <p className="text-red-300 font-semibold">Error</p>
+                        <p className="text-red-200">{errorCourses}</p>
+                     </div>
                   </div>
                </div>
             )}
@@ -362,4 +459,4 @@ const AdminCourseManagement = () => {
    );
 };
 
-export default AdminCourseManagement; 
+export default AdminCourseManagement;

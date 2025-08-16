@@ -1,93 +1,92 @@
 import axios from 'axios';
 import {
-  USER_LOGIN_REQUEST,
-  USER_LOGIN_SUCCESS,
-  USER_LOGIN_FAIL,
-  USER_LOGOUT,
-  USER_REGISTER_REQUEST,
-  USER_REGISTER_SUCCESS,
-  USER_REGISTER_FAIL,
+   USER_LOGIN_REQUEST,
+   USER_LOGIN_SUCCESS,
+   USER_LOGIN_FAIL,
+   USER_LOGOUT,
+   USER_REGISTER_REQUEST,
+   USER_REGISTER_SUCCESS,
+   USER_REGISTER_FAIL,
 } from '../constants/authConstants';
 
 // Login User
 export const login = (email, password) => async (dispatch) => {
-  try {
-    dispatch({ type: USER_LOGIN_REQUEST });
+   try {
+      dispatch({ type: USER_LOGIN_REQUEST });
 
-    const config = {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+         },
+      };
 
-    const { data } = await axios.post('/api/auth/login', { email, password }, config);
+      const { data } = await axios.post('/api/auth/login', { email, password }, config);
 
-    dispatch({
-      type: USER_LOGIN_SUCCESS,
-      payload: data,
-    });
+      dispatch({
+         type: USER_LOGIN_SUCCESS,
+         payload: data,
+      });
 
-    localStorage.setItem('userInfo', JSON.stringify(data));
-  } catch (error) {
-    dispatch({
-      type: USER_LOGIN_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message,
-    });
-  }
+      localStorage.setItem('userInfo', JSON.stringify(data));
+   } catch (error) {
+      dispatch({
+         type: USER_LOGIN_FAIL,
+         payload:
+            error.response && error.response.data.message
+               ? error.response.data.message
+               : error.message,
+      });
+   }
 };
 
 // Logout User
 export const logout = () => (dispatch) => {
-  localStorage.removeItem('userInfo');
-  dispatch({ type: USER_LOGOUT });
-  document.location.href = '/login';
+   localStorage.removeItem('userInfo');
+   dispatch({ type: USER_LOGOUT });
 };
 
 // Register User (Student or Teacher)
 export const register = (userData, role) => async (dispatch) => {
-  try {
-    dispatch({ type: USER_REGISTER_REQUEST });
+   try {
+      dispatch({ type: USER_REGISTER_REQUEST });
 
-    const config = {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+         },
+      };
 
-    let url = '';
-    if (role === 'student') {
-      url = '/api/auth/register/student';
-    } else if (role === 'teacher') {
-      url = '/api/auth/register/teacher';
-    } else {
-      throw new Error('Invalid registration role.');
-    }
+      let url = '';
+      if (role === 'student') {
+         url = '/api/auth/register/student';
+      } else if (role === 'teacher') {
+         url = '/api/auth/register/teacher';
+      } else {
+         throw new Error('Invalid registration role.');
+      }
 
-    const { data } = await axios.post(url, userData, config);
+      const { data } = await axios.post(url, userData, config);
 
-    dispatch({
-      type: USER_REGISTER_SUCCESS,
-      payload: data,
-    });
-
-    if (role === 'student') {
       dispatch({
-        type: USER_LOGIN_SUCCESS,
-        payload: data,
+         type: USER_REGISTER_SUCCESS,
+         payload: data,
       });
-      localStorage.setItem('userInfo', JSON.stringify(data));
-    }
 
-  } catch (error) {
-    dispatch({
-      type: USER_REGISTER_FAIL,
-      payload:
-        error.response && error.response.data.message
-          ? error.response.data.message
-          : error.message,
-    });
-  }
+      if (role === 'student') {
+         dispatch({
+            type: USER_LOGIN_SUCCESS,
+            payload: data,
+         });
+         localStorage.setItem('userInfo', JSON.stringify(data));
+      }
+
+   } catch (error) {
+      dispatch({
+         type: USER_REGISTER_FAIL,
+         payload:
+            error.response && error.response.data.message
+               ? error.response.data.message
+               : error.message,
+      });
+   }
 };

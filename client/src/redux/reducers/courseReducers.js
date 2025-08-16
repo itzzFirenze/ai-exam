@@ -14,6 +14,7 @@ import {
    COURSE_DELETE_REQUEST,
    COURSE_DELETE_SUCCESS,
    COURSE_DELETE_FAIL,
+   COURSE_DELETE_RESET,
 } from '../constants/courseConstants';
 
 // Course list reducer
@@ -73,6 +74,8 @@ export const courseDeleteReducer = (state = {}, action) => {
          return { loading: false, success: true };
       case COURSE_DELETE_FAIL:
          return { loading: false, error: action.payload };
+      case COURSE_DELETE_RESET:
+         return { course: {} };
       default:
          return state;
    }

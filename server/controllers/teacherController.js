@@ -109,9 +109,19 @@ const getTeacherQuestionSets = async (req, res) => {
       const teacherId = req.user.profile._id;
       const questionSets = await QuestionSet.find({ teacher: teacherId })
          .populate('subject', 'name code')
-         .populate('questions');
+         .lean();
 
-      res.status(200).json(questionSets);
+      const questionSetsWithUsageData = await Promise.all(
+         questionSets.map(async (set) => {
+            const isUsed = await Exam.exists({ questionSet: set._id });
+            return {
+               ...set,
+               isUsedInExam: !!isUsed,
+            };
+         })
+      );
+
+      res.status(200).json(questionSetsWithUsageData);
    } catch (error) {
       console.error('Error fetching teacher question sets:', error);
       res.status(500).json({ message: 'Server error fetching question sets.' });

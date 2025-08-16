@@ -24,7 +24,6 @@ import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
 import StudentMySubjects from './pages/Student/StudentMySubjects';
 import TeacherResultView from './pages/Teacher/TeacherResultView';
 
-// Page transition variants
 const pageVariants = {
    initial: {
       opacity: 0,
@@ -37,7 +36,7 @@ const pageVariants = {
       y: 0,
       transition: {
          duration: 0.4,
-         ease: [0.25, 0.46, 0.45, 0.94], // Custom easing for smoothness
+         ease: [0.25, 0.46, 0.45, 0.94],
       },
    },
    exit: {
@@ -51,7 +50,6 @@ const pageVariants = {
    },
 };
 
-// Special variants for auth pages (slide effect)
 const authPageVariants = {
    initial: {
       opacity: 0,
@@ -78,7 +76,6 @@ const authPageVariants = {
    },
 };
 
-// Dashboard transition variants (fade with slight scale)
 const dashboardVariants = {
    initial: {
       opacity: 0,
@@ -102,7 +99,6 @@ const dashboardVariants = {
    },
 };
 
-// Page wrapper component with transitions - FIXED for scrolling
 const PageWrapper = ({ children, variant = 'default' }) => {
    const variants = {
       default: pageVariants,
@@ -117,14 +113,12 @@ const PageWrapper = ({ children, variant = 'default' }) => {
          exit="exit"
          variants={variants[variant]}
          className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900"
-      // REMOVED the problematic style prop that was preventing scrolling
       >
          {children}
       </motion.div>
    );
 };
 
-// Enhanced Routes with transitions
 const AnimatedRoutes = () => {
    const location = useLocation();
 
@@ -289,7 +283,6 @@ const AnimatedRoutes = () => {
    );
 };
 
-// Loading component for smoother transitions
 const LoadingOverlay = () => (
    <motion.div
       initial={{ opacity: 0 }}
@@ -332,7 +325,6 @@ function App() {
                )}
             </AnimatePresence>
 
-            {/* FIXED: Added overflow-x-hidden to prevent horizontal scroll during transitions */}
             <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
                <AnimatedRoutes />
             </main>
@@ -342,7 +334,6 @@ function App() {
 
    return (
       <Router>
-         {/* FIXED: Added overflow-x-hidden to prevent horizontal scroll during transitions */}
          <div className="App min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
             <HeaderWithConditionalRender />
          </div>

@@ -142,16 +142,15 @@ const AdminDashboard = () => {
                         className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105"
                      >
                         <div className="flex items-center justify-center mb-4">
-                           <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm">
+                           <div className={`flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm ${stats.loading ? 'animate-pulse' : ''}`}>
                               <IconComponent className="w-6 h-6 text-white" />
                            </div>
-                           {stats.loading && (
-                              <div className="animate-pulse w-4 h-4 bg-white/30 rounded-full"></div>
-                           )}
                         </div>
                         <div>
                            <p className="text-white/70 text-sm mb-1">{stat.label}</p>
-                           <p className="text-white text-3xl font-bold mb-2">{stat.value}</p>
+                           <p className={`text-white text-3xl font-bold mb-2 ${stats.loading ? 'animate-pulse' : ''}`}>
+                              {stat.value}
+                           </p>
                            <p className="text-white/50 text-xs">{stat.description}</p>
                         </div>
                      </div>
