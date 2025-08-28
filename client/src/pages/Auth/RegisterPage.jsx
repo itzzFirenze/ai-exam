@@ -34,6 +34,9 @@ const RegisterPage = () => {
    const userRegister = useSelector((state) => state.userRegister);
    const { loading, error, success } = userRegister;
 
+   const selectedCourse = courses.find(course => course._id === courseId);
+   const maxSemester = selectedCourse ? (selectedCourse.durationYears * selectedCourse.semestersPerYear) : null;
+
    const getSelectedCourseName = () => {
       if (!courseId) return "Select a course";
       const selectedCourse = courses.find(course => course._id === courseId);
@@ -43,6 +46,31 @@ const RegisterPage = () => {
    const handleCourseSelect = (selectedCourseId) => {
       setCourseId(selectedCourseId);
       setIsDropdownOpen(false);
+
+      // Reset semester if current value exceeds new course's max
+      const newSelectedCourse = courses.find(course => course._id === selectedCourseId);
+      if (newSelectedCourse) {
+         const newMaxSemester = newSelectedCourse.durationYears * newSelectedCourse.semestersPerYear;
+         const currentSemesterValue = parseInt(currentSemester) || 0;
+         if (currentSemesterValue > newMaxSemester) {
+            setCurrentSemester('1');
+         }
+      }
+   };
+
+   const handleSemesterChange = (e) => {
+      const value = e.target.value;
+      if (value === '') {
+         setCurrentSemester(value);
+         return;
+      }
+
+      const numValue = parseInt(value);
+      if (!isNaN(numValue) && numValue >= 1) {
+         if (!maxSemester || numValue <= maxSemester) {
+            setCurrentSemester(value);
+         }
+      }
    };
 
    useEffect(() => {
@@ -90,6 +118,12 @@ const RegisterPage = () => {
 
       if (password !== confirmPassword) {
          setMessage('Passwords do not match');
+         return;
+      }
+
+      // Validate semester for students
+      if (role === 'student' && maxSemester && parseInt(currentSemester) > maxSemester) {
+         setMessage(`Current semester cannot exceed ${maxSemester} for the selected course`);
          return;
       }
 
@@ -150,17 +184,17 @@ const RegisterPage = () => {
                      <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
                      {message && (
-                        <div className={`mb-6 p-4 backdrop-blur-sm border rounded-2xl ${message.includes('match') || message.includes('Error')
+                        <div className={`mb-6 p-4 backdrop-blur-sm border rounded-2xl ${message.includes('match') || message.includes('Error') || message.includes('exceed')
                            ? 'bg-gradient-to-r from-red-500/20 to-pink-500/20 border-red-400/30'
                            : 'bg-gradient-to-r from-green-500/20 to-emerald-500/20 border-green-400/30'
                            }`}>
                            <div className="flex items-center space-x-3">
                               <img
-                                 src={message.includes('match') || message.includes('Error') ? "/icons/alert.svg" : "/icons/success.svg"}
+                                 src={message.includes('match') || message.includes('Error') || message.includes('exceed') ? "/icons/alert.svg" : "/icons/success.svg"}
                                  alt="Status"
-                                 className={`w-5 h-5 ${message.includes('match') || message.includes('Error') ? 'text-red-400' : 'text-green-400'}`}
+                                 className={`w-5 h-5 ${message.includes('match') || message.includes('Error') || message.includes('exceed') ? 'text-red-400' : 'text-green-400'}`}
                               />
-                              <p className={`font-medium ${message.includes('match') || message.includes('Error') ? 'text-red-300' : 'text-green-300'}`}>
+                              <p className={`font-medium ${message.includes('match') || message.includes('Error') || message.includes('exceed') ? 'text-red-300' : 'text-green-300'}`}>
                                  {message}
                               </p>
                            </div>
@@ -373,6 +407,9 @@ const RegisterPage = () => {
                                  <div className="space-y-2 group/sem">
                                     <label htmlFor="currentSemester" className="block text-sm font-medium text-gray-300 text-left">
                                        Current Semester
+                                       {maxSemester && (
+                                          <span className="text-gray-400 text-xs ml-2">(Max: {maxSemester})</span>
+                                       )}
                                     </label>
                                     <div className="relative">
                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
@@ -383,13 +420,19 @@ const RegisterPage = () => {
                                           id="currentSemester"
                                           name="currentSemester"
                                           value={currentSemester}
-                                          onChange={(e) => setCurrentSemester(e.target.value)}
+                                          onChange={handleSemesterChange}
                                           required
                                           min="1"
+                                          max={maxSemester || undefined}
                                           className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
-                                          placeholder="Enter semester"
+                                          placeholder={maxSemester ? `1-${maxSemester}` : "Enter semester"}
                                        />
                                     </div>
+                                    {maxSemester && parseInt(currentSemester) > maxSemester && (
+                                       <p className="text-red-400 text-xs mt-1">
+                                          Semester cannot exceed {maxSemester} for this course
+                                       </p>
+                                    )}
                                  </div>
                               </div>
 
@@ -430,7 +473,12 @@ const RegisterPage = () => {
                                                       onClick={() => handleCourseSelect(course._id)}
                                                       className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
                                                    >
-                                                      <span>{course.name} ({course.code})</span>
+                                                      <div>
+                                                         <span className="block">{course.name} ({course.code})</span>
+                                                         <span className="text-xs text-gray-400">
+                                                            {course.durationYears} years • {course.semestersPerYear} sem/year • Max: {course.durationYears * course.semestersPerYear} sem
+                                                         </span>
+                                                      </div>
                                                       {courseId === course._id && (
                                                          <CheckCircle className="w-4 h-4 text-green-400" />
                                                       )}
@@ -538,7 +586,7 @@ const RegisterPage = () => {
 
                         <button
                            type="submit"
-                           disabled={loading}
+                           disabled={loading || (role === 'student' && maxSemester && parseInt(currentSemester) > maxSemester)}
                            className="cursor-pointer relative w-full px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-xl text-white font-semibold hover:from-cyan-400 hover:to-purple-400 transition-all duration-300 shadow-lg hover:shadow-cyan-500/50 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none group/signup"
                         >
                            <div className="absolute inset-0 bg-gradient-to-r from-white/0 to-white/0 group-hover:from-white/10 group-hover:to-white/10 rounded-xl transition-all duration-300"></div>

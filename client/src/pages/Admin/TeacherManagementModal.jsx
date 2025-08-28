@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { UserPlus, UserMinus, User, Search } from 'lucide-react';
 
 const TeacherManagementModal = ({
@@ -16,16 +16,23 @@ const TeacherManagementModal = ({
    const [isTeacherSearchOpen, setIsTeacherSearchOpen] = useState(false);
    const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
    const [teacherToRemove, setTeacherToRemove] = useState(null);
+   const [searchDropdownPosition, setSearchDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+   
+   const searchInputRef = useRef(null);
+   const searchDropdownRef = useRef(null);
 
    useEffect(() => {
       const handleClickOutside = (event) => {
-         if (isTeacherSearchOpen && !event.target.closest('.teacher-search')) {
+         if (searchInputRef.current && !searchInputRef.current.contains(event.target) &&
+             searchDropdownRef.current && !searchDropdownRef.current.contains(event.target)) {
             setIsTeacherSearchOpen(false);
          }
       };
 
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      if (isTeacherSearchOpen) {
+         document.addEventListener('mousedown', handleClickOutside);
+         return () => document.removeEventListener('mousedown', handleClickOutside);
+      }
    }, [isTeacherSearchOpen]);
 
    useEffect(() => {
@@ -85,6 +92,27 @@ const TeacherManagementModal = ({
    const handleTeacherSearchChange = (value) => {
       setTeacherSearchTerm(value);
       setSelectedTeacherId('');
+      
+      if (!isTeacherSearchOpen && searchInputRef.current) {
+         const rect = searchInputRef.current.getBoundingClientRect();
+         setSearchDropdownPosition({
+            top: rect.bottom + 8,
+            left: rect.left,
+            width: rect.width
+         });
+      }
+      setIsTeacherSearchOpen(true);
+   };
+
+   const handleSearchFocus = () => {
+      if (searchInputRef.current) {
+         const rect = searchInputRef.current.getBoundingClientRect();
+         setSearchDropdownPosition({
+            top: rect.bottom + 8,
+            left: rect.left,
+            width: rect.width
+         });
+      }
       setIsTeacherSearchOpen(true);
    };
 
@@ -137,44 +165,17 @@ const TeacherManagementModal = ({
                <div className="space-y-6">
                   <div>
                      <label className="block text-white/80 text-sm font-medium mb-2">Search Teacher</label>
-                     <div className="relative teacher-search z-30">
+                     <div className="relative">
                         <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10" />
                         <input
+                           ref={searchInputRef}
                            type="text"
                            value={teacherSearchTerm}
                            onChange={(e) => handleTeacherSearchChange(e.target.value)}
-                           onFocus={() => setIsTeacherSearchOpen(true)}
+                           onFocus={handleSearchFocus}
                            placeholder="Search by teacher name or teacher ID..."
                            className="w-full pl-12 pr-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
                         />
-                        {/* Search Results Dropdown */}
-                        {isTeacherSearchOpen && (
-                           <div className="absolute top-full mt-2 w-full z-50">
-                              <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
-                                 {getFilteredTeachers().length === 0 ? (
-                                    <div className="p-3 text-white/60 text-center">
-                                       {teacherSearchTerm.trim() ? 'No teachers found' : 'No verified teachers available'}
-                                    </div>
-                                 ) : (
-                                    getFilteredTeachers().map((teacher) => (
-                                       <div
-                                          key={teacher._id}
-                                          onClick={() => handleTeacherSelect(teacher)}
-                                          className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between"
-                                       >
-                                          <div>
-                                             <div className="font-medium">{teacher.firstName} {teacher.lastName}</div>
-                                             <div className="text-sm text-white/60">ID: {teacher.teacherId}</div>
-                                          </div>
-                                          <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
-                                             <User className="w-4 h-4 text-indigo-400" />
-                                          </div>
-                                       </div>
-                                    ))
-                                 )}
-                              </div>
-                           </div>
-                        )}
                      </div>
                   </div>
 
@@ -244,9 +245,46 @@ const TeacherManagementModal = ({
             </div>
          </div>
 
+         {/* Search Results Dropdown - Positioned outside modal for proper blur */}
+         {isTeacherSearchOpen && (
+            <div 
+               ref={searchDropdownRef}
+               className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-2xl shadow-2xl max-h-60 overflow-y-auto z-[60]"
+               style={{
+                  top: searchDropdownPosition.top,
+                  left: searchDropdownPosition.left,
+                  width: searchDropdownPosition.width
+               }}
+            >
+               <div className="p-2">
+                  {getFilteredTeachers().length === 0 ? (
+                     <div className="p-3 text-white/60 text-center">
+                        {teacherSearchTerm.trim() ? 'No teachers found' : 'No verified teachers available'}
+                     </div>
+                  ) : (
+                     getFilteredTeachers().map((teacher) => (
+                        <div
+                           key={teacher._id}
+                           onClick={() => handleTeacherSelect(teacher)}
+                           className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center space-x-3"
+                        >
+                           <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+                              <User className="w-4 h-4 text-indigo-400" />
+                           </div>
+                           <div className="flex-1">
+                              <div className="font-medium text-left">{teacher.firstName} {teacher.lastName}</div>
+                              <div className="text-sm text-white/60 text-left">ID: {teacher.teacherId}</div>
+                           </div>
+                        </div>
+                     ))
+                  )}
+               </div>
+            </div>
+         )}
+
          {/* Remove Teacher Confirmation Modal */}
          {showRemoveConfirm && teacherToRemove && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-60 p-4">
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[70] p-4">
                <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4">
                   <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-red-500/20 border border-red-400/30">
                      <UserMinus className="w-8 h-8 text-red-400" />

@@ -78,7 +78,7 @@ const AdminCourseManagement = () => {
          setSelectedCourse(null);
          dispatch(listCourses());
          if (hasPerformedAction) {
-            showToast('success', 'Course Created', 'Course has been created successfully');
+            showToast('success', 'Course Created Successfully');
             setHasPerformedAction(false);
          }
          dispatch({ type: COURSE_CREATE_RESET });
@@ -100,7 +100,7 @@ const AdminCourseManagement = () => {
          setSelectedCourse(null);
          dispatch(listCourses());
          if (hasPerformedAction) {
-            showToast('success', 'Course Updated', 'Course has been updated successfully');
+            showToast('success', 'Course Updated Successfully');
             setHasPerformedAction(false);
          }
          dispatch({ type: COURSE_UPDATE_RESET });
@@ -121,7 +121,7 @@ const AdminCourseManagement = () => {
          setSelectedCourse(null);
          dispatch(listCourses());
          if (hasPerformedAction) {
-            showToast('success', 'Course Deleted', 'Course has been deleted successfully');
+            showToast('success', 'Course Deleted Successfully');
             setHasPerformedAction(false);
          }
          dispatch({ type: COURSE_DELETE_RESET });

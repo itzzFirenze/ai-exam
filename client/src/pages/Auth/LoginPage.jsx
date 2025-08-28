@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { login } from '../../redux/actions/authActions';
 import { AtSign, Lock, Eye, EyeOff, LogIn, ArrowLeft, LoaderCircle } from 'lucide-react';
@@ -10,22 +10,33 @@ const LoginPage = () => {
    const [showPassword, setShowPassword] = useState(false);
    const dispatch = useDispatch();
    const navigate = useNavigate();
+   const location = useLocation();
    const userLogin = useSelector((state) => state.userLogin);
    const { loading, error, userInfo } = userLogin;
 
    useEffect(() => {
-      if (userInfo) {
-         if (userInfo.role === 'admin') {
-            navigate('/admin/dashboard');
-         } else if (userInfo.role === 'teacher' && userInfo.isVerified) {
-            navigate('/teacher/dashboard');
-         } else if (userInfo.role === 'student') {
-            navigate('/student/dashboard');
-         } else if (userInfo.role === 'teacher' && !userInfo.isVerified) {
-            navigate('/');
-         }
+      // Only redirect if we have valid userInfo and we're not coming from a logout
+      // Check if we're coming from register page or if there's no userInfo
+      const isFromRegister = location.state?.fromRegister;
+      const isFromLogout = location.state?.fromLogout;
+      
+      if (userInfo && !isFromRegister && !isFromLogout) {
+         // Add a small delay to prevent flash redirects
+         const timeoutId = setTimeout(() => {
+            if (userInfo.role === 'admin') {
+               navigate('/admin/dashboard');
+            } else if (userInfo.role === 'teacher' && userInfo.isVerified) {
+               navigate('/teacher/dashboard');
+            } else if (userInfo.role === 'student') {
+               navigate('/student/dashboard');
+            } else if (userInfo.role === 'teacher' && !userInfo.isVerified) {
+               navigate('/');
+            }
+         }, 100);
+
+         return () => clearTimeout(timeoutId);
       }
-   }, [navigate, userInfo, dispatch]);
+   }, [navigate, userInfo, location.state]);
 
    const submitHandler = (e) => {
       e.preventDefault();
@@ -152,6 +163,7 @@ const LoginPage = () => {
                            Don't have an account?{' '}
                            <Link
                               to="/register"
+                              state={{ fromLogin: true }}
                               className="text-cyan-400 hover:text-cyan-300 font-medium transition-colors duration-300 hover:underline"
                            >
                               Register here

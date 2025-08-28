@@ -72,12 +72,13 @@ export const register = (userData, role) => async (dispatch) => {
          payload: data,
       });
 
-      if (role === 'student') {
+      // For students, auto-login after successful registration
+      if (role === 'student' && data.user) {
          dispatch({
             type: USER_LOGIN_SUCCESS,
-            payload: data,
+            payload: data.user, // Use data.user instead of data
          });
-         localStorage.setItem('userInfo', JSON.stringify(data));
+         localStorage.setItem('userInfo', JSON.stringify(data.user)); // Store data.user
       }
 
    } catch (error) {

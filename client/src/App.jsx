@@ -1,10 +1,13 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import "react-datepicker/dist/react-datepicker.css";
 import './App.css';
 import Header from './components/Common/Header';
 import PrivateRoute from './components/PrivateRoute';
+import { PageWrapper, AnimatedHeader } from './Animations';
+
+// Page imports
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
 import RegisterPage from './pages/Auth/RegisterPage';
@@ -23,101 +26,6 @@ import StudentMyResults from './pages/Student/StudentMyResults';
 import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
 import StudentMySubjects from './pages/Student/StudentMySubjects';
 import TeacherResultView from './pages/Teacher/TeacherResultView';
-
-const pageVariants = {
-   initial: {
-      opacity: 0,
-      scale: 0.98,
-      y: 20,
-   },
-   enter: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-         duration: 0.4,
-         ease: [0.25, 0.46, 0.45, 0.94],
-      },
-   },
-   exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: -20,
-      transition: {
-         duration: 0.3,
-         ease: [0.25, 0.46, 0.45, 0.94],
-      },
-   },
-};
-
-const authPageVariants = {
-   initial: {
-      opacity: 0,
-      x: 100,
-      scale: 0.98,
-   },
-   enter: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: {
-         duration: 0.5,
-         ease: [0.25, 0.46, 0.45, 0.94],
-      },
-   },
-   exit: {
-      opacity: 0,
-      x: -100,
-      scale: 0.95,
-      transition: {
-         duration: 0.4,
-         ease: [0.25, 0.46, 0.45, 0.94],
-      },
-   },
-};
-
-const dashboardVariants = {
-   initial: {
-      opacity: 0,
-      scale: 0.96,
-   },
-   enter: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-         duration: 0.4,
-         ease: 'easeOut',
-      },
-   },
-   exit: {
-      opacity: 0,
-      scale: 1.02,
-      transition: {
-         duration: 0.3,
-         ease: 'easeIn',
-      },
-   },
-};
-
-const PageWrapper = ({ children, variant = 'default' }) => {
-   const variants = {
-      default: pageVariants,
-      auth: authPageVariants,
-      dashboard: dashboardVariants,
-   };
-
-   return (
-      <motion.div
-         initial="initial"
-         animate="enter"
-         exit="exit"
-         variants={variants[variant]}
-         className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900"
-      >
-         {children}
-      </motion.div>
-   );
-};
 
 const AnimatedRoutes = () => {
    const location = useLocation();
@@ -283,47 +191,13 @@ const AnimatedRoutes = () => {
    );
 };
 
-const LoadingOverlay = () => (
-   <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 z-50 flex items-center justify-center"
-   >
-      <motion.div
-         animate={{
-            rotate: 360,
-            scale: [1, 1.1, 1],
-         }}
-         transition={{
-            rotate: { duration: 2, repeat: Infinity, ease: "linear" },
-            scale: { duration: 1, repeat: Infinity, ease: "easeInOut" }
-         }}
-         className="w-16 h-16 border-4 border-cyan-400 border-t-transparent rounded-full"
-      />
-   </motion.div>
-);
-
 function App() {
    const HeaderWithConditionalRender = () => {
-      const location = useLocation();
-      const noHeaderPaths = ['/login', '/register'];
-      const shouldShowHeader = !noHeaderPaths.includes(location.pathname);
-
       return (
          <>
-            <AnimatePresence>
-               {shouldShowHeader && (
-                  <motion.div
-                     initial={{ y: -100, opacity: 0 }}
-                     animate={{ y: 0, opacity: 1 }}
-                     exit={{ y: -100, opacity: 0 }}
-                     transition={{ duration: 0.3, ease: 'easeOut' }}
-                  >
-                     <Header />
-                  </motion.div>
-               )}
-            </AnimatePresence>
+            <AnimatedHeader>
+               <Header />
+            </AnimatedHeader>
 
             <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
                <AnimatedRoutes />

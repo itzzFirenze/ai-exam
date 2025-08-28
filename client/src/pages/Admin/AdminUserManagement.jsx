@@ -290,7 +290,7 @@ const AdminUserManagement = () => {
             )}
 
             {/* Search and Filter Controls */}
-            <div className="relative z-20 backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
+            <div className="relative z-20 border border-white/10 rounded-3xl p-6 mb-8">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10 pointer-events-none" />
@@ -321,31 +321,16 @@ const AdminUserManagement = () => {
                      {/* Dropdown Menu */}
                      {isDropdownOpen && (
                         <div className="absolute top-full mt-2 w-full z-50">
-                           <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl">
-                              <div
-                                 onClick={() => handleRoleSelect('all')}
-                                 className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
-                              >
-                                 All Roles
-                              </div>
-                              <div
-                                 onClick={() => handleRoleSelect('admin')}
-                                 className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
-                              >
-                                 Admins
-                              </div>
-                              <div
-                                 onClick={() => handleRoleSelect('teacher')}
-                                 className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
-                              >
-                                 Teachers
-                              </div>
-                              <div
-                                 onClick={() => handleRoleSelect('student')}
-                                 className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
-                              >
-                                 Students
-                              </div>
+                           <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-2 shadow-2xl">
+                              {['all', 'admin', 'teacher', 'student'].map((role) => (
+                                 <div
+                                    key={role}
+                                    onClick={() => handleRoleSelect(role)}
+                                    className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
+                                 >
+                                    {role === 'all' ? 'All Roles' : role.charAt(0).toUpperCase() + role.slice(1) + 's'}
+                                 </div>
+                              ))}
                            </div>
                         </div>
                      )}
