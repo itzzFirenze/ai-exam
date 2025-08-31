@@ -25,6 +25,7 @@ const AdminUserManagement = () => {
    const [showVerifyModal, setShowVerifyModal] = useState(false);
    const [selectedUserId, setSelectedUserId] = useState(null);
    const [selectedUserName, setSelectedUserName] = useState('');
+   const [selectedUserRoleId, setSelectedUserRoleId] = useState('');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
    const [sortOrder, setSortOrder] = useState('latest');
    const [visibleToast, setVisibleToast] = useState(null);
@@ -71,6 +72,7 @@ const AdminUserManagement = () => {
          setShowDeleteModal(false);
          setSelectedUserId(null);
          setSelectedUserName('');
+         setSelectedUserRoleId('');
          dispatch(listUsers());
          if (hasPerformedAction) {
             showToast('success', 'User Deleted Successfully');
@@ -93,6 +95,7 @@ const AdminUserManagement = () => {
          setShowVerifyModal(false);
          setSelectedUserId(null);
          setSelectedUserName('');
+         setSelectedUserRoleId('');
          dispatch(listUsers());
          if (hasPerformedAction) {
             showToast('success', 'Teacher Verified Successfully');
@@ -110,9 +113,10 @@ const AdminUserManagement = () => {
       }
    }, [successVerify, errorVerify, hasPerformedAction, dispatch, showToast]);
 
-   const deleteHandler = (id, userName) => {
+   const deleteHandler = (id, userName, userRoleId) => {
       setSelectedUserId(id);
       setSelectedUserName(userName);
+      setSelectedUserRoleId(userRoleId);
       setShowDeleteModal(true);
    };
 
@@ -123,9 +127,10 @@ const AdminUserManagement = () => {
       }
    };
 
-   const verifyTeacherHandler = (id, userName) => {
+   const verifyTeacherHandler = (id, userName, userRoleId) => {
       setSelectedUserId(id);
       setSelectedUserName(userName);
+      setSelectedUserRoleId(userRoleId);
       setShowVerifyModal(true);
    };
 
@@ -141,6 +146,7 @@ const AdminUserManagement = () => {
       setShowVerifyModal(false);
       setSelectedUserId(null);
       setSelectedUserName('');
+      setSelectedUserRoleId('');
    };
 
    const handleSortToggle = () => {
@@ -430,7 +436,7 @@ const AdminUserManagement = () => {
                                        <div className="flex items-center justify-center space-x-2">
                                           {user.role === 'teacher' && !user.isVerified && (
                                              <button
-                                                onClick={() => verifyTeacherHandler(user._id, user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email)}
+                                                onClick={() => verifyTeacherHandler(user._id, user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email, user.profile.teacherId)}
                                                 disabled={loadingVerify}
                                                 className="backdrop-blur-xl bg-green-500/20 hover:bg-green-500/30 border border-green-400/30 text-green-300 px-4 py-2 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 cursor-pointer"
                                              >
@@ -440,7 +446,7 @@ const AdminUserManagement = () => {
                                           )}
                                           {user.role !== 'admin' && (
                                              <button
-                                                onClick={() => deleteHandler(user._id, user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email)}
+                                                onClick={() => deleteHandler(user._id, user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email, user.profile?.teacherId || user.profile?.registrationNo)}
                                                 disabled={loadingDelete}
                                                 className="backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/30 text-red-300 px-4 py-2 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 cursor-pointer"
                                              >
@@ -476,6 +482,7 @@ const AdminUserManagement = () => {
             title="Delete User"
             message="Are you sure you want to delete this user?"
             itemName={selectedUserName}
+            roleId={selectedUserRoleId}
             warningText="This action cannot be undone."
             confirmText="Delete"
             cancelText="Cancel"
@@ -490,6 +497,7 @@ const AdminUserManagement = () => {
             onClose={closeModals}
             onConfirm={confirmVerify}
             teacherName={selectedUserName}
+            roleId={selectedUserRoleId}
             isLoading={loadingVerify}
          />
       </div>

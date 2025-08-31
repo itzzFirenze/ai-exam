@@ -6,6 +6,7 @@ const VerifyTeacherModal = ({
    onClose,
    onConfirm,
    teacherName,
+   roleId,
    isLoading
 }) => {
    if (!isOpen) return null;
@@ -21,7 +22,7 @@ const VerifyTeacherModal = ({
                Are you sure you want to verify this teacher?
             </p>
             <p className="text-white font-medium text-center mb-8 bg-white/10 rounded-lg p-3">
-               {teacherName}
+               {teacherName} - {roleId}
             </p>
             <p className="text-green-300 text-sm text-center mb-8">
                This will grant them full teacher privileges.

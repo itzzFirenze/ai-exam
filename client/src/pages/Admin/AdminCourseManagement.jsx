@@ -352,7 +352,7 @@ const AdminCourseManagement = () => {
                               </th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Code</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Duration</th>
-                              <th className="text-center p-6 text-white font-semibold align-middle">Semesters/Year</th>
+                              <th className="text-center p-5 text-white font-semibold align-middle">Semesters/Year</th>
                               <th className="text-center p-6 text-white font-semibold align-middle">Coordinator</th>
                               <th className="text-center pr-8 pl-6 py-6 text-white font-semibold align-middle">Actions</th>
                            </tr>

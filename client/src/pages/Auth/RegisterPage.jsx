@@ -107,6 +107,7 @@ const RegisterPage = () => {
          if (role === 'student') {
             navigate('/student/dashboard');
          } else if (role === 'teacher') {
+            window.scrollTo({ top:0, left:0, behavior: "smooth"})
             setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
          }
       }

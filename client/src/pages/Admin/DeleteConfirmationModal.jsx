@@ -6,6 +6,7 @@ const DeleteConfirmationModal = ({
    title = "Delete Item",
    message = "Are you sure you want to delete this item?",
    itemName = "",
+   roleId="",
    warningText = "This action cannot be undone.",
    confirmText = "Delete",
    cancelText = "Cancel",
@@ -69,7 +70,7 @@ const DeleteConfirmationModal = ({
 
             {itemName && (
                <p className="text-white font-medium text-center mb-8 bg-white/10 rounded-lg p-3">
-                  {itemName}
+                  {itemName} - {roleId}
                </p>
             )}
 

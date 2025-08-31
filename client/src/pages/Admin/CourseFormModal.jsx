@@ -48,7 +48,9 @@ const CourseFormModal = ({
 
    const handleIncrement = () => {
       const currentValue = parseInt(durationYears) || 0;
-      setDurationYears((currentValue + 1).toString());
+      if (currentValue < 8) {
+         setDurationYears((currentValue + 1).toString());
+      }
    };
 
    const handleDecrement = () => {
@@ -67,7 +69,9 @@ const CourseFormModal = ({
 
    const handleSemestersIncrement = () => {
       const currentValue = parseInt(semestersPerYear) || 0;
-      setSemestersPerYear((currentValue + 1).toString());
+      if (currentValue < 3) {
+         setSemestersPerYear((currentValue + 1).toString());
+      }
    };
 
    const handleSemestersDecrement = () => {
@@ -276,6 +280,7 @@ const CourseFormModal = ({
                            required
                            className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
                            placeholder="e.g., 2"
+                           max="3"
                         />
                         <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
                            <button

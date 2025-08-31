@@ -430,7 +430,7 @@ const AdminSubjectManagement = () => {
                   </div>
                </div>
             ) : (
-               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl">
                   <div className="w-full">
                      <table className="w-full table-auto">
                         <thead className="bg-white/10 border-b border-white/20">
