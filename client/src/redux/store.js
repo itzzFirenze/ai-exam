@@ -8,17 +8,17 @@ const initialState = {};
 const middleware = [thunk];
 
 const userInfoFromStorage = localStorage.getItem('userInfo')
-  ? JSON.parse(localStorage.getItem('userInfo'))
-  : null;
+   ? JSON.parse(localStorage.getItem('userInfo'))
+   : null;
 
 if (userInfoFromStorage) {
-    initialState.userLogin = { userInfo: userInfoFromStorage };
+   initialState.userLogin = { userInfo: userInfoFromStorage };
 }
 
 const store = createStore(
-  rootReducer,
-  initialState,
-  composeWithDevTools(applyMiddleware(...middleware))
+   rootReducer,
+   initialState,
+   composeWithDevTools(applyMiddleware(...middleware))
 );
 
 export default store;

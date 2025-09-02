@@ -86,7 +86,6 @@ const updateCourse = async (req, res) => {
          return res.status(404).json({ message: 'Course not found.' });
       }
 
-      // Check for duplicate name/code if they are being updated
       if (name && name !== course.name) {
          const nameExists = await Course.findOne({ name });
          if (nameExists && nameExists._id.toString() !== course._id.toString()) {
@@ -105,7 +104,7 @@ const updateCourse = async (req, res) => {
          if (!teacherExists) {
             return res.status(404).json({ message: 'Coordinator teacher not found.' });
          }
-      } else if (coordinator === null) { // Allow setting coordinator to null
+      } else if (coordinator === null) {
          course.coordinator = null;
       }
 
@@ -114,7 +113,7 @@ const updateCourse = async (req, res) => {
       course.code = code || course.code;
       course.durationYears = durationYears || course.durationYears;
       course.semestersPerYear = semestersPerYear || course.semestersPerYear;
-      if (coordinator !== undefined) { // Only update if provided in body
+      if (coordinator !== undefined) {
          course.coordinator = coordinator;
       }
 
@@ -142,20 +141,18 @@ const deleteCourse = async (req, res) => {
          return res.status(404).json({ message: 'Course not found.' });
       }
 
-      // Prevent deletion if there are subjects linked to this course
       const subjectsCount = await Subject.countDocuments({ course: req.params.id });
       if (subjectsCount > 0) {
          return res.status(400).json({ message: 'Cannot delete course. Subjects are linked to it. Delete subjects first.' });
       }
 
-      // Optionally: Prevent deletion if there are students linked to this course
       const studentsCount = await Student.countDocuments({ course: req.params.id });
       if (studentsCount > 0) {
          return res.status(400).json({ message: 'Cannot delete course. Students are enrolled in it. Reassign or delete students first.' });
       }
 
 
-      await course.deleteOne(); // Use deleteOne() or deleteMany() in Mongoose 6+
+      await course.deleteOne();
 
       res.status(200).json({ message: 'Course deleted successfully.' });
 
@@ -183,7 +180,6 @@ const createSubject = async (req, res) => {
          return res.status(404).json({ message: 'Course not found.' });
       }
 
-      // Check for unique subject code within the context of a course/semester
       const subjectExists = await Subject.findOne({ code, course: courseId, semester });
       if (subjectExists) {
          return res.status(400).json({ message: 'Subject with this code already exists for this course and semester.' });
@@ -255,7 +251,6 @@ const updateSubject = async (req, res) => {
          return res.status(404).json({ message: 'Subject not found.' });
       }
 
-      // If courseId is updated, check if it's a valid course
       if (courseId && courseId.toString() !== subject.course.toString()) {
          const newCourse = await Course.findById(courseId);
          if (!newCourse) {
@@ -264,7 +259,6 @@ const updateSubject = async (req, res) => {
          subject.course = courseId;
       }
 
-      // Check for duplicate code within the new course/semester context
       if ((code && code !== subject.code) || (semester && semester !== subject.semester) || (courseId && courseId.toString() !== subject.course.toString())) {
          const duplicateCheck = await Subject.findOne({
             code: code || subject.code,
@@ -303,10 +297,6 @@ const deleteSubject = async (req, res) => {
          return res.status(404).json({ message: 'Subject not found.' });
       }
 
-      // Prevent deletion if there are question sets or exams linked to this subject
-      // This logic will be added later when QuestionSet and Exam models are used
-      // For now, assume no dependencies.
-
       await subject.deleteOne();
 
       res.status(200).json({ message: 'Subject deleted successfully.' });
@@ -325,7 +315,7 @@ const deleteSubject = async (req, res) => {
 // @route   PUT /api/subjects/:id/assign-teacher
 // @access  Private/Admin
 const assignTeacherToSubject = async (req, res) => {
-   const { teacherId } = req.body; // Expect an array of teacher IDs if assigning multiple: { teacherIds: ["id1", "id2"] }
+   const { teacherId } = req.body;
 
    try {
       const subject = await Subject.findById(req.params.id);
@@ -333,13 +323,11 @@ const assignTeacherToSubject = async (req, res) => {
          return res.status(404).json({ message: 'Subject not found.' });
       }
 
-      const teacher = await Teacher.findById(teacherId).populate('user', 'isVerified'); // Check if teacher exists
-      if (!teacher || !teacher.user.isVerified) { // Ensure teacher exists AND is verified
+      const teacher = await Teacher.findById(teacherId).populate('user', 'isVerified');
+      if (!teacher || !teacher.user.isVerified) {
          return res.status(404).json({ message: 'Teacher not found or not yet verified.' });
       }
 
-
-      // Add teacher to assignedTeachers array if not already present
       if (!subject.assignedTeachers.includes(teacherId)) {
          subject.assignedTeachers.push(teacherId);
          await subject.save();
@@ -425,14 +413,12 @@ const getAvailableSubjects = async (req, res) => {
       const { course, semester } = req.query;
       const studentProfileId = req.user.profile._id;
 
-      // Get student info to validate course and semester
       const student = await Student.findById(studentProfileId);
 
       if (!student) {
          return res.status(404).json({ message: 'Student profile not found.' });
       }
 
-      // Use student's course and semester if not provided in query
       const searchCourse = course || student.course;
       const searchSemester = semester || student.currentSemester;
 
@@ -460,7 +446,6 @@ const updateStudentSubjects = async (req, res) => {
       const { subjectIds } = req.body;
       const studentProfileId = req.user.profile._id;
 
-      // Validate input
       if (!Array.isArray(subjectIds)) {
          return res.status(400).json({ message: 'Subject IDs must be provided as an array.' });
       }
@@ -469,14 +454,12 @@ const updateStudentSubjects = async (req, res) => {
          return res.status(400).json({ message: 'Maximum 4 subjects can be selected.' });
       }
 
-      // Get student
       const student = await Student.findById(studentProfileId);
 
       if (!student) {
          return res.status(404).json({ message: 'Student profile not found.' });
       }
 
-      // Validate that all provided subject IDs exist and are available for this student
       if (subjectIds.length > 0) {
          const validSubjects = await Subject.find({
             _id: { $in: subjectIds },
@@ -491,7 +474,6 @@ const updateStudentSubjects = async (req, res) => {
          }
       }
 
-      // Update student's enrolled subjects
       const updatedStudent = await Student.findByIdAndUpdate(
          studentProfileId,
          {

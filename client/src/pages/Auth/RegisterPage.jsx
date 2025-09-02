@@ -37,6 +37,15 @@ const RegisterPage = () => {
    const selectedCourse = courses.find(course => course._id === courseId);
    const maxSemester = selectedCourse ? (selectedCourse.durationYears * selectedCourse.semestersPerYear) : null;
 
+   const capitalizeFirstLetter = (str) => {
+      if (!str) return str;
+      return str.charAt(0).toUpperCase() + str.slice(1);
+   };
+
+   const toUpperCase = (str) => {
+      return str.toUpperCase();
+   };
+
    const getSelectedCourseName = () => {
       if (!courseId) return "Select a course";
       const selectedCourse = courses.find(course => course._id === courseId);
@@ -47,7 +56,6 @@ const RegisterPage = () => {
       setCourseId(selectedCourseId);
       setIsDropdownOpen(false);
 
-      // Reset semester if current value exceeds new course's max
       const newSelectedCourse = courses.find(course => course._id === selectedCourseId);
       if (newSelectedCourse) {
          const newMaxSemester = newSelectedCourse.durationYears * newSelectedCourse.semestersPerYear;
@@ -107,7 +115,7 @@ const RegisterPage = () => {
          if (role === 'student') {
             navigate('/student/dashboard');
          } else if (role === 'teacher') {
-            window.scrollTo({ top:0, left:0, behavior: "smooth"})
+            window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
             setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
          }
       }
@@ -122,7 +130,6 @@ const RegisterPage = () => {
          return;
       }
 
-      // Validate semester for students
       if (role === 'student' && maxSemester && parseInt(currentSemester) > maxSemester) {
          setMessage(`Current semester cannot exceed ${maxSemester} for the selected course`);
          return;
@@ -264,7 +271,7 @@ const RegisterPage = () => {
                                     id="firstName"
                                     name="firstName"
                                     value={firstName}
-                                    onChange={(e) => setFirstName(e.target.value)}
+                                    onChange={(e) => setFirstName(capitalizeFirstLetter(e.target.value))}
                                     required
                                     className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
                                     placeholder="Enter first name"
@@ -285,7 +292,7 @@ const RegisterPage = () => {
                                     id="lastName"
                                     name="lastName"
                                     value={lastName}
-                                    onChange={(e) => setLastName(e.target.value)}
+                                    onChange={(e) => setLastName(capitalizeFirstLetter(e.target.value))}
                                     required
                                     className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
                                     placeholder="Enter last name"
@@ -397,7 +404,7 @@ const RegisterPage = () => {
                                           id="registrationNo"
                                           name="registrationNo"
                                           value={registrationNo}
-                                          onChange={(e) => setRegistrationNo(e.target.value)}
+                                          onChange={(e) => setRegistrationNo(toUpperCase(e.target.value))}
                                           required
                                           className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
                                           placeholder="Enter registration no."
@@ -510,7 +517,7 @@ const RegisterPage = () => {
                                        id="teacherId"
                                        name="teacherId"
                                        value={teacherId}
-                                       onChange={(e) => setTeacherId(e.target.value)}
+                                       onChange={(e) => setTeacherId(toUpperCase(e.target.value))}
                                        required
                                        className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
                                        placeholder="Enter teacher ID"

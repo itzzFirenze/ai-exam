@@ -245,7 +245,7 @@ const TeacherRevaluationRequests = () => {
             )}
 
             {/* Search and Filter Controls */}
-            <div className="relative z-20 backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
+            <div className="relative z-20 bg-white/5 border border-white/10 rounded-3xl p-6 mb-8">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10" />

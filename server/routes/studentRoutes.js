@@ -6,6 +6,7 @@ const {
    getStudentResults,
    getStudentResultById,
    applyForRevaluation,
+   getStudentStats
 } = require('../controllers/studentController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -15,6 +16,7 @@ const router = express.Router();
 router.use(protect);
 router.use(authorizeRoles('student'));
 
+router.get('/stats', getStudentStats);
 router.get('/exams', getAllocatedExams);
 router.get('/exams/:examId', getExamForStudent);
 router.post('/exams/:examId/submit', submitExamAttempt);

@@ -15,13 +15,10 @@ const LoginPage = () => {
    const { loading, error, userInfo } = userLogin;
 
    useEffect(() => {
-      // Only redirect if we have valid userInfo and we're not coming from a logout
-      // Check if we're coming from register page or if there's no userInfo
       const isFromRegister = location.state?.fromRegister;
       const isFromLogout = location.state?.fromLogout;
-      
+
       if (userInfo && !isFromRegister && !isFromLogout) {
-         // Add a small delay to prevent flash redirects
          const timeoutId = setTimeout(() => {
             if (userInfo.role === 'admin') {
                navigate('/admin/dashboard');

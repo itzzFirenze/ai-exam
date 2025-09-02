@@ -250,16 +250,16 @@ export const examAttemptsByExamListReducer = (state = { attempts: [] }, action) 
 };
 
 export const examAttemptsAllListReducer = (state = { attempts: [] }, action) => {
-    switch (action.type) {
-        case EXAM_ATTEMPTS_ALL_LIST_REQUEST:
-            return { loading: true, attempts: [] };
-        case EXAM_ATTEMPTS_ALL_LIST_SUCCESS:
-            return { loading: false, attempts: action.payload };
-        case EXAM_ATTEMPTS_ALL_LIST_FAIL:
-            return { loading: false, error: action.payload };
-        case EXAM_ATTEMPTS_ALL_LIST_RESET:
-            return { attempts: [] };
-        default:
-            return state;
-    }
+   switch (action.type) {
+      case EXAM_ATTEMPTS_ALL_LIST_REQUEST:
+         return { loading: true, attempts: [] };
+      case EXAM_ATTEMPTS_ALL_LIST_SUCCESS:
+         return { loading: false, attempts: action.payload };
+      case EXAM_ATTEMPTS_ALL_LIST_FAIL:
+         return { loading: false, error: action.payload };
+      case EXAM_ATTEMPTS_ALL_LIST_RESET:
+         return { attempts: [] };
+      default:
+         return state;
+   }
 };

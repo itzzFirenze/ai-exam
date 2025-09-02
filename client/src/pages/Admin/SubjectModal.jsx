@@ -37,8 +37,8 @@ const SubjectModal = ({
    // Handle clicking outside the dropdown to close it
    useEffect(() => {
       const handleClickOutside = (event) => {
-         if (dropdownRef.current && !dropdownRef.current.contains(event.target) && 
-             buttonRef.current && !buttonRef.current.contains(event.target)) {
+         if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+            buttonRef.current && !buttonRef.current.contains(event.target)) {
             setShowCourseDropdown(false);
          }
       };
@@ -77,7 +77,7 @@ const SubjectModal = ({
          setSemester(value);
          return;
       }
-      
+
       const numValue = parseInt(value);
       if (!isNaN(numValue) && numValue >= 1) {
          if (!maxSemester || numValue <= maxSemester) {
@@ -89,7 +89,7 @@ const SubjectModal = ({
    const handleCourseSelect = (course) => {
       setCourseId(course._id);
       setShowCourseDropdown(false);
-      
+
       // Reset semester if current value exceeds new course's max
       const newMaxSemester = course.durationYears * course.semestersPerYear;
       const currentSemesterValue = parseInt(semester) || 0;
@@ -107,7 +107,7 @@ const SubjectModal = ({
          const estimatedDropdownHeight = Math.min(courses.length * 70, 300) + 20;
 
          const direction = (spaceBelow < estimatedDropdownHeight && spaceAbove > estimatedDropdownHeight) ? 'up' : 'down';
-         
+
          setDropdownPosition({
             top: direction === 'up' ? rect.top - estimatedDropdownHeight : rect.bottom + 4,
             left: rect.left,
@@ -245,7 +245,7 @@ const SubjectModal = ({
 
          {/* Course Dropdown - Positioned outside the modal to get proper blur */}
          {showCourseDropdown && (
-            <div 
+            <div
                ref={dropdownRef}
                className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-[60]"
                style={{

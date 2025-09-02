@@ -7,7 +7,6 @@ import Header from './components/Common/Header';
 import PrivateRoute from './components/PrivateRoute';
 import { PageWrapper, AnimatedHeader } from './Animations';
 
-// Page imports
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
 import RegisterPage from './pages/Auth/RegisterPage';

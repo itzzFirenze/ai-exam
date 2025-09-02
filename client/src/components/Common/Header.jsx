@@ -14,7 +14,6 @@ const Header = () => {
    const logoutHandler = () => {
       setIsLoggingOut(true);
 
-      // Show loader for 2 seconds
       setTimeout(() => {
          dispatch(logout());
          navigate('/login');

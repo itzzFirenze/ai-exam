@@ -17,14 +17,14 @@ const TeacherManagementModal = ({
    const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
    const [teacherToRemove, setTeacherToRemove] = useState(null);
    const [searchDropdownPosition, setSearchDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-   
+
    const searchInputRef = useRef(null);
    const searchDropdownRef = useRef(null);
 
    useEffect(() => {
       const handleClickOutside = (event) => {
          if (searchInputRef.current && !searchInputRef.current.contains(event.target) &&
-             searchDropdownRef.current && !searchDropdownRef.current.contains(event.target)) {
+            searchDropdownRef.current && !searchDropdownRef.current.contains(event.target)) {
             setIsTeacherSearchOpen(false);
          }
       };
@@ -92,7 +92,7 @@ const TeacherManagementModal = ({
    const handleTeacherSearchChange = (value) => {
       setTeacherSearchTerm(value);
       setSelectedTeacherId('');
-      
+
       if (!isTeacherSearchOpen && searchInputRef.current) {
          const rect = searchInputRef.current.getBoundingClientRect();
          setSearchDropdownPosition({
@@ -247,7 +247,7 @@ const TeacherManagementModal = ({
 
          {/* Search Results Dropdown - Positioned outside modal for proper blur */}
          {isTeacherSearchOpen && (
-            <div 
+            <div
                ref={searchDropdownRef}
                className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-2xl shadow-2xl max-h-60 overflow-y-auto z-[60]"
                style={{

@@ -354,7 +354,6 @@ const TeacherQuestionGeneration = () => {
                                                 <span>Delete</span>
                                              </button>
 
-                                             {/* Fixed Tooltip - positioned to prevent overflow */}
                                              <div className="absolute bottom-full mb-2 right-0 px-3 py-2 backdrop-blur-xl bg-white/20 border border-white/20 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 min-w-max">
                                                 {set.isUsedInExam ? "Can't delete. Used for exam" : "Delete Question Set"}
                                                 <div className="absolute top-full right-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/20"></div>

@@ -31,7 +31,7 @@ const extractTextFromPdf = async (pdfPath) => {
       const imageOutputPath = path.join(tempImageDir, 'page');
 
       const options = {
-         firstPageToConvert: 1, 
+         firstPageToConvert: 1,
          lastPageToConvert: -1,
          pngFile: true
       };

@@ -76,9 +76,9 @@ export const register = (userData, role) => async (dispatch) => {
       if (role === 'student' && data.user) {
          dispatch({
             type: USER_LOGIN_SUCCESS,
-            payload: data.user, // Use data.user instead of data
+            payload: data.user,
          });
-         localStorage.setItem('userInfo', JSON.stringify(data.user)); // Store data.user
+         localStorage.setItem('userInfo', JSON.stringify(data.user));
       }
 
    } catch (error) {

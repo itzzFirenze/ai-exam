@@ -387,7 +387,7 @@ const CreateExamModal = ({
                         </div>
                      </div>
 
-                     <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl p-6">
+                     <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl p-6 ">
                         <h3 className="text-xl font-semibold text-white mb-6 flex items-center space-x-2">
                            <Calendar className="w-5 h-5" />
                            <span>Schedule</span>

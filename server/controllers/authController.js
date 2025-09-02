@@ -12,25 +12,21 @@ const registerStudent = async (req, res) => {
    const { firstName, lastName, email, password, registrationNo, courseId, currentSemester } = req.body;
 
    try {
-      // Check if email already exists in User model
       const userExists = await User.findOne({ email });
       if (userExists) {
          return res.status(400).json({ message: 'User with this email already exists.' });
       }
 
-      // Check if registration number already exists in Student model
       const studentRegNoExists = await Student.findOne({ registrationNo });
       if (studentRegNoExists) {
          return res.status(400).json({ message: 'Student with this registration number already exists.' });
       }
 
-      // Verify courseId exists
       const course = await Course.findById(courseId);
       if (!course) {
          return res.status(400).json({ message: 'Invalid Course ID provided.' });
       }
 
-      // Create the User (student role, automatically verified)
       const user = await User.create({
          email,
          password,
@@ -38,17 +34,15 @@ const registerStudent = async (req, res) => {
          isVerified: true,
       });
 
-      // Create the Student profile
       const student = await Student.create({
          firstName,
          lastName,
          registrationNo,
          course: course._id,
          currentSemester,
-         user: user._id, // Link to the User document
+         user: user._id,
       });
 
-      // Update the User document to reference the created Student profile
       user.profile = student._id;
       await user.save();
 
@@ -84,19 +78,16 @@ const registerTeacher = async (req, res) => {
    const { firstName, lastName, email, password, teacherId, contactEmail, phone, department } = req.body;
 
    try {
-      // Check if email already exists in User model
       const userExists = await User.findOne({ email });
       if (userExists) {
          return res.status(400).json({ message: 'User with this email already exists.' });
       }
 
-      // Check if teacherId already exists in Teacher model
       const teacherIdExists = await Teacher.findOne({ teacherId });
       if (teacherIdExists) {
          return res.status(400).json({ message: 'Teacher with this ID already exists.' });
       }
 
-      // Create the User (teacher role, not yet verified)
       const user = await User.create({
          email,
          password,
@@ -104,7 +95,6 @@ const registerTeacher = async (req, res) => {
          isVerified: false,
       });
 
-      // Create the Teacher profile
       const teacher = await Teacher.create({
          firstName,
          lastName,
@@ -112,11 +102,10 @@ const registerTeacher = async (req, res) => {
          contactEmail: contactEmail || email,
          phone,
          department,
-         user: user._id, // Link to the User document
+         user: user._id,
          registrationStatus: 'pending',
       });
 
-      // Update the User document to reference the created Teacher profile
       user.profile = teacher._id;
       await user.save();
 
@@ -150,16 +139,13 @@ const loginUser = async (req, res) => {
    const { email, password } = req.body;
 
    try {
-      // Find user by email
       const user = await User.findOne({ email });
 
       if (user && (await user.matchPassword(password))) {
-         // Check if teacher account is verified
          if (user.role === 'teacher' && !user.isVerified) {
             return res.status(403).json({ message: 'Your teacher account is pending verification by an Admin. Please wait for approval.' });
          }
 
-         // Manually fetch the profile based on user role
          let profile = null;
          if (user.profile) {
             if (user.role === 'student') {
@@ -192,9 +178,7 @@ const loginUser = async (req, res) => {
 // @access  Private (requires token)
 const getUserProfile = async (req, res) => {
    try {
-      // req.user is populated by the 'protect' middleware
       if (req.user) {
-         // Manually fetch the profile based on user role
          let profile = null;
          if (req.user.profile) {
             if (req.user.role === 'student') {

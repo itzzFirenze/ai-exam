@@ -557,7 +557,7 @@ const TeacherExamCreation = () => {
             )}
 
             {/* Search and Filter Controls */}
-            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-6 mb-8 relative z-40">
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-6 mb-8 relative z-40">
                <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1 relative">
                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 z-10" />
@@ -638,7 +638,7 @@ const TeacherExamCreation = () => {
                   </div>
                </div>
             ) : (
-               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl">
                   <div className="p-6 border-b border-white/10">
                      <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
@@ -666,7 +666,7 @@ const TeacherExamCreation = () => {
                         </p>
                      </div>
                   ) : (
-                     <div className="w-full overflow-x-hidden">
+                     <div className="w-full">
                         <table className="w-full">
                            <thead className="bg-white/10 border-b border-white/20">
                               <tr>

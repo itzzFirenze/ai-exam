@@ -15,7 +15,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0, direction: 'down' });
    const [currentFunFact, setCurrentFunFact] = useState('');
    const [factError, setFactError] = useState(false);
-   
+
    const dropdownRef = useRef(null);
    const buttonRef = useRef(null);
 
@@ -27,11 +27,10 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
    const questionGenerate = useSelector((state) => state.questionGenerate);
    const { loading: loadingGenerate, error: errorGenerate, success: successGenerate, questionSet: generatedQuestionSet } = questionGenerate;
 
-   // Handle clicking outside the dropdown to close it
    useEffect(() => {
       const handleClickOutside = (event) => {
-         if (dropdownRef.current && !dropdownRef.current.contains(event.target) && 
-             buttonRef.current && !buttonRef.current.contains(event.target)) {
+         if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+            buttonRef.current && !buttonRef.current.contains(event.target)) {
             setIsSubjectDropdownOpen(false);
          }
       };
@@ -199,7 +198,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
          const estimatedDropdownHeight = Math.min(teacherAssignedSubjects.length * 70, 300) + 20;
 
          const direction = (spaceBelow < estimatedDropdownHeight && spaceAbove > estimatedDropdownHeight) ? 'up' : 'down';
-         
+
          setDropdownPosition({
             top: direction === 'up' ? rect.top - estimatedDropdownHeight : rect.bottom + 4,
             left: rect.left,
@@ -474,7 +473,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
          {/* Subject Dropdown - Positioned outside modal for proper blur */}
          {isSubjectDropdownOpen && !loadingGenerate && (
-            <div 
+            <div
                ref={dropdownRef}
                className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-[60]"
                style={{

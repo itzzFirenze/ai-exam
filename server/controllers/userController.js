@@ -9,10 +9,8 @@ const Subject = require('../models/Subject');
 // @access  Private/Admin
 const getAllUsers = async (req, res) => {
    try {
-      // Find all users first without populate
       const users = await User.find({}).select('-password');
 
-      // Manually populate profiles based on role
       const populatedUsers = await Promise.all(
          users.map(async (user) => {
             const userObj = user.toObject();
@@ -50,7 +48,6 @@ const getUserById = async (req, res) => {
 
       const userObj = user.toObject();
 
-      // Manually populate profile based on role
       if (user.role === 'student') {
          const studentProfile = await Student.findById(user.profile).populate('course');
          userObj.profile = studentProfile;
@@ -63,7 +60,6 @@ const getUserById = async (req, res) => {
 
    } catch (error) {
       console.error(error);
-      // Handle CastError for invalid IDs
       if (error.name === 'CastError') {
          return res.status(400).json({ message: 'Invalid user ID format.' });
       }
@@ -87,7 +83,6 @@ const verifyTeacher = async (req, res) => {
          return res.status(400).json({ message: 'User is not a teacher.' });
       }
 
-      // Check if teacher profile exists and is not already verified
       const teacherProfile = await Teacher.findById(user.profile);
 
       if (!teacherProfile) {
@@ -98,11 +93,9 @@ const verifyTeacher = async (req, res) => {
          return res.status(400).json({ message: 'Teacher already verified.' });
       }
 
-      // Update User's isVerified status
       user.isVerified = true;
       await user.save();
 
-      // Update Teacher's registrationStatus
       teacherProfile.registrationStatus = 'approved';
       await teacherProfile.save();
 
@@ -125,7 +118,6 @@ const verifyTeacher = async (req, res) => {
 
    } catch (error) {
       console.error(error);
-      // Handle CastError for invalid IDs
       if (error.name === 'CastError') {
          return res.status(400).json({ message: 'Invalid user ID format.' });
       }
@@ -144,13 +136,10 @@ const deleteUser = async (req, res) => {
          return res.status(404).json({ message: 'User not found.' });
       }
 
-      // Prevent Admin from deleting themselves
       if (user.role === 'admin' && user._id.toString() === req.user._id.toString()) {
          return res.status(403).json({ message: 'Admin cannot delete their own account via this route.' });
       }
 
-
-      // Delete associated profile (Teacher or Student)
       if (user.profile && (user.role === 'teacher' || user.role === 'student')) {
          if (user.role === 'teacher') {
             await Teacher.findByIdAndDelete(user.profile);
@@ -177,19 +166,14 @@ const deleteUser = async (req, res) => {
 // @access  Private/Admin
 const getAdminStats = async (req, res) => {
    try {
-      // Get total users count
       const totalUsers = await User.countDocuments();
 
-      // Get active courses count
       const activeCourses = await Course.countDocuments();
 
-      // Get total subjects count
       const totalSubjects = await Subject.countDocuments();
 
-      // Get total students count
       const totalStudents = await Student.countDocuments();
 
-      // Additional stats you might want to include
       const totalTeachers = await User.countDocuments({ role: 'teacher' });
       const verifiedTeachers = await User.countDocuments({ role: 'teacher', isVerified: true });
       const pendingTeachers = await User.countDocuments({ role: 'teacher', isVerified: false });
@@ -221,10 +205,9 @@ const getAllTeachers = async (req, res) => {
          .populate('user', 'isVerified')
          .select('firstName lastName teacherId contactEmail department registrationStatus')
          .sort({ firstName: 1, lastName: 1 });
-      
-      // Filter only verified teachers
+
       const verifiedTeachers = teachers.filter(teacher => teacher.user && teacher.user.isVerified);
-      
+
       res.status(200).json(verifiedTeachers);
    } catch (error) {
       console.error('Error fetching teachers:', error);
