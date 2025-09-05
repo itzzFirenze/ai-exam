@@ -5,7 +5,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import './App.css';
 import Header from './components/Common/Header';
 import PrivateRoute from './components/PrivateRoute';
-import { PageWrapper, AnimatedHeader } from './Animations';
+import { PageWrapper, AnimatedHeader } from './components/ui/Animations';
 
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
