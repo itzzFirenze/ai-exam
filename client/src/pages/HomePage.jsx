@@ -9,8 +9,8 @@ const HomePage = () => {
    const { userInfo } = userLogin;
 
    return (
-      <BackgroundLines className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
-         <div className="relative z-10 container mx-auto px-6 py-36">
+      <BackgroundLines className="min-h-fit bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
+         <div className="relative z-10 container mx-auto px-6 pt-36 pb-20">
             {/* Hero Section */}
             <div className="text-center mb-16">
                <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-white via-cyan-200 to-purple-200 bg-clip-text text-transparent">

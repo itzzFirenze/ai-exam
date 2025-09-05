@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { register } from '../../redux/actions/authActions';
 import axios from 'axios';
-import { CheckCircle, UserRound, AtSign, Lock, IdCard, Calendar1, Layers, Eye, EyeOff, Phone, Building, ChevronDown, UserRoundPlus, ArrowLeft, LoaderCircle } from 'lucide-react';
+import { CheckCircle, UserRound, AtSign, Lock, IdCard, Calendar1, Layers, Eye, EyeOff, Phone, Building, ChevronDown, ChevronUp, UserRoundPlus, ArrowLeft, LoaderCircle } from 'lucide-react';
 import { PiStudent } from "react-icons/pi";
 
 const RegisterPage = () => {
@@ -66,6 +66,23 @@ const RegisterPage = () => {
       }
    };
 
+   // Semester increment/decrement functions
+   const handleSemesterIncrement = () => {
+      const currentValue = parseInt(currentSemester) || 0;
+      if (maxSemester && currentValue < maxSemester) {
+         setCurrentSemester((currentValue + 1).toString());
+      } else if (!maxSemester && currentValue < 20) { // fallback max
+         setCurrentSemester((currentValue + 1).toString());
+      }
+   };
+
+   const handleSemesterDecrement = () => {
+      const currentValue = parseInt(currentSemester) || 0;
+      if (currentValue > 1) {
+         setCurrentSemester((currentValue - 1).toString());
+      }
+   };
+
    const handleSemesterChange = (e) => {
       const value = e.target.value;
       if (value === '') {
@@ -115,8 +132,8 @@ const RegisterPage = () => {
          if (role === 'student') {
             navigate('/student/dashboard');
          } else if (role === 'teacher') {
-            window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
             setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
+            window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
          }
       }
    }, [navigate, success, role]);
@@ -126,6 +143,7 @@ const RegisterPage = () => {
       setMessage(null);
 
       if (password !== confirmPassword) {
+         window.scrollTo(0.0, { behavior: "smooth" });
          setMessage('Passwords do not match');
          return;
       }
@@ -188,7 +206,7 @@ const RegisterPage = () => {
 
                {/* Register Form Card */}
                <div className="relative group">
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
+                  <div className="bg-white/10 border border-white/20 rounded-3xl p-8 shadow-2xl hover:shadow-cyan-500/10 transition-all duration-500">
                      <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover:opacity-50 transition-opacity duration-500 -z-10 blur-xl"></div>
 
                      {message && (
@@ -424,17 +442,31 @@ const RegisterPage = () => {
                                           <Calendar1 className="w-5 h-5 transition-all duration-300 group-focus-within/sem:invert group-focus-within/sem:brightness-0 group-focus-within/sem:drop-shadow-[0_0_1px_rgba(255,255,255,0.8)] text-gray-400" />
                                        </div>
                                        <input
-                                          type="number"
+                                          type="text"
                                           id="currentSemester"
                                           name="currentSemester"
                                           value={currentSemester}
                                           onChange={handleSemesterChange}
                                           required
-                                          min="1"
-                                          max={maxSemester || undefined}
-                                          className="w-full pl-10 pr-4 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
+                                          className="w-full pl-10 pr-12 py-3 bg-white/5 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-cyan-400/50 transition-all duration-300"
                                           placeholder={maxSemester ? `1-${maxSemester}` : "Enter semester"}
                                        />
+                                       <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                                          <button
+                                             type="button"
+                                             onClick={handleSemesterIncrement}
+                                             className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                          >
+                                             <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                                          </button>
+                                          <button
+                                             type="button"
+                                             onClick={handleSemesterDecrement}
+                                             className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                          >
+                                             <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                                          </button>
+                                       </div>
                                     </div>
                                     {maxSemester && parseInt(currentSemester) > maxSemester && (
                                        <p className="text-red-400 text-xs mt-1">
@@ -450,7 +482,7 @@ const RegisterPage = () => {
                                  </label>
 
                                  {courses.length === 0 ? (
-                                    <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-4 h-14 flex items-center">
+                                    <div className="bg-white/10 border border-white/20 rounded-2xl px-4 py-4 h-14 flex items-center">
                                        <p className="text-white/70">Loading courses...</p>
                                     </div>
                                  ) : (
@@ -461,7 +493,7 @@ const RegisterPage = () => {
                                        <button
                                           type="button"
                                           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                          className="w-full h-14 pl-12 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-cyan-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer"
+                                          className="w-full h-14 pl-12 pr-10 py-3 text-left bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-cyan-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer"
                                        >
                                           {getSelectedCourseName()}
                                        </button>
@@ -474,7 +506,7 @@ const RegisterPage = () => {
                                        {/* Dropdown Menu */}
                                        {isDropdownOpen && (
                                           <div className="absolute top-full mt-2 w-full z-50">
-                                             <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto">
+                                             <div className="backdrop-blur-2xl bg-white/20 border border-white/30 rounded-2xl p-2 shadow-2xl max-h-60 overflow-y-auto overflow-hidden">
                                                 {courses.map(course => (
                                                    <div
                                                       key={course._id}
@@ -483,8 +515,8 @@ const RegisterPage = () => {
                                                    >
                                                       <div>
                                                          <span className="block">{course.name} ({course.code})</span>
-                                                         <span className="text-xs text-gray-400">
-                                                            {course.durationYears} years • {course.semestersPerYear} sem/year • Max: {course.durationYears * course.semestersPerYear} sem
+                                                         <span className="text-xs text-white/80 flex items-start">
+                                                            {course.durationYears} years • {course.semestersPerYear} sem/year
                                                          </span>
                                                       </div>
                                                       {courseId === course._id && (
