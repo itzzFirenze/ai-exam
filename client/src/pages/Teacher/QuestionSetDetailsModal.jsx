@@ -204,12 +204,12 @@ const QuestionSetDetailsModal = ({
                                                 Correct: {q.correctAnswer}
                                              </span>
                                           </div>
-                                          {/* <div className={`backdrop-blur-xl border rounded-xl px-3 py-1 ${q.difficulty === 'easy' ? 'bg-green-500/20 border-green-400/30 text-green-300' :
+                                          <div className={`backdrop-blur-xl border rounded-xl px-3 py-1 ${q.difficulty === 'easy' ? 'bg-green-500/20 border-green-400/30 text-green-300' :
                                              q.difficulty === 'medium' ? 'bg-yellow-500/20 border-yellow-400/30 text-yellow-300' :
                                                 'bg-red-500/20 border-red-400/30 text-red-300'
                                              }`}>
                                              <span className="text-sm font-medium capitalize">{q.difficulty}</span>
-                                          </div> */}
+                                          </div>
                                        </div>
 
                                        <div className="flex items-center space-x-2">
