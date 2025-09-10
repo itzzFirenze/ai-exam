@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { ArrowLeft, FileText, Clock, Calendar, Play, BarChart3, CheckCircle, AlertCircle, BookOpen, Users } from 'lucide-react';
 import Message from '../../components/Message';
 import Loader from '../../components/Loader';
 import { listAllocatedExams, listMyExamAttempts } from '../../redux/actions/examActions';
@@ -24,139 +25,239 @@ const StudentMyExams = () => {
       return attempts?.find(attempt => attempt.exam?._id === examId);
    };
 
-   return (
-      <div className="container py-36">
-         <div className="row">
-            <div className="col-12">
-               <div className="d-flex justify-content-between align-items-center mb-4">
-                  <h1 className="h2 text-primary fw-bold">My Allocated Exams</h1>
-                  <Link to="/student/dashboard" className="btn btn-outline-secondary">
-                     <i className="fas fa-arrow-left me-2"></i>Back to Dashboard
-                  </Link>
+   // Helper function to get exam status
+   const getExamStatus = (exam, examAttempt) => {
+      if (examAttempt) return 'completed';
+      const isUpcoming = new Date(exam.scheduledDate) > new Date();
+      return isUpcoming ? 'upcoming' : 'available';
+   };
+
+   // Helper function to get status badge
+   const getStatusBadge = (status) => {
+      switch (status) {
+         case 'completed':
+            return (
+               <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-green-500/30 text-green-300 text-xs font-medium">
+                  <CheckCircle className="w-3 h-3" />
+                  <span>Completed</span>
                </div>
+            );
+         case 'upcoming':
+            return (
+               <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-blue-500/30 text-blue-300 text-xs font-medium">
+                  <Clock className="w-3 h-3" />
+                  <span>Upcoming</span>
+               </div>
+            );
+         case 'available':
+            return (
+               <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-yellow-500/30 text-yellow-300 text-xs font-medium">
+                  <AlertCircle className="w-3 h-3" />
+                  <span>Available</span>
+               </div>
+            );
+         default:
+            return null;
+      }
+   };
 
-               {loading ? (
-                  <Loader />
-               ) : error ? (
-                  <Message variant='danger'>{error}</Message>
-               ) : (
-                  <>
-                     {exams && exams.length === 0 ? (
-                        <div className="text-center py-5">
-                           <div className="mb-4">
-                              <i className="fas fa-clipboard-list fa-4x text-muted"></i>
-                           </div>
-                           <Message variant='info'>
-                              <h5>No exams currently allocated to you.</h5>
-                              <p className="mb-0">Check back later or contact your instructor if you believe this is an error.</p>
-                           </Message>
-                        </div>
-                     ) : (
-                        <div className="card shadow-sm">
-                           <div className="card-header bg-light">
-                              <h5 className="mb-0">
-                                 <i className="fas fa-list-alt me-2"></i>
-                                 Your Exams ({exams ? exams.length : 0})
-                              </h5>
-                           </div>
-                           <div className="card-body p-0">
-                              <div className="table-responsive">
-                                 <table className="table table-hover mb-0">
-                                    <thead className="table-dark">
-                                       <tr>
-                                          <th scope="col" style={{minWidth: '200px'}}>Title</th>
-                                          <th scope="col" style={{minWidth: '150px'}}>Subject</th>
-                                          <th scope="col" className="text-center" style={{minWidth: '100px'}}>Questions</th>
-                                          <th scope="col" className="text-center" style={{minWidth: '100px'}}>Duration</th>
-                                          <th scope="col" style={{minWidth: '160px'}}>Scheduled Date</th>
-                                          <th scope="col" className="text-center" style={{minWidth: '100px'}}>Status</th>
-                                          <th scope="col" className="text-center" style={{minWidth: '180px'}}>Actions</th>
-                                       </tr>
-                                    </thead>
-                                    <tbody>
-                                       {exams && exams.map((exam) => {
-                                          const isUpcoming = new Date(exam.scheduledDate) > new Date();
-                                          const scheduledDate = new Date(exam.scheduledDate);
-                                          const examAttempt = findAttemptForExam(exam._id);
+   const completedCount = exams?.filter(exam => findAttemptForExam(exam._id)).length || 0;
+   const upcomingCount = exams?.filter(exam => !findAttemptForExam(exam._id) && new Date(exam.scheduledDate) > new Date()).length || 0;
+   const availableCount = exams?.filter(exam => !findAttemptForExam(exam._id) && new Date(exam.scheduledDate) <= new Date()).length || 0;
 
-                                          return (
-                                             <tr key={exam._id}>
-                                                <td className="fw-medium">{exam.title}</td>
-                                                <td>
-                                                   {exam.subject ? (
-                                                      <div>
-                                                         <div className="fw-medium">{exam.subject.name}</div>
-                                                         <small className="text-muted">({exam.subject.code})</small>
-                                                      </div>
-                                                   ) : (
-                                                      <span className="text-muted">N/A</span>
-                                                   )}
-                                                </td>
-                                                <td className="text-center">
-                                                   <span className="badge bg-light text-dark border">
-                                                      {exam.questionSet ? exam.questionSet.totalQuestions : 'N/A'}
-                                                   </span>
-                                                </td>
-                                                <td className="text-center">
-                                                   <span className="fw-medium text-warning">
-                                                      {exam.durationMinutes} min
-                                                   </span>
-                                                </td>
-                                                <td>
-                                                   <div>
-                                                      <div className="fw-medium">{scheduledDate.toLocaleDateString()}</div>
-                                                      <small className="text-muted">{scheduledDate.toLocaleTimeString()}</small>
-                                                   </div>
-                                                </td>
-                                                <td className="text-center">
-                                                   {examAttempt ? (
-                                                      <span className="badge bg-success">
-                                                         Completed
-                                                      </span>
-                                                   ) : isUpcoming ? (
-                                                      <span className="badge bg-primary">
-                                                         Upcoming
-                                                      </span>
-                                                   ) : (
-                                                      <span className="badge bg-warning">
-                                                         Available
-                                                      </span>
-                                                   )}
-                                                </td>
-                                                <td className="text-center">
-                                                   <div className="d-flex gap-1 justify-content-center">
-                                                      {!isUpcoming && !examAttempt && (
-                                                         <Link
-                                                            to={`/student/dashboard/take-exam/${exam._id}`}
-                                                            className="btn btn-sm btn-primary"
-                                                            title="Take Exam"
-                                                         >
-                                                            <i className="fas fa-play me-1"></i>Take Exam
-                                                         </Link>
-                                                      )}
-                                                      {examAttempt && (
-                                                         <Link
-                                                            to={`/student/dashboard/exam-results/${examAttempt._id}`}
-                                                            className="btn btn-sm btn-outline-secondary"
-                                                            title="View Results"
-                                                         >
-                                                            <i className="fas fa-chart-bar me-1"></i>Results
-                                                         </Link>
-                                                      )}
-                                                   </div>
-                                                </td>
-                                             </tr>
-                                          );
-                                       })}
-                                    </tbody>
-                                 </table>
-                              </div>
-                           </div>
+   return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+         <div className="max-w-7xl mx-auto">
+            {/* Header Section */}
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
+               <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                     <Link
+                        to="/student/dashboard"
+                        className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-3 hover:bg-white/15 transition-all duration-300"
+                     >
+                        <ArrowLeft className="w-6 h-6 text-white" />
+                     </Link>
+                     <div>
+                        <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">
+                           My Allocated Exams
+                        </h1>
+                        <p className="text-white/70">View and manage your examination schedule</p>
+                     </div>
+                  </div>
+                  <div className="mt-6 md:mt-0 flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-4">
+                     <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-6 py-3">
+                        <p className="text-white/80 text-sm">Total Exams</p>
+                        <p className="text-white font-semibold text-xl">{exams ? exams.length : 0}</p>
+                     </div>
+                     <div className="flex space-x-2">
+                        <div className="backdrop-blur-xl bg-green-500/20 border border-green-400/30 rounded-2xl px-4 py-2">
+                           <p className="text-green-300 text-xs">Completed</p>
+                           <p className="text-green-300 font-semibold">{completedCount}</p>
                         </div>
-                     )}
-                  </>
-               )}
+                        <div className="backdrop-blur-xl bg-yellow-500/20 border border-yellow-400/30 rounded-2xl px-4 py-2">
+                           <p className="text-yellow-300 text-xs">Available</p>
+                           <p className="text-yellow-300 font-semibold">{availableCount}</p>
+                        </div>
+                        <div className="backdrop-blur-xl bg-blue-500/20 border border-blue-400/30 rounded-2xl px-4 py-2">
+                           <p className="text-blue-300 text-xs">Upcoming</p>
+                           <p className="text-blue-300 font-semibold">{upcomingCount}</p>
+                        </div>
+                     </div>
+                  </div>
+               </div>
             </div>
+
+            {/* Loading State */}
+            {loading && (
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
+                  <div className="flex items-center justify-center space-x-3">
+                     <div className="animate-spin w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full"></div>
+                     <p className="text-white text-lg">Loading exams...</p>
+                  </div>
+               </div>
+            )}
+
+            {/* Error State */}
+            {error && (
+               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-3xl p-8">
+                  <div className="flex items-center space-x-3">
+                     <AlertCircle className="w-6 h-6 text-red-400" />
+                     <div>
+                        <p className="text-red-300 font-semibold">Error</p>
+                        <p className="text-red-200">{error}</p>
+                     </div>
+                  </div>
+               </div>
+            )}
+
+            {/* No Exams State */}
+            {!loading && !error && exams && exams.length === 0 && (
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-12">
+                  <div className="text-center">
+                     <FileText className="w-16 h-16 text-white/30 mx-auto mb-6" />
+                     <h3 className="text-2xl font-bold text-white mb-4">No Exams Allocated</h3>
+                     <p className="text-white/70 text-lg mb-2">No exams are currently allocated to you.</p>
+                     <p className="text-white/50">Check back later or contact your instructor if you believe this is an error.</p>
+                  </div>
+               </div>
+            )}
+
+            {/* Exams List */}
+            {!loading && !error && exams && exams.length > 0 && (
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
+                  <div className="p-6 border-b border-white/10">
+                     <div className="flex items-center space-x-3">
+                        <div className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-2xl p-3">
+                           <FileText className="w-6 h-6 text-purple-300" />
+                        </div>
+                        <h2 className="text-2xl font-bold text-white">Your Examinations ({exams.length})</h2>
+                     </div>
+                  </div>
+
+                  <div className="p-6">
+                     <div className="space-y-6">
+                        {exams.map((exam) => {
+                           const scheduledDate = new Date(exam.scheduledDate);
+                           const examAttempt = findAttemptForExam(exam._id);
+                           const status = getExamStatus(exam, examAttempt);
+
+                           return (
+                              <div
+                                 key={exam._id}
+                                 className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-6 hover:bg-white/15 transition-all duration-300"
+                              >
+                                 <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between space-y-4 lg:space-y-0">
+                                    {/* Exam Info */}
+                                    <div className="flex-1 space-y-3">
+                                       <div className="flex flex-col md:flex-row md:items-center md:space-x-4">
+                                          <h3 className="text-white font-semibold text-xl mb-2 md:mb-0">{exam.title}</h3>
+                                          {getStatusBadge(status)}
+                                       </div>
+
+                                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                          {/* Subject */}
+                                          <div className="flex items-center space-x-2">
+                                             <BookOpen className="w-4 h-4 text-blue-400" />
+                                             <div>
+                                                {exam.subject ? (
+                                                   <>
+                                                      <p className="text-white text-sm font-medium">{exam.subject.name}</p>
+                                                      <p className="text-white/60 text-xs">({exam.subject.code})</p>
+                                                   </>
+                                                ) : (
+                                                   <p className="text-white/60 text-sm">Subject N/A</p>
+                                                )}
+                                             </div>
+                                          </div>
+
+                                          {/* Questions */}
+                                          <div className="flex items-center space-x-2">
+                                             <Users className="w-4 h-4 text-green-400" />
+                                             <div>
+                                                <p className="text-white text-sm font-medium">
+                                                   {exam.questionSet ? exam.questionSet.totalQuestions : 'N/A'} Questions
+                                                </p>
+                                                <p className="text-white/60 text-xs">Total</p>
+                                             </div>
+                                          </div>
+
+                                          {/* Duration */}
+                                          <div className="flex items-center space-x-2">
+                                             <Clock className="w-4 h-4 text-yellow-400" />
+                                             <div>
+                                                <p className="text-white text-sm font-medium">{exam.durationMinutes} min</p>
+                                                <p className="text-white/60 text-xs">Duration</p>
+                                             </div>
+                                          </div>
+
+                                          {/* Scheduled Date */}
+                                          <div className="flex items-center space-x-2">
+                                             <Calendar className="w-4 h-4 text-purple-400" />
+                                             <div>
+                                                <p className="text-white text-sm font-medium">{scheduledDate.toLocaleDateString()}</p>
+                                                <p className="text-white/60 text-xs">{scheduledDate.toLocaleTimeString()}</p>
+                                             </div>
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                    {/* Actions */}
+                                    <div className="flex items-center space-x-3">
+                                       {status === 'available' && !examAttempt && (
+                                          <Link
+                                             to={`/student/dashboard/take-exam/${exam._id}`}
+                                             className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2"
+                                          >
+                                             <Play className="w-4 h-4" />
+                                             <span>Take Exam</span>
+                                          </Link>
+                                       )}
+                                       {examAttempt && (
+                                          <Link
+                                             to={`/student/dashboard/exam-results/${examAttempt._id}`}
+                                             className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 hover:from-blue-500/30 hover:to-cyan-500/30 border border-blue-400/30 text-blue-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2"
+                                          >
+                                             <BarChart3 className="w-4 h-4" />
+                                             <span>View Results</span>
+                                          </Link>
+                                       )}
+                                       {status === 'upcoming' && (
+                                          <div className="backdrop-blur-xl bg-white/10 border border-white/20 text-white/60 px-6 py-3 rounded-2xl font-medium flex items-center space-x-2 cursor-not-allowed">
+                                             <Clock className="w-4 h-4" />
+                                             <span>Not Available Yet</span>
+                                          </div>
+                                       )}
+                                    </div>
+                                 </div>
+                              </div>
+                           );
+                        })}
+                     </div>
+                  </div>
+               </div>
+            )}
+
          </div>
       </div>
    );
