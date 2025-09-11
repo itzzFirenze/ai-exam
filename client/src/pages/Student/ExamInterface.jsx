@@ -14,7 +14,6 @@ const ExamInterface = ({
    submitError,
    timerExpired,
    onTimerComplete,
-   examStartTime,
    fullScreenExited,
    warningCount
 }) => {
@@ -24,12 +23,12 @@ const ExamInterface = ({
    const currentQuestion = shuffledQuestions[currentQuestionIndex];
 
    useEffect(() => {
-      if (examStartTime && exam.duration) {
+      if (exam.scheduledDate && exam.duration) {
          const updateTimer = () => {
             const now = new Date().getTime();
-            const startTime = new Date(examStartTime).getTime();
-            const endTime = startTime + (exam.duration * 60 * 1000);
-            const remaining = endTime - now;
+            const examStartTime = new Date(exam.scheduledDate).getTime();
+            const examEndTime = examStartTime + (exam.duration * 60 * 1000);
+            const remaining = examEndTime - now;
 
             if (remaining <= 0) {
                setTimeRemaining(0);
@@ -44,7 +43,7 @@ const ExamInterface = ({
 
          return () => clearInterval(interval);
       }
-   }, [examStartTime, exam.duration, onTimerComplete]);
+   }, [exam.scheduledDate, exam.duration, onTimerComplete]);
 
    const formatTime = (milliseconds) => {
       const totalSeconds = Math.floor(milliseconds / 1000);
@@ -147,10 +146,10 @@ const ExamInterface = ({
                                  onClick={() => setCurrentQuestionIndex(idx)}
                                  disabled={submitLoading || timerExpired}
                                  className={`min-w-8 h-8 rounded-xl font-medium text-xs transition-all duration-300 flex items-center justify-center flex-shrink-0 ${idx === currentQuestionIndex
-                                       ? 'bg-purple-500/30 border-2 border-purple-400/60 text-purple-300'
-                                       : studentAnswers[shuffledQuestions[idx]._id]
-                                          ? 'bg-green-500/20 border border-green-400/40 text-green-300'
-                                          : 'bg-white/10 border border-white/20 text-white/70 hover:bg-white/15'
+                                    ? 'bg-purple-500/30 border-2 border-purple-400/60 text-purple-300'
+                                    : studentAnswers[shuffledQuestions[idx]._id]
+                                       ? 'bg-green-500/20 border border-green-400/40 text-green-300'
+                                       : 'bg-white/10 border border-white/20 text-white/70 hover:bg-white/15'
                                     } ${(submitLoading || timerExpired) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                               >
                                  {studentAnswers[shuffledQuestions[idx]._id] && idx !== currentQuestionIndex && (
@@ -213,8 +212,8 @@ const ExamInterface = ({
                               <div
                                  key={idx}
                                  className={`backdrop-blur-xl border rounded-2xl p-4 transition-all duration-300 cursor-pointer ${studentAnswers[currentQuestion._id] === option
-                                       ? 'bg-purple-500/20 border-purple-400/40 shadow-lg shadow-purple-500/10'
-                                       : 'bg-white/10 border-white/20 hover:bg-white/15 hover:border-white/30'
+                                    ? 'bg-purple-500/20 border-purple-400/40 shadow-lg shadow-purple-500/10'
+                                    : 'bg-white/10 border-white/20 hover:bg-white/15 hover:border-white/30'
                                     }`}
                                  onClick={() => !submitLoading && !timerExpired && handleOptionChange(currentQuestion._id, option)}
                               >
@@ -229,8 +228,8 @@ const ExamInterface = ({
                                        className="sr-only"
                                     />
                                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${studentAnswers[currentQuestion._id] === option
-                                          ? 'border-purple-400 bg-purple-500/30'
-                                          : 'border-white/40'
+                                       ? 'border-purple-400 bg-purple-500/30'
+                                       : 'border-white/40'
                                        }`}>
                                        {studentAnswers[currentQuestion._id] === option && (
                                           <div className="w-2.5 h-2.5 bg-purple-400 rounded-full"></div>
@@ -238,8 +237,8 @@ const ExamInterface = ({
                                     </div>
                                     <div className="flex items-center space-x-3 flex-1">
                                        <span className={`font-semibold text-sm px-2 py-1 rounded-lg ${studentAnswers[currentQuestion._id] === option
-                                             ? 'bg-purple-500/30 text-purple-300'
-                                             : 'bg-white/10 text-white/70'
+                                          ? 'bg-purple-500/30 text-purple-300'
+                                          : 'bg-white/10 text-white/70'
                                           }`}>
                                           {String.fromCharCode(65 + idx)}
                                        </span>
@@ -258,8 +257,8 @@ const ExamInterface = ({
                               <div
                                  key={idx}
                                  className={`backdrop-blur-xl border rounded-2xl p-4 transition-all duration-300 cursor-pointer ${studentAnswers[currentQuestion._id] === option
-                                       ? 'bg-purple-500/20 border-purple-400/40 shadow-lg shadow-purple-500/10'
-                                       : 'bg-white/10 border-white/20 hover:bg-white/15 hover:border-white/30'
+                                    ? 'bg-purple-500/20 border-purple-400/40 shadow-lg shadow-purple-500/10'
+                                    : 'bg-white/10 border-white/20 hover:bg-white/15 hover:border-white/30'
                                     }`}
                                  onClick={() => !submitLoading && !timerExpired && handleOptionChange(currentQuestion._id, option)}
                               >
@@ -274,16 +273,16 @@ const ExamInterface = ({
                                        className="sr-only"
                                     />
                                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${studentAnswers[currentQuestion._id] === option
-                                          ? 'border-purple-400 bg-purple-500/30'
-                                          : 'border-white/40'
+                                       ? 'border-purple-400 bg-purple-500/30'
+                                       : 'border-white/40'
                                        }`}>
                                        {studentAnswers[currentQuestion._id] === option && (
                                           <div className="w-2.5 h-2.5 bg-purple-400 rounded-full"></div>
                                        )}
                                     </div>
                                     <span className={`text-lg font-medium ${studentAnswers[currentQuestion._id] === option
-                                          ? 'text-purple-300'
-                                          : 'text-white'
+                                       ? 'text-purple-300'
+                                       : 'text-white'
                                        }`}>
                                        {option}
                                     </span>

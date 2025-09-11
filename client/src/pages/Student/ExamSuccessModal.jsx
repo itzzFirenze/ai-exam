@@ -1,0 +1,85 @@
+import React from 'react';
+import { Check, Trophy, X, CheckCircle } from 'lucide-react';
+
+const ExamSuccessModal = ({ isOpen, score, maxScore, onClose }) => {
+   if (!isOpen) return null;
+
+   const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+
+   return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+         {/* Backdrop */}
+         <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={onClose}
+         ></div>
+
+         {/* Modal */}
+         <div className="relative backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            {/* Close Button */}
+            <button
+               onClick={onClose}
+               className="absolute top-4 right-4 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 rounded-full p-2 transition-all duration-300"
+            >
+               <X className="w-4 h-4 text-white" />
+            </button>
+
+            {/* Header */}
+            <div className="text-center mb-6">
+               <div className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-400/30 rounded-2xl p-3 w-fit mx-auto mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-300" />
+               </div>
+               <h2 className="text-2xl font-bold text-white mb-2">Exam Submitted Successfully!</h2>
+               <p className="text-white/70">
+                  Your exam has been submitted and your results are now available.
+               </p>
+            </div>
+
+            {/* Score Summary */}
+            <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
+               <h3 className="text-white font-semibold mb-3">Your Results</h3>
+               <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                     <span className="text-white/70">Total Questions:</span>
+                     <span className="text-white font-medium">{maxScore}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                     <span className="text-white/70">Correct Answers:</span>
+                     <div className="flex items-center space-x-1">
+                        <span className="text-green-300 font-medium">{score}</span>
+                     </div>
+                  </div>
+                  <div className="flex justify-between items-center">
+                     <span className="text-white/70">Incorrect:</span>
+                     <span className="text-red-300 font-medium">{maxScore - score}</span>
+                  </div>
+                  <div className="flex justify-between items-center pt-3 border-t border-white/10">
+                     <span className="text-white/70">Final Score:</span>
+                     <div className="flex items-center space-x-2">
+                        <Trophy className="w-5 h-5 text-yellow-400" />
+                        <span className="text-yellow-300 font-bold text-lg">
+                           {score}/{maxScore}
+                        </span>
+                        <span className="text-yellow-300/80 text-sm">
+                           ({percentage}%)
+                        </span>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Action Button */}
+            <button
+               onClick={onClose}
+               className="w-full backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center justify-center space-x-2"
+            >
+               <Trophy className="w-4 h-4" />
+               <span>View Detailed Results</span>
+            </button>
+
+         </div>
+      </div>
+   );
+};
+
+export default ExamSuccessModal;

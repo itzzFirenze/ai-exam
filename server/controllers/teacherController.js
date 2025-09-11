@@ -479,7 +479,7 @@ const listMyExams = async (req, res) => {
             model: 'Student',
             select: 'firstName lastName registrationNo'
          })
-         .sort({ scheduledDate: 1 });
+         .sort({ createdAt: -1 });
 
       const now = new Date();
       const updatedExams = [];

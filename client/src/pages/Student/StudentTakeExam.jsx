@@ -12,6 +12,8 @@ import {
 } from '../../redux/constants/examConstants';
 import ExamPreview from './ExamPreview';
 import ExamInterface from './ExamInterface';
+import FullscreenWarningModal from './FullScreenWarningModal';
+import ExamSuccessModal from './ExamSuccessModal';
 
 const StudentTakeExam = () => {
    const dispatch = useDispatch();
@@ -31,8 +33,24 @@ const StudentTakeExam = () => {
    const [examStartTime, setExamStartTime] = useState(null);
    const [shuffledQuestions, setShuffledQuestions] = useState([]);
    const [fullScreenExited, setFullScreenExited] = useState(false);
+   const [showFullscreenWarning, setShowFullscreenWarning] = useState(false);
+   const [showSuccessModal, setShowSuccessModal] = useState(false);
    const startTimeRef = useRef(null);
    const warningCountRef = useRef(0);
+
+   // Add this function after your useState declarations and before your useEffects
+   const enterFullscreen = () => {
+      const element = document.documentElement;
+      if (element.requestFullscreen) {
+         element.requestFullscreen();
+      } else if (element.mozRequestFullScreen) {
+         element.mozRequestFullScreen();
+      } else if (element.webkitRequestFullscreen) {
+         element.webkitRequestFullscreen();
+      } else if (element.msRequestFullscreen) {
+         element.msRequestFullscreen();
+      }
+   };
 
    // Shuffle array function
    const shuffleArray = (array) => {
@@ -64,23 +82,26 @@ const StudentTakeExam = () => {
          if (examStarted && !document.fullscreenElement && !timerExpired && !submitSuccess) {
             warningCountRef.current += 1;
             setFullScreenExited(true);
-            
+
             if (warningCountRef.current >= 3) {
-               alert('You have exited fullscreen mode multiple times. The exam will be submitted automatically for security reasons.');
                handleAutoSubmit();
             } else {
-               alert(`Warning ${warningCountRef.current}/3: You exited fullscreen mode. The exam may be submitted automatically if this continues.`);
-               // Try to re-enter fullscreen
-               if (document.documentElement.requestFullscreen) {
-                  document.documentElement.requestFullscreen();
-               }
+               setShowFullscreenWarning(true);
             }
+         } else if (document.fullscreenElement) {
+            setFullScreenExited(false);
          }
       };
 
       document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.addEventListener('msfullscreenchange', handleFullscreenChange);
       return () => {
          document.removeEventListener('fullscreenchange', handleFullscreenChange);
+         document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+         document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+         document.removeEventListener('msfullscreenchange', handleFullscreenChange);
       };
    }, [examStarted, timerExpired, submitSuccess]);
 
@@ -100,15 +121,12 @@ const StudentTakeExam = () => {
       if (submitSuccess && submissionResult) {
          // Exit fullscreen when exam is submitted
          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
+            document.exitFullscreen().catch(() => { });
          }
-         alert(`Exam Submitted! Your score: ${submissionResult.totalScore}/${submissionResult.maxScore}`);
-         dispatch({ type: EXAM_ATTEMPT_CREATE_RESET });
-         dispatch({ type: EXAM_DETAILS_RESET });
-         navigate(`/student/dashboard/exam-results/${submissionResult.attemptId}`, { replace: true });
-         return;
+         setShowSuccessModal(true);
+         // Remove the immediate navigation and dispatch calls from here
       }
-   }, [submitSuccess, submissionResult, navigate, dispatch]);
+   }, [submitSuccess, submissionResult]);
 
    useEffect(() => {
       if (!submitSuccess && !loading && (!exam || !exam._id || exam._id !== examId)) {
@@ -161,7 +179,7 @@ const StudentTakeExam = () => {
       const startTime = new Date();
       setExamStartTime(startTime);
       startTimeRef.current = startTime.toISOString();
-      
+
       // Request full screen
       if (document.documentElement.requestFullscreen) {
          document.documentElement.requestFullscreen();
@@ -227,7 +245,7 @@ const StudentTakeExam = () => {
                   <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
                      <div className="text-center">
                         <p className="text-white text-lg mb-6">Exam details could not be loaded. Please try again from My Exams.</p>
-                        <button 
+                        <button
                            onClick={() => navigate('/student/dashboard/my-exams')}
                            className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 hover:from-purple-500/30 hover:to-blue-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 mx-auto"
                         >
@@ -261,7 +279,7 @@ const StudentTakeExam = () => {
                <div className="backdrop-blur-2xl bg-yellow-500/10 border border-yellow-400/30 rounded-3xl p-8">
                   <div className="text-center">
                      <p className="text-white text-lg mb-6">This exam has no questions available. Please contact your instructor.</p>
-                     <button 
+                     <button
                         onClick={() => navigate('/student/dashboard/my-exams')}
                         className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 hover:from-purple-500/30 hover:to-blue-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 mx-auto"
                      >
@@ -301,6 +319,27 @@ const StudentTakeExam = () => {
                warningCount={warningCountRef.current}
             />
          )}
+
+         <FullscreenWarningModal
+            isOpen={showFullscreenWarning}
+            warningCount={warningCountRef.current}
+            onConfirm={() => {
+               setShowFullscreenWarning(false);
+               enterFullscreen();
+            }}
+         />
+
+         <ExamSuccessModal
+            isOpen={showSuccessModal}
+            score={submissionResult?.totalScore || 0}
+            maxScore={submissionResult?.maxScore || 0}
+            onClose={() => {
+               setShowSuccessModal(false);
+               dispatch({ type: EXAM_ATTEMPT_CREATE_RESET });
+               dispatch({ type: EXAM_DETAILS_RESET });
+               navigate(`/student/dashboard/exam-results/${submissionResult.attemptId}`, { replace: true });
+            }}
+         />
       </div>
    );
 };

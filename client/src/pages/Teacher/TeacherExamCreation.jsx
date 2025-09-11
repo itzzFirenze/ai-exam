@@ -124,7 +124,7 @@ const TeacherExamCreation = () => {
                return b.title.toLowerCase().localeCompare(a.title.toLowerCase());
             case 'date':
             default:
-               return new Date(b.scheduledDate) - new Date(a.scheduledDate);
+               return new Date(b.createdAt) - new Date(a.createdAt);
          }
       });
 
