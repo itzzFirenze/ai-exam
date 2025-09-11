@@ -192,11 +192,18 @@ const AnimatedRoutes = () => {
 
 function App() {
    const HeaderWithConditionalRender = () => {
+      const location = useLocation();
+      
+      // Hide header on take exam page
+      const shouldShowHeader = !location.pathname.includes('/student/dashboard/take-exam/');
+      
       return (
          <>
-            <AnimatedHeader>
-               <Header />
-            </AnimatedHeader>
+            {shouldShowHeader && (
+               <AnimatedHeader>
+                  <Header />
+               </AnimatedHeader>
+            )}
 
             <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
                <AnimatedRoutes />

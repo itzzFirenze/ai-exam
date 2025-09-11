@@ -12,10 +12,11 @@ const getAllocatedExams = async (req, res) => {
    const studentProfileId = req.user.profile._id;
 
    try {
-      const exams = await Exam.find({ assignedStudents: studentProfileId })
+      const exams = await Exam.find({ assignedStudents: studentProfileId, status: { $ne: 'draft' } })
          .populate('subject', 'name code')
          .populate('teacher', 'firstName lastName teacherId')
-         .populate('questionSet', 'totalQuestions name');
+         .populate('questionSet', 'totalQuestions name')
+         .sort({ createdAt: -1 });
 
       const examsWithStatus = await Promise.all(exams.map(async (exam) => {
          const attempt = await ExamAttempt.findOne({
@@ -469,12 +470,12 @@ const getStudentStats = async (req, res) => {
 
       // Calculate average score from completed exam attempts
       const averageScoreData = await ExamAttempt.aggregate([
-         { 
-            $match: { 
-               student: studentId, 
+         {
+            $match: {
+               student: studentId,
                status: { $in: ['completed', 'timed_out'] },
                totalScore: { $exists: true }
-            } 
+            }
          },
          { $group: { _id: null, avgScore: { $avg: "$totalScore" } } }
       ]);

@@ -224,10 +224,10 @@ const StudentMySubjects = () => {
                               return (
                                  <div
                                     key={subject._id}
-                                    className={`backdrop-blur-xl border rounded-2xl p-6 transition-all duration-300 cursor-pointer hover:scale-105 flex flex-col justify-between min-h-[160px] ${isSelected
-                                       ? 'bg-green-500/20 border-green-400/40 shadow-lg shadow-green-500/20'
+                                    className={`cursor-pointer backdrop-blur-xl border rounded-2xl p-6 transition-all duration-300 hover:scale-105 flex flex-col justify-between min-h-[160px] ${isSelected
+                                       ? 'cursor-pointer bg-green-500/20 border-green-400/40 shadow-lg shadow-green-500/20'
                                        : isDisabled
-                                          ? 'bg-white/5 border-white/10 opacity-50 cursor-not-allowed'
+                                          ? 'bg-white/5 border-white/10 opacity-50 !cursor-not-allowed'
                                           : 'bg-white/10 border-white/20 hover:bg-white/15 hover:border-white/30'
                                        }`}
                                     onClick={() => !isDisabled && handleSubjectToggle(subject._id)}

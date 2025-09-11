@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileText, Clock, Calendar, Play, BarChart3, CheckCircle, AlertCircle, BookOpen, Users } from 'lucide-react';
+import { ArrowLeft, FileText, Clock, Calendar, Play, BarChart3, CheckCircle, AlertCircle, BookOpen, Users, XCircle } from 'lucide-react';
 import Message from '../../components/Message';
 import Loader from '../../components/Loader';
 import { listAllocatedExams, listMyExamAttempts } from '../../redux/actions/examActions';
@@ -27,9 +27,21 @@ const StudentMyExams = () => {
 
    // Helper function to get exam status
    const getExamStatus = (exam, examAttempt) => {
+      const now = new Date();
+      const scheduledDate = new Date(exam.scheduledDate);
+      const examEndTime = new Date(scheduledDate.getTime() + (exam.durationMinutes * 60 * 1000));
+      
+      // If user has attempted the exam, it's completed
       if (examAttempt) return 'completed';
-      const isUpcoming = new Date(exam.scheduledDate) > new Date();
-      return isUpcoming ? 'upcoming' : 'available';
+      
+      // If current time is before scheduled date, it's upcoming
+      if (now < scheduledDate) return 'upcoming';
+      
+      // If current time is after exam end time (scheduled date + duration), it's expired
+      if (now > examEndTime) return 'expired';
+      
+      // If current time is between scheduled date and end time, it's available
+      return 'available';
    };
 
    // Helper function to get status badge
@@ -56,17 +68,34 @@ const StudentMyExams = () => {
                   <span>Available</span>
                </div>
             );
+         case 'expired':
+            return (
+               <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-red-500/30 text-red-300 text-xs font-medium">
+                  <XCircle className="w-3 h-3" />
+                  <span>Expired</span>
+               </div>
+            );
          default:
             return null;
       }
    };
 
    const completedCount = exams?.filter(exam => findAttemptForExam(exam._id)).length || 0;
-   const upcomingCount = exams?.filter(exam => !findAttemptForExam(exam._id) && new Date(exam.scheduledDate) > new Date()).length || 0;
-   const availableCount = exams?.filter(exam => !findAttemptForExam(exam._id) && new Date(exam.scheduledDate) <= new Date()).length || 0;
+   const upcomingCount = exams?.filter(exam => {
+      const examAttempt = findAttemptForExam(exam._id);
+      return getExamStatus(exam, examAttempt) === 'upcoming';
+   }).length || 0;
+   const availableCount = exams?.filter(exam => {
+      const examAttempt = findAttemptForExam(exam._id);
+      return getExamStatus(exam, examAttempt) === 'available';
+   }).length || 0;
+   const expiredCount = exams?.filter(exam => {
+      const examAttempt = findAttemptForExam(exam._id);
+      return getExamStatus(exam, examAttempt) === 'expired';
+   }).length || 0;
 
    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+      <div className="select-none min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
@@ -90,7 +119,7 @@ const StudentMyExams = () => {
                         <p className="text-white/80 text-sm">Total Exams</p>
                         <p className="text-white font-semibold text-xl">{exams ? exams.length : 0}</p>
                      </div>
-                     <div className="flex space-x-2">
+                     <div className="flex flex-wrap gap-2">
                         <div className="backdrop-blur-xl bg-green-500/20 border border-green-400/30 rounded-2xl px-4 py-2">
                            <p className="text-green-300 text-xs">Completed</p>
                            <p className="text-green-300 font-semibold">{completedCount}</p>
@@ -102,6 +131,10 @@ const StudentMyExams = () => {
                         <div className="backdrop-blur-xl bg-blue-500/20 border border-blue-400/30 rounded-2xl px-4 py-2">
                            <p className="text-blue-300 text-xs">Upcoming</p>
                            <p className="text-blue-300 font-semibold">{upcomingCount}</p>
+                        </div>
+                        <div className="backdrop-blur-xl bg-red-500/20 border border-red-400/30 rounded-2xl px-4 py-2">
+                           <p className="text-red-300 text-xs">Expired</p>
+                           <p className="text-red-300 font-semibold">{expiredCount}</p>
                         </div>
                      </div>
                   </div>
@@ -161,6 +194,7 @@ const StudentMyExams = () => {
                            const scheduledDate = new Date(exam.scheduledDate);
                            const examAttempt = findAttemptForExam(exam._id);
                            const status = getExamStatus(exam, examAttempt);
+                           const examEndTime = new Date(scheduledDate.getTime() + (exam.durationMinutes * 60 * 1000));
 
                            return (
                               <div
@@ -169,7 +203,7 @@ const StudentMyExams = () => {
                               >
                                  <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between space-y-4 lg:space-y-0">
                                     {/* Exam Info */}
-                                    <div className="flex-1 space-y-3">
+                                    <div className="flex-1 space-y-3 lg:pr-4">
                                        <div className="flex flex-col md:flex-row md:items-center md:space-x-4">
                                           <h3 className="text-white font-semibold text-xl mb-2 md:mb-0">{exam.title}</h3>
                                           {getStatusBadge(status)}
@@ -220,14 +254,23 @@ const StudentMyExams = () => {
                                              </div>
                                           </div>
                                        </div>
+
+                                       {/* Show end time for expired exams */}
+                                       {status === 'expired' && (
+                                          <div className="mt-2 p-3 backdrop-blur-xl bg-red-500/10 border border-red-400/30 rounded-xl">
+                                             <p className="text-red-300 text-sm">
+                                                <strong>Exam period ended:</strong> {examEndTime.toLocaleDateString()} at {examEndTime.toLocaleTimeString()}
+                                             </p>
+                                          </div>
+                                       )}
                                     </div>
 
                                     {/* Actions */}
-                                    <div className="flex items-center space-x-3">
+                                    <div className="flex items-center space-x-3 lg:flex-shrink-0">
                                        {status === 'available' && !examAttempt && (
                                           <Link
                                              to={`/student/dashboard/take-exam/${exam._id}`}
-                                             className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2"
+                                             className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 w-44 justify-center"
                                           >
                                              <Play className="w-4 h-4" />
                                              <span>Take Exam</span>
@@ -236,16 +279,22 @@ const StudentMyExams = () => {
                                        {examAttempt && (
                                           <Link
                                              to={`/student/dashboard/exam-results/${examAttempt._id}`}
-                                             className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 hover:from-blue-500/30 hover:to-cyan-500/30 border border-blue-400/30 text-blue-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2"
+                                             className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 hover:from-blue-500/30 hover:to-cyan-500/30 border border-blue-400/30 text-blue-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 w-44 justify-center"
                                           >
                                              <BarChart3 className="w-4 h-4" />
                                              <span>View Results</span>
                                           </Link>
                                        )}
                                        {status === 'upcoming' && (
-                                          <div className="backdrop-blur-xl bg-white/10 border border-white/20 text-white/60 px-6 py-3 rounded-2xl font-medium flex items-center space-x-2 cursor-not-allowed">
+                                          <div className="backdrop-blur-xl bg-white/10 border border-white/20 text-white/60 px-6 py-3 rounded-2xl font-medium flex items-center space-x-2 cursor-not-allowed w-44 justify-center">
                                              <Clock className="w-4 h-4" />
                                              <span>Not Available Yet</span>
+                                          </div>
+                                       )}
+                                       {status === 'expired' && !examAttempt && (
+                                          <div className="backdrop-blur-xl bg-red-500/10 border border-red-400/30 text-red-300 px-6 py-3 rounded-2xl font-medium flex items-center space-x-2 cursor-not-allowed w-44 justify-center">
+                                             <XCircle className="w-4 h-4" />
+                                             <span>Exam Expired</span>
                                           </div>
                                        )}
                                     </div>
