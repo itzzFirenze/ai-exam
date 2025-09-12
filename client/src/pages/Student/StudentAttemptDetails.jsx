@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import Message from '../../components/Message';
-import Loader from '../../components/Loader';
 import { getMyExamAttemptDetails, applyForRevaluation } from '../../redux/actions/examActions';
+import { ArrowLeft, FileText, BookOpen, User, Calendar, Clock, Award, CheckCircle, XCircle, AlertTriangle, RotateCcw, Target, HelpCircle } from 'lucide-react';
 
 const StudentAttemptDetails = () => {
    const dispatch = useDispatch();
@@ -42,100 +41,356 @@ const StudentAttemptDetails = () => {
       }
    };
 
+   const calculateGradePercentage = (score, totalMarks) => {
+      if (!totalMarks || totalMarks === 0) return 0;
+      return Math.round((score / totalMarks) * 100);
+   };
+
+   const getGradeColor = (percentage) => {
+      if (percentage >= 90) return 'text-green-300 bg-green-500/20 border-green-400/30';
+      if (percentage >= 75) return 'text-blue-300 bg-blue-500/20 border-blue-400/30';
+      if (percentage >= 60) return 'text-yellow-300 bg-yellow-500/20 border-yellow-400/30';
+      return 'text-red-300 bg-red-500/20 border-red-400/30';
+   };
+
+   const getGradeLetter = (percentage) => {
+      if (percentage >= 90) return 'A+';
+      if (percentage >= 85) return 'A';
+      if (percentage >= 80) return 'A-';
+      if (percentage >= 75) return 'B+';
+      if (percentage >= 70) return 'B';
+      if (percentage >= 65) return 'B-';
+      if (percentage >= 60) return 'C+';
+      if (percentage >= 55) return 'C';
+      if (percentage >= 50) return 'C-';
+      return 'F';
+   };
+
    if (loading) {
-      return <Loader />;
-   }
-
-   if (error) {
-      return <Message variant='danger'>{error}</Message>;
-   }
-
-   if (!attempt || !attempt._id) {
-      return <Message variant='info'>Attempt details not found or could not be loaded.</Message>;
-   }
-
-   return (
-      <div className="container py-36">
-         <div className="row">
-            <div className="col-12">
-               <div className="d-flex justify-content-between align-items-center mb-4">
-                  <h1 className="h2 text-primary fw-bold">Exam Result: {attempt.exam?.title || 'N/A'}</h1>
-                  <Link to="/student/dashboard/my-results" className="btn btn-outline-secondary">
-                     <i className="fas fa-arrow-left me-2"></i>Back to My Results
-                  </Link>
-               </div>
-
-               <div className="card shadow-sm mb-4">
-                  <div className="card-header bg-light">
-                     <h5 className="mb-0">Summary</h5>
-                  </div>
-                  <div className="card-body">
-                     <p><strong>Subject:</strong> {attempt.exam?.subject?.name} ({attempt.exam?.subject?.code})</p>
-                     <p><strong>Teacher:</strong> {attempt.teacher?.firstName} {attempt.teacher?.lastName}</p>
-                     <p><strong>Date Attempted:</strong> {new Date(attempt.endTime).toLocaleDateString()}</p>
-                     <p><strong>Duration Taken:</strong> {attempt.startTime && attempt.endTime
-                        ? `${Math.round((new Date(attempt.endTime) - new Date(attempt.startTime)) / (1000 * 60))} min`
-                        : 'N/A'
-                     }</p>
-                     <h4 className="mt-3">
-                        Final Score: <span className="text-success">{attempt.totalScore}</span> / {attempt.exam?.totalMarks || 'N/A'}
-                     </h4>
-                     {attempt.isReevaluated && (
-                        <span className="badge bg-warning text-dark">
-                           <i className="fas fa-redo me-1"></i> Re-evaluated
-                        </span>
-                     )}
-                  </div>
-               </div>
-
-               <div className="card shadow-sm">
-                  <div className="card-header bg-light">
-                     <h5 className="mb-0">Detailed Answers</h5>
-                  </div>
-                  <div className="card-body">
-                     {attempt.answers && attempt.answers.length > 0 ? (
-                        attempt.answers.map((ans, index) => (
-                           <div key={ans.question._id} className={`mb-4 p-3 border rounded ${ans.isCorrect ? 'border-success' : 'border-danger'}`}>
-                              <h6>Question {index + 1}: {ans.question?.text || 'N/A'}</h6>
-                              <p className="mb-1">
-                                 <strong>Your Answer:</strong>{' '}
-                                 <span className={`${ans.isCorrect ? 'text-success' : 'text-danger fw-bold'}`}>
-                                    {ans.studentSelectedOption || '[No Answer]'}
-                                 </span>
-                              </p>
-                              <p className="mb-1">
-                                 <strong>Correct Answer:</strong>{' '}
-                                 <span className="text-primary fw-bold">{ans.question?.correctAnswer || 'N/A'}</span>
-                              </p>
-                              <p><strong>Status:</strong>{' '}
-                                 {ans.isCorrect ? (
-                                    <span className="badge bg-success">Correct</span>
-                                 ) : (
-                                    <span className="badge bg-danger">Incorrect</span>
-                                 )}
-                              </p>
-
-                              {!ans.isCorrect && (
-                                 <button
-                                    className="btn btn-sm btn-warning"
-                                    onClick={() => handleApplyRevaluation(ans.question._id)}
-                                    disabled={revalLoading} // Disable while request is in progress
-                                 >
-                                    {revalLoading ? 'Submitting...' : 'Apply for Revaluation'}
-                                 </button>
-                              )}
-                           </div>
-                        ))
-                     ) : (
-                        <Message variant='info'>No detailed answers available for this attempt.</Message>
-                     )}
+      return (
+         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+            <div className="max-w-6xl mx-auto">
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
+                  <div className="flex items-center justify-center space-x-3">
+                     <div className="animate-spin w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full"></div>
+                     <p className="text-white text-lg">Loading exam results...</p>
                   </div>
                </div>
             </div>
          </div>
-         {revalLoading && <Loader />}
-         {revalError && <Message variant='danger' className="mt-3">{revalError}</Message>}
-         {revalSuccess && <Message variant='success' className="mt-3">Revaluation request submitted successfully!</Message>}
+      );
+   }
+
+   if (error) {
+      return (
+         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+            <div className="max-w-6xl mx-auto">
+               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-3xl p-8">
+                  <div className="flex items-center space-x-3">
+                     <AlertTriangle className="w-6 h-6 text-red-400" />
+                     <div>
+                        <p className="text-red-300 font-semibold">Error</p>
+                        <p className="text-red-200">{error}</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      );
+   }
+
+   if (!attempt || !attempt._id) {
+      return (
+         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+            <div className="max-w-6xl mx-auto">
+               <div className="backdrop-blur-2xl bg-yellow-500/10 border border-yellow-400/30 rounded-3xl p-8">
+                  <div className="flex items-center space-x-3">
+                     <HelpCircle className="w-6 h-6 text-yellow-400" />
+                     <div>
+                        <p className="text-yellow-300 font-semibold">Information</p>
+                        <p className="text-yellow-200">Attempt details not found or could not be loaded.</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      );
+   }
+
+   const percentage = calculateGradePercentage(attempt.totalScore, attempt.exam?.totalMarks);
+   const gradeColor = getGradeColor(percentage);
+   const gradeLetter = getGradeLetter(percentage);
+   const duration = attempt.startTime && attempt.endTime
+      ? Math.round((new Date(attempt.endTime) - new Date(attempt.startTime)) / (1000 * 60))
+      : null;
+
+   const correctAnswers = attempt.answers ? attempt.answers.filter(ans => ans.isCorrect).length : 0;
+   const totalQuestions = attempt.answers ? attempt.answers.length : 0;
+
+   return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+         <div className="max-w-6xl mx-auto space-y-8">
+            {/* Header Section */}
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
+               <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                     <Link
+                        to="/student/dashboard/my-results"
+                        className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-3 hover:bg-white/15 transition-all duration-300"
+                     >
+                        <ArrowLeft className="w-6 h-6 text-white" />
+                     </Link>
+                     <div>
+                        <h1 className="text-4xl md:text-4xl font-bold text-white mb-2">
+                           Exam Result Details
+                        </h1>
+                        <p className="text-white/70">{attempt.exam?.title || 'N/A'}</p>
+                     </div>
+                  </div>
+                  {attempt.isReevaluated && (
+                     <div className="mt-6 md:mt-0">
+                        <div className="backdrop-blur-xl bg-yellow-500/20 border border-yellow-400/30 rounded-2xl px-4 py-2 flex items-center space-x-2">
+                           <RotateCcw className="w-4 h-4 text-yellow-300" />
+                           <span className="text-yellow-300 font-medium">Re-evaluated</span>
+                        </div>
+                     </div>
+                  )}
+               </div>
+            </div>
+
+            {/* Messages */}
+            {revalError && (
+               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6">
+                  <div className="flex items-center space-x-3">
+                     <XCircle className="w-6 h-6 text-red-400" />
+                     <div>
+                        <p className="text-red-300 font-semibold">Error</p>
+                        <p className="text-red-200">{revalError}</p>
+                     </div>
+                  </div>
+               </div>
+            )}
+
+            {revalSuccess && (
+               <div className="backdrop-blur-2xl bg-green-500/10 border border-green-400/30 rounded-2xl p-6">
+                  <div className="flex items-center space-x-3">
+                     <CheckCircle className="w-6 h-6 text-green-400" />
+                     <div>
+                        <p className="text-green-300 font-semibold">Success</p>
+                        <p className="text-green-200">Revaluation request submitted successfully!</p>
+                     </div>
+                  </div>
+               </div>
+            )}
+
+            {/* Compact Summary Card */}
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+               <div className="p-4 border-b border-white/10">
+                  <div className="flex items-center space-x-2">
+                     <div className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-xl p-2">
+                        <Target className="w-4 h-4 text-purple-300" />
+                     </div>
+                     <h2 className="text-lg font-semibold text-white">Exam Summary</h2>
+                  </div>
+               </div>
+
+               <div className="p-4">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <BookOpen className="w-3 h-3 text-blue-300" />
+                           <p className="text-white/70 text-xs font-medium">Subject</p>
+                        </div>
+                        <p className="text-white text-sm font-medium">
+                           {attempt.exam?.subject?.name} ({attempt.exam?.subject?.code})
+                        </p>
+                     </div>
+
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <User className="w-3 h-3 text-green-300" />
+                           <p className="text-white/70 text-xs font-medium">Instructor</p>
+                        </div>
+                        <p className="text-white text-sm font-medium">
+                           {attempt.teacher?.firstName} {attempt.teacher?.lastName}
+                        </p>
+                     </div>
+
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <Calendar className="w-3 h-3 text-purple-300" />
+                           <p className="text-white/70 text-xs font-medium">Date</p>
+                        </div>
+                        <p className="text-white text-sm font-medium">
+                           {new Date(attempt.endTime).toLocaleDateString()}
+                        </p>
+                     </div>
+
+                     {duration && (
+                        <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                           <div className="flex items-center space-x-2 mb-1">
+                              <Clock className="w-3 h-3 text-yellow-300" />
+                              <p className="text-white/70 text-xs font-medium">Duration</p>
+                           </div>
+                           <p className="text-white text-sm font-medium">{duration} minutes</p>
+                        </div>
+                     )}
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <Award className="w-3 h-3 text-purple-300" />
+                           <p className="text-white/70 text-xs font-medium">Score</p>
+                        </div>
+                        <p className="text-white text-sm font-semibold">
+                           {attempt.totalScore} / {attempt.exam?.totalMarks || 'N/A'}
+                        </p>
+                     </div>
+
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <Award className="w-3 h-3 text-blue-300" />
+                           <p className="text-white/70 text-xs font-medium">Grade</p>
+                        </div>
+                        <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-md border text-xs font-medium ${gradeColor}`}>
+                           <span>{gradeLetter}</span>
+                           <span>({percentage}%)</span>
+                        </div>
+                     </div>
+
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <CheckCircle className="w-3 h-3 text-green-300" />
+                           <p className="text-white/70 text-xs font-medium">Correct</p>
+                        </div>
+                        <p className="text-green-300 text-sm font-semibold">{correctAnswers} / {totalQuestions}</p>
+                     </div>
+
+                     <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
+                        <div className="flex items-center space-x-2 mb-1">
+                           <Target className="w-3 h-3 text-purple-300" />
+                           <p className="text-white/70 text-xs font-medium">Accuracy</p>
+                        </div>
+                        <p className="text-purple-300 text-sm font-semibold">
+                           {totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0}%
+                        </p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            {/* Detailed Answers */}
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
+               <div className="p-6 border-b border-white/10">
+                  <div className="flex items-center space-x-3">
+                     <div className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-400/30 rounded-2xl p-3">
+                        <FileText className="w-6 h-6 text-blue-300" />
+                     </div>
+                     <h2 className="text-2xl font-bold text-white">Detailed Answers</h2>
+                  </div>
+               </div>
+
+               <div className="p-8">
+                  {attempt.answers && attempt.answers.length > 0 ? (
+                     <div className="space-y-6">
+                        {attempt.answers.map((ans, index) => (
+                           <div
+                              key={ans.question._id}
+                              className={`backdrop-blur-xl border rounded-2xl p-6 ${ans.isCorrect
+                                    ? 'bg-green-500/10 border-green-400/30'
+                                    : 'bg-red-500/10 border-red-400/30'
+                                 }`}
+                           >
+                              <div className="flex items-start justify-between mb-4">
+                                 <div className="flex items-center space-x-3">
+                                    <div className={`backdrop-blur-xl border rounded-xl p-2 ${ans.isCorrect
+                                          ? 'bg-green-500/20 border-green-400/30'
+                                          : 'bg-red-500/20 border-red-400/30'
+                                       }`}>
+                                       {ans.isCorrect ? (
+                                          <CheckCircle className="w-5 h-5 text-green-300" />
+                                       ) : (
+                                          <XCircle className="w-5 h-5 text-red-300" />
+                                       )}
+                                    </div>
+                                    <h3 className="text-xl font-semibold text-white">
+                                       Question {index + 1}
+                                    </h3>
+                                 </div>
+                                 <div className={`px-3 py-1 rounded-full border text-sm font-medium ${ans.isCorrect
+                                       ? 'bg-green-500/20 border-green-400/30 text-green-300'
+                                       : 'bg-red-500/20 border-red-400/30 text-red-300'
+                                    }`}>
+                                    {ans.isCorrect ? 'Correct' : 'Incorrect'}
+                                 </div>
+                              </div>
+
+                              <div className="mb-4">
+                                 <p className="text-white text-lg leading-relaxed">
+                                    {ans.question?.text || 'N/A'}
+                                 </p>
+                              </div>
+
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                 <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
+                                    <p className="text-white/80 text-sm font-medium mb-2">Your Answer:</p>
+                                    <p className={`font-semibold ${ans.isCorrect ? 'text-green-300' : 'text-red-300'
+                                       }`}>
+                                       {ans.studentSelectedOption || '[No Answer]'}
+                                    </p>
+                                 </div>
+                                 <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
+                                    <p className="text-white/80 text-sm font-medium mb-2">Correct Answer:</p>
+                                    <p className="text-blue-300 font-semibold">
+                                       {ans.question?.correctAnswer || 'N/A'}
+                                    </p>
+                                 </div>
+                              </div>
+
+                              {!ans.isCorrect && (
+                                 <div className="flex justify-end">
+                                    <button
+                                       onClick={() => handleApplyRevaluation(ans.question._id)}
+                                       disabled={revalLoading}
+                                       className="backdrop-blur-xl bg-yellow-500/20 hover:bg-yellow-500/30 disabled:bg-yellow-500/10 border border-yellow-400/30 disabled:border-yellow-400/20 text-yellow-300 disabled:text-yellow-400/50 px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed"
+                                    >
+                                       {revalLoading ? (
+                                          <>
+                                             <div className="animate-spin w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
+                                             <span>Submitting...</span>
+                                          </>
+                                       ) : (
+                                          <>
+                                             <RotateCcw className="w-4 h-4" />
+                                             <span>Apply for Revaluation</span>
+                                          </>
+                                       )}
+                                    </button>
+                                 </div>
+                              )}
+                           </div>
+                        ))}
+                     </div>
+                  ) : (
+                     <div className="text-center py-8">
+                        <HelpCircle className="w-16 h-16 text-white/30 mx-auto mb-4" />
+                        <p className="text-white/70 text-lg">No detailed answers available for this attempt.</p>
+                     </div>
+                  )}
+               </div>
+            </div>
+
+            {/* Loading Overlay for Revaluation */}
+            {revalLoading && (
+               <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl p-6">
+                  <div className="flex items-center justify-center space-x-3">
+                     <div className="animate-spin w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
+                     <p className="text-white text-lg">Processing revaluation request...</p>
+                  </div>
+               </div>
+            )}
+         </div>
       </div>
    );
 };
