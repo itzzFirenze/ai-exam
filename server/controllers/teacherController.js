@@ -670,12 +670,40 @@ const updateExam = async (req, res) => {
          return res.status(403).json({ message: 'Not authorized to update this exam' });
       }
 
-      if (exam.status !== 'draft') {
+      if (exam.status === 'completed') {
          return res.status(400).json({
-            message: 'Only exams in "draft" status can be edited'
+            message: 'Completed exams cannot be edited'
          });
       }
 
+      // If exam is not in draft status, only allow updating assigned students
+      if (exam.status !== 'draft') {
+         // For non-draft exams, only update assigned students
+         let assignedStudents = [];
+         if (assignedStudentIds && assignedStudentIds.length > 0) {
+            const students = await Student.find({ _id: { $in: assignedStudentIds } });
+            if (students.length !== assignedStudentIds.length) {
+               return res.status(400).json({ message: 'One or more assigned student IDs are invalid.' });
+            }
+            assignedStudents = students.map(s => s._id);
+         }
+
+         const updatedExam = await Exam.findByIdAndUpdate(
+            id,
+            { assignedStudents },
+            { new: true, runValidators: true }
+         ).populate('subject')
+            .populate('questionSet')
+            .populate('assignedStudents', 'firstName lastName registrationNo email');
+
+         return res.json({
+            success: true,
+            message: 'Exam updated successfully',
+            exam: updatedExam
+         });
+      }
+
+      // For draft exams, validate and update all fields
       const subject = await Subject.findById(subjectId);
       if (!subject) {
          return res.status(404).json({ message: 'Subject not found.' });
@@ -723,7 +751,7 @@ const updateExam = async (req, res) => {
          }
       ).populate('subject')
          .populate('questionSet')
-         .populate('assignedStudents', 'name email');
+         .populate('assignedStudents', 'firstName lastName registrationNo email');
 
       res.json({
          success: true,

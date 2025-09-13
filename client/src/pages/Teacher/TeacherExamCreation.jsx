@@ -389,10 +389,10 @@ const TeacherExamCreation = () => {
    };
 
    const handleEdit = (exam) => {
-      if (exam.status !== 'draft') {
+      if (exam.status === 'completed') {
          setMessage({
             type: 'error',
-            text: 'Only exams in "draft" status can be edited.'
+            text: 'Completed exams cannot be edited.'
          });
          return;
       }
@@ -789,8 +789,8 @@ const TeacherExamCreation = () => {
                                              <div className="relative group">
                                                 <button
                                                    onClick={() => handleEdit(exam)}
-                                                   disabled={!isDraft || loadingUpdate}
-                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${!isDraft
+                                                   disabled={isCompleted || loadingUpdate}
+                                                   className={`backdrop-blur-xl border w-10 h-10 rounded-lg font-medium transition-all duration-300 flex items-center justify-center ${isCompleted
                                                       ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed opacity-50'
                                                       : 'bg-blue-500/20 hover:bg-blue-500/30 border-blue-400/30 text-blue-300 cursor-pointer hover:scale-105'
                                                       }`}
@@ -798,7 +798,7 @@ const TeacherExamCreation = () => {
                                                    <Edit3 className="w-4 h-4" />
                                                 </button>
                                                 <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 px-3 py-2 backdrop-blur-xl bg-white/20 border border-white/20 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                                                   {!isDraft ? 'Cannot Edit' : 'Edit Exam'}
+                                                   {isCompleted ? 'Cannot Edit' : 'Edit Exam'}
                                                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/20"></div>
                                                 </div>
                                              </div>
@@ -857,6 +857,7 @@ const TeacherExamCreation = () => {
                eligibleStudents={eligibleStudents}
                loading={loadingCreate || loadingUpdate}
                error={errorCreate || errorUpdate}
+               examStatus={editMode && examId ? exams.find(e => e._id === examId)?.status : 'draft'}
             />
 
             {/* Delete Confirmation Modal */}

@@ -32,6 +32,7 @@ const CreateExamModal = ({
    eligibleStudents,
    loading,
    error,
+   examStatus = 'draft',
 }) => {
    const { loading: loadingSubjects, error: errorSubjects } = useSelector((state) => state.subjectList);
    const { loading: loadingQuestionSets, error: errorQuestionSets } = useSelector((state) => state.questionSetList);
@@ -46,6 +47,26 @@ const CreateExamModal = ({
    const questionSetButtonRef = useRef(null);
    const questionSetDropdownRef = useRef(null);
    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+   const hasAutoSelectedRef = useRef(false);
+   const isFieldDisabled = editMode && examStatus !== 'draft';
+
+   useEffect(() => {
+      if (
+         eligibleStudents.length > 0 &&
+         selectedSubjectId &&
+         !loadingStudents &&
+         assignedStudentIds.length === 0 &&
+         !hasAutoSelectedRef.current
+      ) {
+         const allStudentIds = eligibleStudents.map(student => student._id);
+         setAssignedStudentIds(allStudentIds);
+         hasAutoSelectedRef.current = true;
+      }
+   }, [eligibleStudents, selectedSubjectId, loadingStudents, assignedStudentIds.length, setAssignedStudentIds]);
+
+   useEffect(() => {
+      hasAutoSelectedRef.current = false;
+   }, [selectedSubjectId]);
 
    const handleDurationMinutesIncrement = () => {
       const currentValue = parseInt(durationMinutes) || 0;
@@ -123,13 +144,11 @@ const CreateExamModal = ({
       };
    }, []);
 
-
    const handleBackdropClick = (e) => {
       if (e.target === e.currentTarget) {
          onCancel();
       }
    };
-
 
    const handleStudentToggle = (studentId) => {
       setAssignedStudentIds(prev => {
@@ -177,13 +196,13 @@ const CreateExamModal = ({
       setSelectedSubjectId(subjectId);
       setSelectedQuestionSetId('');
       setIsSubjectDropdownOpen(false);
+      setAssignedStudentIds([]);
    };
 
    const handleQuestionSetSelect = (questionSetId) => {
       setSelectedQuestionSetId(questionSetId);
       setIsQuestionSetDropdownOpen(false);
    };
-
 
    if (!showModal) return null;
 
@@ -246,8 +265,9 @@ const CreateExamModal = ({
                                  value={title}
                                  onChange={(e) => setTitle(e.target.value)}
                                  required
-                                 className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                                 className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                  placeholder="Enter exam title"
+                                 disabled={isFieldDisabled}
                               />
                            </div>
                            <div>
@@ -258,8 +278,9 @@ const CreateExamModal = ({
                                     value={durationMinutes}
                                     onChange={handleDurationMinutesInputChange}
                                     required
-                                    className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 pr-12 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                                    className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 pr-12 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                     placeholder="e.g., 60"
+                                    disabled={isFieldDisabled}
                                  />
                                  <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
                                     <button
@@ -286,8 +307,9 @@ const CreateExamModal = ({
                               value={description}
                               onChange={(e) => setDescription(e.target.value)}
                               rows="3"
-                              className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all resize-none"
+                              className="w-full backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
                               placeholder="Optional exam description"
+                              disabled={isFieldDisabled}
                            />
                         </div>
                      </div>
@@ -321,8 +343,8 @@ const CreateExamModal = ({
                                        ref={subjectButtonRef}
                                        type="button"
                                        onClick={handleSubjectDropdownToggle}
-                                       disabled={loading}
-                                       className="w-full h-auto pl-4 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50"
+                                       disabled={loading || isFieldDisabled}
+                                       className="w-full h-auto pl-4 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                        {getSelectedSubjectName()}
                                     </button>
@@ -366,8 +388,8 @@ const CreateExamModal = ({
                                        ref={questionSetButtonRef}
                                        type="button"
                                        onClick={handleQuestionSetDropdownToggle}
-                                       disabled={loading}
-                                       className="w-full h-auto pl-4 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50"
+                                       disabled={loading || isFieldDisabled}
+                                       className="w-full h-auto pl-4 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                        {getSelectedQuestionSetName()}
                                     </button>
@@ -405,7 +427,8 @@ const CreateExamModal = ({
                               placeholderText="Select date and time"
                               popperContainer={PortalContainer}
                               popperClassName="glass-datepicker-popper"
-                              className="w-full md:w-auto backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all"
+                              className="w-full md:w-auto backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              disabled={isFieldDisabled}
                            />
                         </div>
                      </div>
