@@ -1,1 +1,6 @@
-/*    /index.html   200
+/*
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+
+/
+  /* /index.html 200
