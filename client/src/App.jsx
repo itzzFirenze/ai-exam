@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import "react-datepicker/dist/react-datepicker.css";
 import './App.css';
@@ -199,28 +199,28 @@ const AnimatedRoutes = () => {
    );
 };
 
+const HeaderWithConditionalRender = () => {
+   const location = useLocation();
+
+   // Hide header on take exam page
+   const shouldShowHeader = !location.pathname.includes('/student/dashboard/take-exam/');
+
+   return (
+      <>
+         {shouldShowHeader && (
+            <AnimatedHeader>
+               <Header />
+            </AnimatedHeader>
+         )}
+
+         <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
+            <AnimatedRoutes />
+         </main>
+      </>
+   );
+};
+
 function App() {
-   const HeaderWithConditionalRender = () => {
-      const location = useLocation();
-
-      // Hide header on take exam page
-      const shouldShowHeader = !location.pathname.includes('/student/dashboard/take-exam/');
-
-      return (
-         <>
-            {shouldShowHeader && (
-               <AnimatedHeader>
-                  <Header />
-               </AnimatedHeader>
-            )}
-
-            <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
-               <AnimatedRoutes />
-            </main>
-         </>
-      );
-   };
-
    return (
       <Router>
          <div className="App min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
