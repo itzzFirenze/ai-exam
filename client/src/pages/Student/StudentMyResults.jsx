@@ -222,10 +222,12 @@ const StudentMyResults = () => {
                                                    {new Date(attempt.endTime).toLocaleDateString()}
                                                 </span>
                                              </div>
-                                             {duration && (
+                                             {duration !== null && duration !== undefined && (
                                                 <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border bg-yellow-500/20 text-yellow-300 border-yellow-400/30">
                                                    <Clock className="w-3 h-3" />
-                                                   <span className="text-xs font-medium">{duration} min</span>
+                                                   <span className="text-xs font-medium">
+                                                      {duration < 1 ? "< 1 min" : `${Math.round(duration)} min`}
+                                                   </span>
                                                 </div>
                                              )}
                                           </div>

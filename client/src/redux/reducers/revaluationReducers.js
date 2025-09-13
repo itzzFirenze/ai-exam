@@ -11,6 +11,10 @@ import {
    REVALUATION_APPLY_SUCCESS,
    REVALUATION_APPLY_FAIL,
    REVALUATION_APPLY_RESET,
+   MY_REVALUATIONS_REQUEST,
+   MY_REVALUATIONS_SUCCESS,
+   MY_REVALUATIONS_FAIL,
+   MY_REVALUATIONS_RESET,
 } from '../constants/revaluationConstants';
 
 export const revaluationListReducer = (state = { revaluations: [] }, action) => {
@@ -54,6 +58,21 @@ export const revaluationApplyReducer = (state = {}, action) => {
          return { loading: false, error: action.payload };
       case REVALUATION_APPLY_RESET:
          return {};
+      default:
+         return state;
+   }
+};
+
+export const myRevaluationsReducer = (state = { revaluations: [] }, action) => {
+   switch (action.type) {
+      case MY_REVALUATIONS_REQUEST:
+         return { loading: true, revaluations: [] };
+      case MY_REVALUATIONS_SUCCESS:
+         return { loading: false, revaluations: action.payload };
+      case MY_REVALUATIONS_FAIL:
+         return { loading: false, error: action.payload };
+      case MY_REVALUATIONS_RESET:
+         return { revaluations: [] };
       default:
          return state;
    }

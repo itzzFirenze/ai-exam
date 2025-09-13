@@ -1,13 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getMyExamAttemptDetails, applyForRevaluation } from '../../redux/actions/examActions';
 import { ArrowLeft, FileText, BookOpen, User, Calendar, Clock, Award, CheckCircle, XCircle, AlertTriangle, RotateCcw, Target, HelpCircle } from 'lucide-react';
+import RevaluationModal from './RevaluationModal';
 
 const StudentAttemptDetails = () => {
    const dispatch = useDispatch();
    const navigate = useNavigate();
    const { attemptId } = useParams();
+
+   // Modal state
+   const [revaluationModal, setRevaluationModal] = useState({
+      isOpen: false,
+      questionData: null,
+      questionIndex: null
+   });
 
    const examAttemptDetails = useSelector((state) => state.examAttemptDetails);
    const { loading, error, attempt } = examAttemptDetails;
@@ -28,16 +36,81 @@ const StudentAttemptDetails = () => {
 
    useEffect(() => {
       if (revalSuccess) {
-         alert('Revaluation request submitted successfully!');
+         // Close modal and show success message
+         setRevaluationModal({ isOpen: false, questionData: null, questionIndex: null });
+         // Refresh the attempt details to get updated revaluation status
+         dispatch(getMyExamAttemptDetails(attemptId));
          // You might want to also dispatch a reset to clear the success flag
          // dispatch({ type: 'REVALUATION_REQUEST_CREATE_RESET' });
       }
-   }, [revalSuccess]);
+   }, [revalSuccess, dispatch, attemptId]);
 
-   const handleApplyRevaluation = (questionId) => {
-      const description = window.prompt('Please describe why you want this question revalued:');
-      if (description) {
-         dispatch(applyForRevaluation(attemptId, { questionInAttemptId: questionId, requestDescription: description }));
+   const openRevaluationModal = (questionData, index) => {
+      setRevaluationModal({
+         isOpen: true,
+         questionData,
+         questionIndex: index
+      });
+   };
+
+   const closeRevaluationModal = () => {
+      setRevaluationModal({
+         isOpen: false,
+         questionData: null,
+         questionIndex: null
+      });
+   };
+
+   const handleRevaluationSubmit = (description) => {
+      if (revaluationModal.questionData) {
+         dispatch(applyForRevaluation(attemptId, {
+            questionInAttemptId: revaluationModal.questionData.question._id,
+            requestDescription: description
+         }));
+      }
+   };
+
+   // Helper function to check if revaluation has been applied for a question
+   const hasRevaluationBeenApplied = (questionId) => {
+      if (!attempt?.revaluations) return false;
+      return Object.hasOwn(attempt.revaluations, questionId);
+   };
+
+   const hasValidAnswer = (studentSelectedOption) => {
+      return studentSelectedOption &&
+         studentSelectedOption.trim() !== '' &&
+         studentSelectedOption !== '[No Answer]';
+   };
+
+   // Helper function to get revaluation status for a question
+   const getRevaluationStatus = (questionId) => {
+      if (!attempt?.revaluations || !attempt.revaluations[questionId]) return null;
+      return attempt.revaluations[questionId].status;
+   };
+
+   // Helper function to get revaluation status color and text
+   const getRevaluationStatusDisplay = (status) => {
+      switch (status) {
+         case 'pending':
+            return {
+               color: 'text-yellow-300 bg-yellow-500/20 border-yellow-400/30',
+               text: 'Pending Review',
+               icon: <Clock className="w-4 h-4" />
+            };
+         case 'approved':
+            return {
+               color: 'text-green-300 bg-green-500/20 border-green-400/30',
+               text: 'Approved',
+               icon: <CheckCircle className="w-4 h-4" />
+            };
+         case 'rejected':
+            return {
+               color: 'text-red-300 bg-red-500/20 border-red-400/30',
+               text: 'Rejected',
+               icon: <XCircle className="w-4 h-4" />
+            };
+         default:
+            return null;
       }
    };
 
@@ -294,83 +367,100 @@ const StudentAttemptDetails = () => {
                <div className="p-8">
                   {attempt.answers && attempt.answers.length > 0 ? (
                      <div className="space-y-6">
-                        {attempt.answers.map((ans, index) => (
-                           <div
-                              key={ans.question._id}
-                              className={`backdrop-blur-xl border rounded-2xl p-6 ${ans.isCorrect
+                        {attempt.answers.map((ans, index) => {
+                           const questionId = ans.question._id;
+                           const revaluationApplied = hasRevaluationBeenApplied(questionId);
+                           const revaluationStatus = getRevaluationStatus(questionId);
+                           const statusDisplay = revaluationStatus ? getRevaluationStatusDisplay(revaluationStatus) : null;
+
+                           return (
+                              <div
+                                 key={questionId}
+                                 className={`backdrop-blur-xl border rounded-2xl p-6 ${ans.isCorrect
                                     ? 'bg-green-500/10 border-green-400/30'
                                     : 'bg-red-500/10 border-red-400/30'
-                                 }`}
-                           >
-                              <div className="flex items-start justify-between mb-4">
-                                 <div className="flex items-center space-x-3">
-                                    <div className={`backdrop-blur-xl border rounded-xl p-2 ${ans.isCorrect
+                                    }`}
+                              >
+                                 <div className="flex items-start justify-between mb-4">
+                                    <div className="flex items-center space-x-3">
+                                       <div className={`backdrop-blur-xl border rounded-xl p-2 ${ans.isCorrect
                                           ? 'bg-green-500/20 border-green-400/30'
                                           : 'bg-red-500/20 border-red-400/30'
-                                       }`}>
-                                       {ans.isCorrect ? (
-                                          <CheckCircle className="w-5 h-5 text-green-300" />
-                                       ) : (
-                                          <XCircle className="w-5 h-5 text-red-300" />
+                                          }`}>
+                                          {ans.isCorrect ? (
+                                             <CheckCircle className="w-5 h-5 text-green-300" />
+                                          ) : (
+                                             <XCircle className="w-5 h-5 text-red-300" />
+                                          )}
+                                       </div>
+                                       <h3 className="text-xl font-semibold text-white">
+                                          Question {index + 1}
+                                       </h3>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                       <div className={`px-3 py-1 rounded-full border text-sm font-medium ${ans.isCorrect
+                                          ? 'bg-green-500/20 border-green-400/30 text-green-300'
+                                          : 'bg-red-500/20 border-red-400/30 text-red-300'
+                                          }`}>
+                                          {ans.isCorrect ? 'Correct' : 'Incorrect'}
+                                       </div>
+                                       {/* Show revaluation status badge if applicable */}
+                                       {statusDisplay && (
+                                          <div className={`px-3 py-1 rounded-full border text-sm font-medium flex items-center space-x-1 ${statusDisplay.color}`}>
+                                             {statusDisplay.icon}
+                                             <span>{statusDisplay.text}</span>
+                                          </div>
                                        )}
                                     </div>
-                                    <h3 className="text-xl font-semibold text-white">
-                                       Question {index + 1}
-                                    </h3>
                                  </div>
-                                 <div className={`px-3 py-1 rounded-full border text-sm font-medium ${ans.isCorrect
-                                       ? 'bg-green-500/20 border-green-400/30 text-green-300'
-                                       : 'bg-red-500/20 border-red-400/30 text-red-300'
-                                    }`}>
-                                    {ans.isCorrect ? 'Correct' : 'Incorrect'}
-                                 </div>
-                              </div>
 
-                              <div className="mb-4">
-                                 <p className="text-white text-lg leading-relaxed">
-                                    {ans.question?.text || 'N/A'}
-                                 </p>
-                              </div>
-
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                 <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
-                                    <p className="text-white/80 text-sm font-medium mb-2">Your Answer:</p>
-                                    <p className={`font-semibold ${ans.isCorrect ? 'text-green-300' : 'text-red-300'
-                                       }`}>
-                                       {ans.studentSelectedOption || '[No Answer]'}
+                                 <div className="mb-4">
+                                    <p className="text-white text-lg leading-relaxed">
+                                       {ans.question?.text || 'N/A'}
                                     </p>
                                  </div>
-                                 <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
-                                    <p className="text-white/80 text-sm font-medium mb-2">Correct Answer:</p>
-                                    <p className="text-blue-300 font-semibold">
-                                       {ans.question?.correctAnswer || 'N/A'}
-                                    </p>
-                                 </div>
-                              </div>
 
-                              {!ans.isCorrect && (
-                                 <div className="flex justify-end">
-                                    <button
-                                       onClick={() => handleApplyRevaluation(ans.question._id)}
-                                       disabled={revalLoading}
-                                       className="backdrop-blur-xl bg-yellow-500/20 hover:bg-yellow-500/30 disabled:bg-yellow-500/10 border border-yellow-400/30 disabled:border-yellow-400/20 text-yellow-300 disabled:text-yellow-400/50 px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed"
-                                    >
-                                       {revalLoading ? (
-                                          <>
-                                             <div className="animate-spin w-4 h-4 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
-                                             <span>Submitting...</span>
-                                          </>
-                                       ) : (
-                                          <>
-                                             <RotateCcw className="w-4 h-4" />
-                                             <span>Apply for Revaluation</span>
-                                          </>
-                                       )}
-                                    </button>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
+                                       <p className="text-white/80 text-sm font-medium mb-2">Your Answer:</p>
+                                       <p className={`font-semibold ${ans.isCorrect ? 'text-green-300' : 'text-red-300'
+                                          }`}>
+                                          {ans.studentSelectedOption || '[No Answer]'}
+                                       </p>
+                                    </div>
+                                    <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-4">
+                                       <p className="text-white/80 text-sm font-medium mb-2">Correct Answer:</p>
+                                       <p className="text-blue-300 font-semibold">
+                                          {ans.question?.correctAnswer || 'N/A'}
+                                       </p>
+                                    </div>
                                  </div>
-                              )}
-                           </div>
-                        ))}
+
+                                 {!ans.isCorrect && (
+                                    <div className="flex justify-end">
+                                       <button
+                                          onClick={() => openRevaluationModal(ans, index + 1)}
+                                          disabled={revalLoading || revaluationApplied || !hasValidAnswer(ans.studentSelectedOption)}
+                                          className={`backdrop-blur-xl border px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 ${revaluationApplied || !hasValidAnswer(ans.studentSelectedOption)
+                                                ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed hover:cursor-not-allowed'
+                                                : 'bg-yellow-500/20 hover:bg-yellow-500/30 disabled:bg-yellow-500/10 border-yellow-400/30 disabled:border-yellow-400/20 text-yellow-300 disabled:text-yellow-400/50 disabled:cursor-not-allowed cursor-pointer hover:cursor-pointer'
+                                             }`}
+                                       >
+                                          <RotateCcw className="w-4 h-4" />
+                                          <span>
+                                             {revaluationApplied
+                                                ? 'Revaluation Applied'
+                                                : !hasValidAnswer(ans.studentSelectedOption)
+                                                   ? 'No Answer to Revaluate'
+                                                   : 'Apply for Revaluation'
+                                             }
+                                          </span>
+                                       </button>
+                                    </div>
+                                 )}
+                              </div>
+                           );
+                        })}
                      </div>
                   ) : (
                      <div className="text-center py-8">
@@ -391,6 +481,18 @@ const StudentAttemptDetails = () => {
                </div>
             )}
          </div>
+
+         {/* Revaluation Modal */}
+         <RevaluationModal
+            isOpen={revaluationModal.isOpen}
+            onClose={closeRevaluationModal}
+            onSubmit={handleRevaluationSubmit}
+            loading={revalLoading}
+            questionNumber={revaluationModal.questionIndex}
+            questionText={revaluationModal.questionData?.question?.text}
+            studentAnswer={revaluationModal.questionData?.studentSelectedOption}
+            correctAnswer={revaluationModal.questionData?.question?.correctAnswer}
+         />
       </div>
    );
 };

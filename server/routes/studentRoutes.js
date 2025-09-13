@@ -6,7 +6,8 @@ const {
    getStudentResults,
    getStudentResultById,
    applyForRevaluation,
-   getStudentStats
+   getStudentStats,
+   getMyRevaluations
 } = require('../controllers/studentController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -23,5 +24,6 @@ router.post('/exams/:examId/submit', submitExamAttempt);
 router.get('/results', getStudentResults);
 router.get('/results/:attemptId', getStudentResultById);
 router.post('/results/:attemptId/revaluate', applyForRevaluation);
+router.get('/revaluations', getMyRevaluations);
 
 module.exports = router;

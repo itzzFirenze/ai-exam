@@ -324,9 +324,7 @@ export const getExamDetailsForStudent = (id) => async (dispatch, getState) => {
    }
 };
 
-// @desc    Student applies for revaluation of a specific question in an exam attempt
-// @param   attemptId: The ID of the exam attempt
-// @param   requestData: { questionInAttemptId: '...', requestDescription: '...' }
+// Student: Apply for revaluation of a specific exam attempt
 export const applyForRevaluation = (attemptId, requestData) => async (dispatch, getState) => {
    try {
       dispatch({ type: REVALUATION_REQUEST_CREATE_REQUEST });
@@ -401,41 +399,41 @@ export const listExamAttemptsByExamForTeacher = (examId) => async (dispatch, get
 
 // Teacher: Get all exam attempts for all exams by a teacher
 export const listAllExamAttemptsForTeacher = () => async (dispatch, getState) => {
-    try {
-        dispatch({ type: EXAM_ATTEMPTS_ALL_LIST_REQUEST });
+   try {
+      dispatch({ type: EXAM_ATTEMPTS_ALL_LIST_REQUEST });
 
-        const { userLogin: { userInfo } } = getState();
-        const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+      const { userLogin: { userInfo } } = getState();
+      const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
 
-        const { data } = await axios.get('/api/teachers/results', config);
+      const { data } = await axios.get('/api/teachers/results', config);
 
-        const transformedData = data.map(attempt => ({
-            ...attempt,
-            exam: {
-                ...attempt.exam,
-                questions: attempt.exam.questionSet?.questions || [],
-                totalMarks: attempt.exam.totalMarks,
-                timeLimit: attempt.exam.durationMinutes
-            },
-            answers: attempt.answers?.map(answer => ({
-                questionId: answer.question?._id || answer.questionId,
-                selectedOption: answer.studentSelectedOption,
-                isCorrect: answer.isCorrect
-            })) || []
-        }));
+      const transformedData = data.map(attempt => ({
+         ...attempt,
+         exam: {
+            ...attempt.exam,
+            questions: attempt.exam.questionSet?.questions || [],
+            totalMarks: attempt.exam.totalMarks,
+            timeLimit: attempt.exam.durationMinutes
+         },
+         answers: attempt.answers?.map(answer => ({
+            questionId: answer.question?._id || answer.questionId,
+            selectedOption: answer.studentSelectedOption,
+            isCorrect: answer.isCorrect
+         })) || []
+      }));
 
-        dispatch({
-            type: EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
-            payload: transformedData,
-        });
-    } catch (error) {
-        const message = error.response && error.response.data.message ? error.response.data.message : error.message;
-        if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
-            dispatch({ type: USER_LOGOUT });
-        }
-        dispatch({
-            type: EXAM_ATTEMPTS_ALL_LIST_FAIL,
-            payload: message,
-        });
-    }
+      dispatch({
+         type: EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
+         payload: transformedData,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
+      }
+      dispatch({
+         type: EXAM_ATTEMPTS_ALL_LIST_FAIL,
+         payload: message,
+      });
+   }
 };

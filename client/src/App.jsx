@@ -25,6 +25,7 @@ import StudentMyResults from './pages/Student/StudentMyResults';
 import StudentAttemptDetails from './pages/Student/StudentAttemptDetails';
 import StudentMySubjects from './pages/Student/StudentMySubjects';
 import TeacherResultView from './pages/Teacher/TeacherResultView';
+import StudentRevaluations from './pages/Student/StudentRevaluations';
 
 const AnimatedRoutes = () => {
    const location = useLocation();
@@ -184,6 +185,14 @@ const AnimatedRoutes = () => {
                      </PageWrapper>
                   }
                />
+               <Route
+                  path="revaluation-requests"
+                  element={
+                     <PageWrapper variant="dashboard">
+                        <StudentRevaluations />
+                     </PageWrapper>
+                  }
+               />
             </Route>
          </Routes>
       </AnimatePresence>
@@ -193,10 +202,10 @@ const AnimatedRoutes = () => {
 function App() {
    const HeaderWithConditionalRender = () => {
       const location = useLocation();
-      
+
       // Hide header on take exam page
       const shouldShowHeader = !location.pathname.includes('/student/dashboard/take-exam/');
-      
+
       return (
          <>
             {shouldShowHeader && (

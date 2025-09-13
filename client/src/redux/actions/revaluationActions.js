@@ -9,6 +9,9 @@ import {
    REVALUATION_APPLY_REQUEST,
    REVALUATION_APPLY_SUCCESS,
    REVALUATION_APPLY_FAIL,
+   MY_REVALUATIONS_REQUEST,
+   MY_REVALUATIONS_SUCCESS,
+   MY_REVALUATIONS_FAIL,
 } from '../constants/revaluationConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -79,6 +82,32 @@ export const applyForRevaluation = (attemptId, requestDescription, questionInAtt
       dispatch({
          type: REVALUATION_APPLY_FAIL,
          payload: message,
+      });
+   }
+};
+
+// Student: Get all my revaluation requests
+export const getAllMyRevaluations = () => async (dispatch, getState) => {
+   try {
+      dispatch({ type: MY_REVALUATIONS_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+
+      const { data } = await axios.get('/api/students/revaluations', config);
+
+      dispatch({
+         type: MY_REVALUATIONS_SUCCESS,
+         payload: data,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message ? error.response.data.message : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { 
+         dispatch({ type: USER_LOGOUT }); 
+      }
+      dispatch({ 
+         type: MY_REVALUATIONS_FAIL, 
+         payload: message 
       });
    }
 };

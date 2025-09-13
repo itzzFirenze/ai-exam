@@ -263,7 +263,29 @@ const getStudentResultById = async (req, res) => {
          return res.status(404).json({ message: 'Exam attempt not found or you do not have access.' });
       }
 
-      res.status(200).json(attempt);
+      // Fetch revaluations for this attempt
+      const revaluations = await Revaluation.find({
+         examAttempt: attemptId,
+         student: studentProfileId
+      }).select('questionInAttempt status requestDate reviewDate finalScoreForQuestion teacherComments');
+
+      // Create a map for quick lookup of revaluations by questionInAttempt
+      const revaluationMap = {};
+      revaluations.forEach(reval => {
+         revaluationMap[reval.questionInAttempt.toString()] = {
+            status: reval.status,
+            requestDate: reval.requestDate,
+            reviewDate: reval.reviewDate,
+            finalScoreForQuestion: reval.finalScoreForQuestion,
+            teacherComments: reval.teacherComments
+         };
+      });
+
+      // Add revaluation info to the attempt object
+      const attemptWithRevaluations = attempt.toObject();
+      attemptWithRevaluations.revaluations = revaluationMap;
+
+      res.status(200).json(attemptWithRevaluations);
 
    } catch (error) {
       console.error('Error fetching specific student result:', error);
@@ -394,6 +416,9 @@ const applyForRevaluation = async (req, res) => {
    }
 };
 
+
+
+
 const getRevaluationsForAttempt = async (req, res) => {
    const { attemptId } = req.params;
    const studentProfileId = req.user.profile._id;
@@ -416,6 +441,78 @@ const getRevaluationsForAttempt = async (req, res) => {
    }
 };
 
+// @desc    Get all revaluation requests for the logged-in student
+// @route   GET /api/students/revaluations
+// @access  Private/Student
+const getMyRevaluations = async (req, res) => {
+   const studentProfileId = req.user.profile._id;
+
+   try {
+      const revaluations = await Revaluation.find({ student: studentProfileId })
+         .populate({
+            path: 'examAttempt',
+            select: 'answers exam',
+            populate: [
+               {
+                  path: 'exam',
+                  select: 'title subject',
+                  populate: {
+                     path: 'subject',
+                     select: 'name code'
+                  }
+               },
+               {
+                  path: 'answers.question',
+                  model: 'Question',
+                  select: 'text correctAnswer'
+               }
+            ]
+         })
+         .populate({
+            path: 'questionInAttempt',
+            model: 'Question',
+            select: 'text correctAnswer'
+         })
+         .sort({ requestDate: -1 });
+
+      const formattedRevaluations = revaluations.map(reval => {
+         const examAttempt = reval.examAttempt;
+         const studentAnswer = examAttempt?.answers?.find(
+            ans => ans.question._id.toString() === reval.questionInAttempt._id.toString()
+         );
+
+         return {
+            _id: reval._id,
+            status: reval.status,
+            requestDate: reval.requestDate,
+            reviewDate: reval.reviewDate,
+            requestDescription: reval.requestDescription,
+            teacherComments: reval.teacherComments,
+            finalScoreForQuestion: reval.finalScoreForQuestion,
+            questionText: reval.questionInAttempt?.text,
+            studentAnswer: studentAnswer?.studentSelectedOption || '[No Answer]',
+            correctAnswer: reval.questionInAttempt?.correctAnswer,
+            examAttempt: {
+               _id: examAttempt._id,
+               exam: {
+                  title: examAttempt.exam?.title,
+                  subject: {
+                     name: examAttempt.exam?.subject?.name,
+                     code: examAttempt.exam?.subject?.code
+                  }
+               }
+            }
+         };
+      });
+
+      res.status(200).json(formattedRevaluations);
+
+   } catch (error) {
+      console.error('Error fetching student revaluations:', error);
+      res.status(500).json({ message: 'Server error fetching revaluations.' });
+   }
+};
+
 // @desc    Get student dashboard statistics
 // @route   GET /api/student/stats
 // @access  Private/Student
@@ -429,46 +526,38 @@ const getStudentStats = async (req, res) => {
 
       const studentId = student._id;
 
-      // Total enrolled subjects
       const totalSubjects = student.enrolledSubjects.length;
 
-      // Count upcoming exams (active exams assigned to this student)
       const upcomingExams = await Exam.countDocuments({
          assignedStudents: { $in: [studentId] },
          status: 'active',
          scheduledDate: { $gt: new Date() }
       });
 
-      // Count completed exams (exam attempts the student has completed)
       const completedExams = await ExamAttempt.countDocuments({
          student: studentId,
          status: 'completed'
       });
 
-      // Count results available (completed exam attempts)
       const totalResults = await ExamAttempt.countDocuments({
          student: studentId,
          status: { $in: ['completed', 'timed_out'] }
       });
 
-      // Count ongoing exams (currently taking)
       const ongoingExams = await ExamAttempt.countDocuments({
          student: studentId,
          status: 'started'
       });
 
-      // Count pending revaluation requests submitted by this student
       const pendingRevaluations = await Revaluation.countDocuments({
          student: studentId,
          status: 'pending'
       });
 
-      // Count total exams assigned to this student
       const totalExamsAssigned = await Exam.countDocuments({
          assignedStudents: { $in: [studentId] }
       });
 
-      // Calculate average score from completed exam attempts
       const averageScoreData = await ExamAttempt.aggregate([
          {
             $match: {
@@ -509,5 +598,6 @@ module.exports = {
    getStudentResultById,
    applyForRevaluation,
    getRevaluationsForAttempt,
-   getStudentStats
+   getStudentStats,
+   getMyRevaluations
 };
