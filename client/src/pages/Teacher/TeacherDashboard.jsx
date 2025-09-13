@@ -146,7 +146,7 @@ const TeacherDashboard = () => {
                </div>
             </div>
 
-            {/* Stats Cards - 2x2 grid on mobile, 4 columns on larger screens */}
+            {/* Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8 select-none">
                {statsCards.map((stat, index) => {
                   const IconComponent = stat.icon;
@@ -182,7 +182,7 @@ const TeacherDashboard = () => {
                      <Link
                         key={index}
                         to={card.link}
-                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl p-8 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40 flex flex-col`}
+                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl md:p-8 p-5 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40 flex flex-col`}
                      >
                         <div className="relative z-10 flex-1 flex flex-col">
                            <div className="flex items-center justify-center mx-auto w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm mb-4">
@@ -196,7 +196,7 @@ const TeacherDashboard = () => {
                            </p>
                         </div>
 
-                        <div className="relative z-10 mt-auto pt-4">
+                        <div className="relative z-10 mt-auto md:pt-4 pt-1">
                            <div className="flex items-center text-white font-medium">
                               <span>Access</span>
                               <svg

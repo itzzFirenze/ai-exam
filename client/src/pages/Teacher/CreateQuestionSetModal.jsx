@@ -230,41 +230,41 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
    return (
       <>
-         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-hidden">
-            <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-5xl w-full mx-4 relative max-h-[90vh] overflow-y-auto">
-               <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-purple-500/20 border border-purple-400/30">
-                  <Brain className="w-8 h-8 text-purple-400" />
+         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4 overflow-hidden">
+            <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-8 max-w-5xl w-full mx-2 sm:mx-4 relative max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+               <div className="flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-full bg-purple-500/20 border border-purple-400/30">
+                  <Brain className="w-6 h-6 sm:w-8 sm:h-8 text-purple-400" />
                </div>
-               <h3 className="text-2xl font-bold text-white text-center mb-8">
+               <h3 className="text-xl sm:text-2xl font-bold text-white text-center mb-6 sm:mb-8">
                   Create New Question Set
                </h3>
 
                {loadingGenerate && (
-                  <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-2xl p-6 mb-6">
-                     <div className="flex flex-col items-center space-y-4">
+                  <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
+                     <div className="flex flex-col items-center space-y-3 sm:space-y-4">
                         <QuestionGenerateLoader />
-                        <p className="text-blue-300 font-medium text-center">
+                        <p className="text-blue-300 font-medium text-center text-sm sm:text-base">
                            AI is analyzing your PDF and generating questions...
                            <br />
-                           <span className="text-sm text-blue-200">This may take a minute</span>
+                           <span className="text-xs sm:text-sm text-blue-200">This may take a minute</span>
                         </p>
 
-                        {/* Fun Fact Section */}
-                        <div className="mt-6 p-4 backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-xl max-w-md w-full">
+                        {/* Fun Fact Section - Mobile Optimized */}
+                        <div className="mt-4 sm:mt-6 p-3 sm:p-4 backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-400/30 rounded-xl w-full">
                            <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center space-x-2">
-                                 <Lightbulb className="w-5 h-5 text-yellow-400 animate-pulse" />
-                                 <span className="text-purple-300 font-semibold text-sm">Did you know?</span>
+                                 <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 animate-pulse" />
+                                 <span className="text-purple-300 font-semibold text-xs sm:text-sm">Did you know?</span>
                               </div>
                               <button
                                  onClick={handleRefreshFact}
-                                 className="p-1 hover:bg-white/10 rounded-full transition-all duration-200"
+                                 className="p-1 hover:bg-white/10 rounded-full transition-all duration-200 min-w-[24px] min-h-[24px] flex items-center justify-center"
                                  title="Get new fact"
                               >
-                                 <RefreshCw className="w-4 h-4 text-purple-300 hover:text-white" />
+                                 <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4 text-purple-300 hover:text-white" />
                               </button>
                            </div>
-                           <p className="text-white/90 text-sm leading-relaxed animate-fade-in">
+                           <p className="text-white/90 text-xs sm:text-sm leading-relaxed animate-fade-in">
                               {currentFunFact || 'Loading an interesting fact...'}
                            </p>
                            {factError && (
@@ -278,17 +278,17 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                )}
 
                {message && (
-                  <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-6 mb-6`}>
-                     <div className="flex items-center space-x-3">
+                  <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6`}>
+                     <div className="flex items-start space-x-3">
                         {message.type === 'error' ?
-                           <XCircle className="w-6 h-6 text-red-400" /> :
-                           <CheckCircle className="w-6 h-6 text-green-400" />
+                           <XCircle className="w-5 h-5 sm:w-6 sm:h-6 text-red-400 mt-0.5" /> :
+                           <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-400 mt-0.5" />
                         }
-                        <div>
-                           <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
+                        <div className="flex-1">
+                           <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold text-sm sm:text-base`}>
                               {message.type === 'error' ? 'Error' : 'Success'}
                            </p>
-                           <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'}`}>
+                           <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'} text-xs sm:text-sm`}>
                               {message.text}
                            </p>
                         </div>
@@ -296,21 +296,21 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                   </div>
                )}
 
-               <form onSubmit={submitGenerateHandler} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+               <form onSubmit={submitGenerateHandler} className="space-y-4 sm:space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                      {/* Subject Selection */}
                      <div>
                         <label className="block text-white/80 text-sm font-medium mb-2">Subject</label>
                         {loadingSubjects ? (
-                           <div className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white/70">
+                           <div className="w-full px-3 sm:px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white/70 text-sm sm:text-base">
                               Loading subjects...
                            </div>
                         ) : errorSubjects ? (
-                           <div className="w-full px-4 py-3 backdrop-blur-xl bg-red-500/10 border border-red-400/30 rounded-xl text-red-300">
+                           <div className="w-full px-3 sm:px-4 py-3 backdrop-blur-xl bg-red-500/10 border border-red-400/30 rounded-xl text-red-300 text-sm">
                               {errorSubjects}
                            </div>
                         ) : teacherAssignedSubjects.length === 0 ? (
-                           <div className="w-full px-4 py-3 backdrop-blur-xl bg-yellow-500/10 border border-yellow-400/30 rounded-xl text-yellow-300">
+                           <div className="w-full px-3 sm:px-4 py-3 backdrop-blur-xl bg-yellow-500/10 border border-yellow-400/30 rounded-xl text-yellow-300 text-sm">
                               No subjects assigned to you. Please ask Admin to assign subjects.
                            </div>
                         ) : (
@@ -320,12 +320,12 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                                  type="button"
                                  onClick={handleDropdownToggle}
                                  disabled={loadingGenerate}
-                                 className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50"
+                                 className="w-full px-3 sm:px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50 text-sm sm:text-base"
                               >
-                                 <span className={selectedSubjectId ? "text-white" : "text-white/50"}>
+                                 <span className={`${selectedSubjectId ? "text-white" : "text-white/50"} truncate pr-2`}>
                                     {getSelectedSubjectName()}
                                  </span>
-                                 <ChevronDown className={`w-5 h-5 text-white/50 transform transition-transform duration-200 ${isSubjectDropdownOpen ? 'rotate-180' : 'rotate-0'
+                                 <ChevronDown className={`w-4 h-4 sm:w-5 sm:h-5 text-white/50 transform transition-transform duration-200 flex-shrink-0 ${isSubjectDropdownOpen ? 'rotate-180' : 'rotate-0'
                                     }`} />
                               </button>
                            </div>
@@ -342,12 +342,12 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                            required
                            disabled={loadingGenerate}
                            placeholder="Enter module name"
-                           className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                           className="w-full px-3 sm:px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 text-sm sm:text-base"
                         />
                      </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                      {/* Number of Questions */}
                      <div>
                         <label className="block text-white/80 text-sm font-medium mb-2">Number of Questions</label>
@@ -358,7 +358,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                               onChange={handleNumberOfQuestionsInputChange}
                               required
                               disabled={loadingGenerate}
-                              className="w-full px-4 py-3 pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
+                              className="w-full px-3 sm:px-4 py-3 pr-10 sm:pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 text-sm sm:text-base"
                               placeholder="1-10"
                            />
                            <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
@@ -368,7 +368,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                                  disabled={loadingGenerate}
                                  className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                 <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                                 <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-white/70 hover:text-white" />
                               </button>
                               <button
                                  type="button"
@@ -376,7 +376,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                                  disabled={loadingGenerate}
                                  className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                 <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                                 <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-white/70 hover:text-white" />
                               </button>
                            </div>
                         </div>
@@ -392,50 +392,50 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                               onChange={(e) => setPdfFile(e.target.files[0])}
                               required
                               disabled={loadingGenerate}
-                              className="w-full h-[50px] px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-purple-500/20 file:text-purple-300 hover:file:bg-purple-500/30 transition-all disabled:opacity-50 cursor-pointer"
+                              className="w-full h-[50px] px-3 sm:px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white file:mr-2 sm:file:mr-4 file:py-1 file:px-2 sm:file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-purple-500/20 file:text-purple-300 hover:file:bg-purple-500/30 transition-all disabled:opacity-50 cursor-pointer text-xs sm:text-sm"
                            />
-                           <Upload className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none" />
+                           <Upload className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-white/50 pointer-events-none" />
                         </div>
                      </div>
                   </div>
 
                   {/* PDF File Display */}
                   {pdfFile && (
-                     <div className="backdrop-blur-xl bg-green-500/10 border border-green-400/30 rounded-xl p-4">
+                     <div className="backdrop-blur-xl bg-green-500/10 border border-green-400/30 rounded-xl p-3 sm:p-4">
                         <div className="flex items-center justify-between">
-                           <div className="flex items-center text-green-300">
-                              <FileText className="w-5 h-5 mr-3" />
-                              <div>
-                                 <p className="font-medium">PDF File Selected</p>
-                                 <p className="text-sm text-green-200 truncate">{pdfFile.name}</p>
+                           <div className="flex items-center text-green-300 flex-1 min-w-0">
+                              <FileText className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3 flex-shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                 <p className="font-medium text-sm sm:text-base">PDF File Selected</p>
+                                 <p className="text-xs sm:text-sm text-green-200 truncate">{pdfFile.name}</p>
                               </div>
                            </div>
                            <button
                               type="button"
                               onClick={handleRemovePdf}
                               disabled={loadingGenerate}
-                              className="ml-4 p-2 hover:bg-red-500/20 rounded-lg transition-all duration-200 disabled:opacity-50 cursor-pointer"
+                              className="ml-2 sm:ml-4 p-1.5 sm:p-2 hover:bg-red-500/20 rounded-lg transition-all duration-200 disabled:opacity-50 cursor-pointer flex-shrink-0"
                               title="Remove PDF"
                            >
-                              <X className="w-5 h-5 text-red-400" />
+                              <X className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
                            </button>
                         </div>
                      </div>
                   )}
 
-                  <div className="flex space-x-4 pt-4">
+                  <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
                      <button
                         type="button"
                         onClick={handleClose}
                         disabled={loadingGenerate}
-                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-4 sm:px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer text-sm sm:text-base"
                      >
                         Cancel
                      </button>
                      <button
                         type="submit"
                         disabled={loadingGenerate || teacherAssignedSubjects.length === 0}
-                        className="flex-1 backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                        className="flex-1 backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-4 sm:px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer text-sm sm:text-base"
                      >
                         {loadingGenerate ? (
                            <span className="flex items-center justify-center space-x-2">
@@ -443,56 +443,39 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                            </span>
                         ) : (
                            <span className="flex items-center justify-center space-x-2">
-                              <Brain className="w-5 h-5" />
+                              <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
                               <span>Generate Questions</span>
                            </span>
                         )}
                      </button>
                   </div>
                </form>
-
-               {/* CSS Animation for fade-in effect */}
-               <style jsx>{`
-                  @keyframes fade-in {
-                     from {
-                        opacity: 0;
-                        transform: translateY(10px);
-                     }
-                     to {
-                        opacity: 1;
-                        transform: translateY(0);
-                     }
-                  }
-                  
-                  .animate-fade-in {
-                     animation: fade-in 0.8s ease-in-out;
-                  }
-               `}</style>
             </div>
          </div>
 
-         {/* Subject Dropdown - Positioned outside modal for proper blur */}
+         {/* Subject Dropdown */}
          {isSubjectDropdownOpen && !loadingGenerate && (
             <div
                ref={dropdownRef}
-               className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-[60]"
+               className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-60 sm:max-h-72 overflow-y-auto z-[60]"
                style={{
                   top: dropdownPosition.top,
-                  left: dropdownPosition.left,
-                  width: dropdownPosition.width
+                  left: Math.max(8, dropdownPosition.left),
+                  width: Math.min(dropdownPosition.width, window.innerWidth - 32),
+                  maxWidth: dropdownPosition.width
                }}
             >
-               <div className="py-2">
+               <div className="py-1 sm:py-2">
                   {teacherAssignedSubjects.map((subject) => (
                      <div
                         key={subject._id}
                         onClick={() => handleSubjectSelect(subject)}
-                        className="cursor-pointer w-full px-4 py-3 text-left hover:bg-white/20 transition-colors border-b border-white/10 last:border-b-0"
+                        className="cursor-pointer w-full px-3 sm:px-4 py-2.5 sm:py-3 text-left hover:bg-white/20 transition-colors border-b border-white/10 last:border-b-0"
                      >
-                        <p className="text-white font-medium flex items-center justify-between">
-                           <span>{subject.name} ({subject.code})</span>
+                        <p className="text-white font-medium flex items-center justify-between text-sm sm:text-base">
+                           <span className="truncate pr-2">{subject.name} ({subject.code})</span>
                            {selectedSubjectId === subject._id && (
-                              <CheckCircle className="w-4 h-4 text-green-400" />
+                              <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-400 flex-shrink-0" />
                            )}
                         </p>
                      </div>

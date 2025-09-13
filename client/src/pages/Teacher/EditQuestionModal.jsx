@@ -148,36 +148,37 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
          >
             <div
                ref={modalContentRef}
-               className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-2xl w-full mx-4 relative max-h-[90vh] overflow-y-auto"
+               className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-2xl w-full mx-4 relative max-h-[95vh] overflow-y-auto"
                onClick={(e) => e.stopPropagation()}
             >
-               <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-blue-500/20 border border-blue-400/30">
-                  <Edit3 className="w-8 h-8 text-blue-400" />
+               <div className="flex items-center justify-start mb-4 sm:mb-7 gap-6">
+                  <div className="flex items-center justify-center w-16 h-16 rounded-full bg-blue-500/20 border border-blue-400/30">
+                     <Edit3 className="w-8 h-8 text-blue-400" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-white">
+                     Edit Question
+                  </h3>
                </div>
-               <h3 className="text-2xl font-bold text-white text-center mb-8">
-                  Edit Question
-               </h3>
 
-               <form onSubmit={submitQuestionUpdateHandler} className="space-y-6">
+               <form onSubmit={submitQuestionUpdateHandler} className="space-y-3 sm:space-y-6">
                   {/* Question Text */}
                   <div>
-                     <label className="block text-white/80 text-sm font-medium mb-2">Question Text</label>
+                     <label className="block text-white/80 text-sm font-medium mb-1 sm:mb-2">Question Text</label>
                      <textarea
                         value={editQuestionData.text}
                         onChange={(e) => setEditQuestionData({ ...editQuestionData, text: e.target.value })}
-                        rows="2"
                         required
                         disabled={loadingUpdate}
                         placeholder="Enter your question text..."
-                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all resize-none disabled:opacity-50"
+                        className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all resize-none disabled:opacity-50 min-h-[6.5rem] sm:min-h-[3rem]"
                      />
                   </div>
 
                   {/* Options */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                      {editQuestionData.options.map((option, index) => (
                         <div key={index}>
-                           <label className="block text-white/80 text-sm font-medium mb-2">
+                           <label className="block text-white/80 text-sm font-medium mb-1 sm:mb-2">
                               Option {String.fromCharCode(65 + index)}
                            </label>
                            <input
@@ -199,7 +200,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
 
                   {/* Correct Answer */}
                   <div>
-                     <label className="block text-white/80 text-sm font-medium mb-2">Correct Answer</label>
+                     <label className="block text-white/80 text-sm font-medium mb-1 sm:mb-2">Correct Answer</label>
                      <div className="relative">
                         <button
                            ref={buttonRef}
@@ -216,19 +217,19 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      </div>
                   </div>
 
-                  <div className="flex space-x-4 pt-4">
+                  <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-3 sm:space-y-0 pt-4">
                      <button
                         type="button"
                         onClick={onClose}
                         disabled={loadingUpdate}
-                        className="flex-1 backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                        className="w-full backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
                      >
                         Cancel
                      </button>
                      <button
                         type="submit"
                         disabled={loadingUpdate}
-                        className="flex-1 backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                        className="w-full backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
                      >
                         {loadingUpdate ? (
                            <span className="flex items-center justify-center">Updating...</span>
