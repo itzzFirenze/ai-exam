@@ -240,7 +240,7 @@ const TeacherQuestionGeneration = () => {
                      {React.createElement(getSortIcon(), {
                         className: "w-5 h-5"
                      })}
-                     <span className="hidden sm:inline">
+                     <span>
                         Sort {sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}
                      </span>
                   </button>
