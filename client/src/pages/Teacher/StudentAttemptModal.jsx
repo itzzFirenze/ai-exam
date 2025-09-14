@@ -115,35 +115,35 @@ const StudentAttemptModal = ({ attempt, exam, onClose }) => {
 
             {/* Statistics Dashboard */}
             <div className="p-2 border-b border-white/20 backdrop-blur-xl bg-white/5 flex-shrink-0">
-               <div className="grid grid-cols-6 gap-2">
+               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   <div className="backdrop-blur-xl bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-400/30 rounded-lg p-2 text-center">
-                     <Award className="w-3 h-3 text-yellow-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Score</p>
+                     <Award className="w-3 h-3 text-yellow-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Score</p>
                      <p className="text-white font-bold text-xs">{totalScore}/{totalMarks}</p>
                   </div>
                   <div className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-400/30 rounded-lg p-2 text-center">
-                     <CheckCircle className="w-3 h-3 text-green-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Correct</p>
+                     <CheckCircle className="w-3 h-3 text-green-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Correct</p>
                      <p className="text-white font-bold text-xs">{correctAnswers}</p>
                   </div>
                   <div className="backdrop-blur-xl bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-400/30 rounded-lg p-2 text-center">
-                     <XCircle className="w-3 h-3 text-red-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Incorrect</p>
+                     <XCircle className="w-3 h-3 text-red-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Incorrect</p>
                      <p className="text-white font-bold text-xs">{wrongAnswers}</p>
                   </div>
                   <div className="backdrop-blur-xl bg-gradient-to-r from-orange-500/20 to-amber-500/20 border border-orange-400/30 rounded-lg p-2 text-center">
-                     <AlertCircle className="w-3 h-3 text-orange-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Unanswered</p>
+                     <AlertCircle className="w-3 h-3 text-orange-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Unanswered</p>
                      <p className="text-white font-bold text-xs">{unanswered}</p>
                   </div>
                   <div className="backdrop-blur-xl bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-purple-400/30 rounded-lg p-2 text-center">
-                     <Timer className="w-3 h-3 text-purple-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Time</p>
+                     <Timer className="w-3 h-3 text-purple-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Time</p>
                      <p className="text-white font-bold text-xs">{formatTime(calculateTimeSpent())}</p>
                   </div>
                   <div className="backdrop-blur-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-400/30 rounded-lg p-2 text-center">
-                     <FileText className="w-3 h-3 text-blue-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Questions</p>
+                     <FileText className="w-3 h-3 text-blue-300 mx-auto mb-0.5" />
+                     <p className="text-white/80 text-xs leading-tight">Questions</p>
                      <p className="text-white font-bold text-xs">{totalQuestions}</p>
                   </div>
                </div>
