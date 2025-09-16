@@ -6,7 +6,7 @@ const ExamPreview = ({ exam, onStartExam, onNavigateBack }) => {
       <div className="py-12 px-6">
          <div className="max-w-4xl mx-auto">
             {/* Header */}
-            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-4 mb-4">
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-4 mb-6">
                <div className="flex items-center space-x-4 mb-3">
                   <button
                      onClick={onNavigateBack}
@@ -24,23 +24,23 @@ const ExamPreview = ({ exam, onStartExam, onNavigateBack }) => {
             </div>
 
             {/* Important Instructions */}
-            <div className="backdrop-blur-2xl bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-400/30 rounded-3xl p-8 mb-8">
+            <div className="backdrop-blur-2xl bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-400/30 rounded-3xl p-8 mb-6">
                <div className="flex items-start space-x-4">
                   <div className="backdrop-blur-xl bg-red-500/20 border border-red-400/30 rounded-2xl p-3 flex-shrink-0">
-                     <AlertTriangle className="w-8 h-8 text-red-300" />
+                     <AlertTriangle className="w-6 h-6 text-red-300" />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 sm:pt-2">
                      <h2 className="text-2xl font-bold text-red-200 mb-4 flex text-start">Important Instructions - Read Carefully</h2>
-                     <div className="space-y-4">
-                        <ul className="text-red-100/80 text-sm space-y-2 list-disc pl-6 text-left">
-                           <li>Exam will enter fullscreen mode automatically</li>
-                           <li>Exiting fullscreen triggers security warnings</li>
-                           <li>Timer shows actual remaining time</li>
-                           <li>Auto-submit when time expires</li>
-                           <li>Ensure stable internet connection</li>
-                        </ul>
-                     </div>
                   </div>
+               </div>
+               <div className="space-y-4 pt-4">
+                  <ul className="text-red-100/80 text-sm space-y-2 list-disc pl-6 text-left">
+                     <li>Exam will enter fullscreen mode automatically</li>
+                     <li>Exiting fullscreen triggers security warnings</li>
+                     <li>Timer shows actual remaining time</li>
+                     <li>Auto-submit when time expires</li>
+                     <li>Ensure stable internet connection</li>
+                  </ul>
                </div>
             </div>
 
@@ -56,7 +56,7 @@ const ExamPreview = ({ exam, onStartExam, onNavigateBack }) => {
                </div>
 
                <div className="p-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 flex-1 text-left">
                      {/* Left Column */}
                      <div className="space-y-6">
                         <div className="flex items-start space-x-3">

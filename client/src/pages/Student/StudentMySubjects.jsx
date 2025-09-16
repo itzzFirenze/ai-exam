@@ -139,7 +139,7 @@ const StudentMySubjects = () => {
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
                <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
-                  <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-4 mb-6 md:mb-0">
                      <Link
                         to="/student/dashboard"
                         className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-3 hover:bg-white/15 transition-all duration-300"
@@ -153,8 +153,8 @@ const StudentMySubjects = () => {
                         <p className="text-white/70">Select your subjects for the current semester</p>
                      </div>
                   </div>
-                  <div className="mt-6 md:mt-0 flex items-center space-x-4">
-                     <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-6 py-3">
+                  <div className="w-full md:w-auto flex items-center">
+                     <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-6 py-2 sm:py-3 w-full md:w-auto">
                         <p className="text-white/80 text-sm">Selected Subjects</p>
                         <p className="text-white font-semibold text-xl">{selectedSubjects.length}/4</p>
                      </div>
@@ -208,8 +208,12 @@ const StudentMySubjects = () => {
                            <h2 className="text-2xl font-bold text-white">Available Subjects</h2>
                         </div>
                         <div className="text-white/80 text-right">
-                           <p className="text-sm text-white/60">Course & Semester</p>
-                           <p className="font-semibold">{userInfo?.profile?.course?.name || 'N/A'} • Semester {userInfo?.profile?.currentSemester || 'N/A'}</p>
+                           <p className="text-sm text-white/60">Course & Sem</p>
+                           <p className="font-semibold">
+                              <span className="hidden sm:inline">{userInfo?.profile?.course?.name || 'N/A'}</span>
+                              <span className="sm:hidden">{userInfo?.profile?.course?.code || 'N/A'}</span>
+                              {' • Sem '}{userInfo?.profile?.currentSemester || 'N/A'}
+                           </p>
                         </div>
                      </div>
                   </div>

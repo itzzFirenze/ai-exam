@@ -111,30 +111,33 @@ const ExamInterface = ({
                <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl">
                   <div className="p-4">
                      <div className="flex flex-col lg:flex-row items-center justify-between space-y-4 lg:space-y-0 lg:space-x-6">
-                        {/* Timer */}
-                        <div className={`backdrop-blur-xl border rounded-2xl px-4 py-3 ${timeRemaining < 600000 ? 'bg-red-500/20 border-red-400/30' : 'bg-blue-500/20 border-blue-400/30'
-                           }`}>
-                           <div className="flex items-center space-x-2">
-                              <Clock className={`w-4 h-4 ${timeRemaining < 600000 ? 'text-red-300' : 'text-blue-300'}`} />
-                              <span className={`font-bold ${timeRemaining < 600000 ? 'text-red-300' : 'text-blue-300'}`}>
-                                 {formatTime(timeRemaining)}
-                              </span>
+                        {/* Timer and Progress - Mobile: Same row, Desktop: Original layout */}
+                        <div className="flex lg:contents items-center justify-between w-full lg:w-auto space-x-4 lg:space-x-6">
+                           {/* Timer */}
+                           <div className={`backdrop-blur-xl border rounded-2xl px-4 py-3 w-32 flex-shrink-0 ${timeRemaining < 600000 ? 'bg-red-500/20 border-red-400/30' : 'bg-blue-500/20 border-blue-400/30'
+                              }`}>
+                              <div className="flex items-center justify-center space-x-2">
+                                 <Clock className={`w-4 h-4 ${timeRemaining < 600000 ? 'text-red-300' : 'text-blue-300'}`} />
+                                 <span className={`font-bold w-20 ${timeRemaining < 600000 ? 'text-red-300' : 'text-blue-300'} font-mono`}>
+                                    {formatTime(timeRemaining)}
+                                 </span>
+                              </div>
                            </div>
-                        </div>
 
-                        {/* Progress */}
-                        <div className="flex-1 min-w-0 max-w-md">
-                           <div className="flex justify-between items-center mb-2">
-                              <span className="text-white/80 text-sm font-medium">Progress</span>
-                              <span className="text-white/80 text-sm font-medium">
-                                 {getAnsweredCount()}/{shuffledQuestions.length}
-                              </span>
-                           </div>
-                           <div className="backdrop-blur-xl bg-white/10 rounded-full h-2 overflow-hidden">
-                              <div
-                                 className="bg-gradient-to-r from-green-500 to-emerald-500 h-full transition-all duration-500 ease-out"
-                                 style={{ width: `${getProgressPercentage()}%` }}
-                              ></div>
+                           {/* Progress */}
+                           <div className="flex-1 min-w-0 max-w-md">
+                              <div className="flex justify-between items-center mb-2">
+                                 <span className="text-white/80 text-sm font-medium">Progress</span>
+                                 <span className="text-white/80 text-sm font-medium">
+                                    {getAnsweredCount()}/{shuffledQuestions.length}
+                                 </span>
+                              </div>
+                              <div className="backdrop-blur-xl bg-white/10 rounded-full h-2 overflow-hidden">
+                                 <div
+                                    className="bg-gradient-to-r from-green-500 to-emerald-500 h-full transition-all duration-500 ease-out"
+                                    style={{ width: `${getProgressPercentage()}%` }}
+                                 ></div>
+                              </div>
                            </div>
                         </div>
 
@@ -326,11 +329,11 @@ const ExamInterface = ({
                   <div className="p-6">
                      <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
                         {/* Navigation Buttons */}
-                        <div className="flex items-center space-x-4">
+                        <div className=" items-center space-x-4 grid-cols-2 grid gap-2 w-full sm:w-auto">
                            <button
                               onClick={goToPreviousQuestion}
                               disabled={currentQuestionIndex === 0 || submitLoading || timerExpired}
-                              className="backdrop-blur-xl bg-white/10 hover:bg-white/15 disabled:bg-white/5 border border-white/20 disabled:border-white/10 text-white disabled:text-white/30 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed"
+                              className="cursor-pointer backdrop-blur-xl bg-white/10 hover:bg-white/15 disabled:bg-white/5 border border-white/20 disabled:border-white/10 text-white disabled:text-white/30 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed w-full"
                            >
                               <ChevronLeft className="w-4 h-4" />
                               <span>Previous</span>
@@ -339,7 +342,7 @@ const ExamInterface = ({
                            <button
                               onClick={goToNextQuestion}
                               disabled={currentQuestionIndex === shuffledQuestions.length - 1 || submitLoading || timerExpired}
-                              className="backdrop-blur-xl bg-white/10 hover:bg-white/15 disabled:bg-white/5 border border-white/20 disabled:border-white/10 text-white disabled:text-white/30 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed"
+                              className="cursor-pointer backdrop-blur-xl bg-white/10 hover:bg-white/15 disabled:bg-white/5 border border-white/20 disabled:border-white/10 text-white disabled:text-white/30 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed w-full justify-center"
                            >
                               <span>Next</span>
                               <ChevronRight className="w-4 h-4" />
@@ -350,7 +353,7 @@ const ExamInterface = ({
                         <button
                            onClick={handleSubmitClick}
                            disabled={submitLoading || timerExpired}
-                           className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 disabled:from-green-500/10 disabled:to-emerald-500/10 border border-green-400/30 disabled:border-green-400/20 text-green-300 disabled:text-green-400/50 px-8 py-3 rounded-2xl font-semibold transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed"
+                           className="cursor-pointer backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 disabled:from-green-500/10 disabled:to-emerald-500/10 border border-green-400/30 disabled:border-green-400/20 text-green-300 disabled:text-green-400/50 px-8 py-3 rounded-2xl font-semibold transition-all duration-300 flex items-center space-x-2 disabled:cursor-not-allowed sm:w-auto w-full justify-center"
                         >
                            {submitLoading ? (
                               <>

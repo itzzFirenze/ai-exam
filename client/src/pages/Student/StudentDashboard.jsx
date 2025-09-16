@@ -89,7 +89,7 @@ const StudentDashboard = () => {
          label: 'Total Subjects',
          value: stats.loading ? '...' : stats.totalSubjects.toString(),
          icon: BookOpen,
-         description: 'Subjects enrolled this semester'
+         description: 'Subjects enrolled'
       },
       {
          label: 'Upcoming Exams',
@@ -118,7 +118,7 @@ const StudentDashboard = () => {
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8 select-none">
                <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
                   <div>
-                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+                     <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 text-left">
                         Student Dashboard
                      </h1>
                      {userInfo && (
@@ -157,23 +157,23 @@ const StudentDashboard = () => {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 select-none">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8 select-none">
                {statsCards.map((stat, index) => {
                   const IconComponent = stat.icon;
 
                   return (
                      <div
                         key={index}
-                        className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105"
+                        className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-2xl p-4 lg:p-6 hover:bg-white/15 transition-all duration-300 hover:scale-105"
                      >
-                        <div className="flex items-center justify-center mb-4">
-                           <div className={`flex items-center justify-center w-12 h-12 rounded-xl bg-white/10 backdrop-blur-sm ${stats.loading ? 'animate-pulse' : ''}`}>
-                              <IconComponent className="w-6 h-6 text-white" />
+                        <div className="flex items-center justify-center mb-3 lg:mb-4">
+                           <div className={`flex items-center justify-center w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-white/10 backdrop-blur-sm ${stats.loading ? 'animate-pulse' : ''}`}>
+                              <IconComponent className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
                            </div>
                         </div>
                         <div>
-                           <p className="text-white/70 text-sm mb-1">{stat.label}</p>
-                           <p className={`text-white text-3xl font-bold mb-2 ${stats.loading ? 'animate-pulse' : ''}`}>
+                           <p className="text-white/70 text-xs lg:text-sm mb-1">{stat.label}</p>
+                           <p className={`text-white text-2xl lg:text-3xl font-bold mb-1 lg:mb-2 ${stats.loading ? 'animate-pulse' : ''}`}>
                               {stat.value}
                            </p>
                            <p className="text-white/50 text-xs">{stat.description}</p>
@@ -192,7 +192,7 @@ const StudentDashboard = () => {
                      <Link
                         key={index}
                         to={card.link}
-                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl p-8 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40 flex flex-col`}
+                        className={`group relative backdrop-blur-2xl bg-gradient-to-br ${card.gradient} border ${card.borderColor} rounded-3xl md:p-8 p-5 hover:scale-105 transition-all duration-300 ${card.hoverGradient} hover:border-white/40 flex flex-col`}
                      >
                         <div className="relative z-10 flex-1 flex flex-col">
                            <div className="flex items-center justify-center mx-auto w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm mb-4">
@@ -206,7 +206,7 @@ const StudentDashboard = () => {
                            </p>
                         </div>
 
-                        <div className="relative z-10 mt-auto pt-4">
+                        <div className="relative z-10 mt-auto md:pt-4 pt-1">
                            <div className="flex items-center text-white font-medium">
                               <span>Access</span>
                               <svg

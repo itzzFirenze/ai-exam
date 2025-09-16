@@ -8,21 +8,21 @@ const ExamSuccessModal = ({ isOpen, score, maxScore, onClose }) => {
 
    return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-         {/* Backdrop */}
          <div
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={onClose}
-         ></div>
+         >
+         </div>
 
          {/* Modal */}
          <div className="relative backdrop-blur-2xl bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl">
             {/* Close Button */}
-            <button
+            {/* <button
                onClick={onClose}
-               className="absolute top-4 right-4 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 rounded-full p-2 transition-all duration-300"
+               className="cursor-pointer absolute top-4 right-4 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 rounded-2xl w-10 h-10 p-2 transition-all duration-300 flex items-center justify-center"
             >
-               <X className="w-4 h-4 text-white" />
-            </button>
+               <X className="w-5 h-5 text-white" />
+            </button> */}
 
             {/* Header */}
             <div className="text-center mb-6">
@@ -71,7 +71,7 @@ const ExamSuccessModal = ({ isOpen, score, maxScore, onClose }) => {
             {/* Action Button */}
             <button
                onClick={onClose}
-               className="w-full backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center justify-center space-x-2"
+               className="cursor-pointer w-full backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center justify-center space-x-2"
             >
                <Trophy className="w-4 h-4" />
                <span>View Detailed Results</span>

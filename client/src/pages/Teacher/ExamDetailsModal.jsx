@@ -217,32 +217,35 @@ const ExamDetailsModal = ({ examGroup, onClose }) => {
             </div>
 
             {/* Statistics Cards */}
-            <div className="p-2 sm:p-2 border-b border-white/20 flex-shrink-0">
-               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 sm:gap-2">
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-lg sm:rounded-xl p-2 text-center">
-                     <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Total Attempts</p>
-                     <p className="text-white font-bold text-sm">{totalAttempts}</p>
+            <div className="p-1 sm:p-2 border-b border-white/20 flex-shrink-0">
+               <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-5 gap-1 sm:gap-2">
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-md sm:rounded-xl p-1 sm:p-2 text-center">
+                     <Users className="w-3 h-3 sm:w-5 sm:h-5 text-blue-300 mx-auto mb-0.5 sm:mb-1" />
+                     <p className="text-white/80 text-xs hidden sm:block">Total Attempts</p>
+                     <p className="text-white/80 text-xs sm:hidden">Total</p>
+                     <p className="text-white font-bold text-xs sm:text-sm">{totalAttempts}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-lg sm:rounded-xl p-2 text-center">
-                     <Award className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Average Score</p>
-                     <p className="text-white font-bold text-sm">{averageScore}/{exam?.totalMarks}</p>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-md sm:rounded-xl p-1 sm:p-2 text-center">
+                     <Award className="w-3 h-3 sm:w-5 sm:h-5 text-yellow-300 mx-auto mb-0.5 sm:mb-1" />
+                     <p className="text-white/80 text-xs hidden sm:block">Average Score</p>
+                     <p className="text-white/80 text-xs sm:hidden">Avg</p>
+                     <p className="text-white font-bold text-xs sm:text-sm">{averageScore}/{exam?.totalMarks}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-lg sm:rounded-xl p-2 text-center">
-                     <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-green-300 mx-auto mb-1" />
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-md sm:rounded-xl p-1 sm:p-2 text-center">
+                     <Award className="w-3 h-3 sm:w-5 sm:h-5 text-purple-300 mx-auto mb-0.5 sm:mb-1" />
+                     <p className="text-white/80 text-xs hidden sm:block">Pass Rate (50%+)</p>
+                     <p className="text-white/80 text-xs sm:hidden">Pass%</p>
+                     <p className="text-white font-bold text-xs sm:text-sm">{passRate}%</p>
+                  </div>
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-md sm:rounded-xl p-1 sm:p-2 text-center hidden sm:block">
+                     <TrendingUp className="w-3 h-3 sm:w-5 sm:h-5 text-green-300 mx-auto mb-0.5 sm:mb-1" />
                      <p className="text-white/80 text-xs">Highest Score</p>
-                     <p className="text-white font-bold text-sm">{highestScore}/{exam?.totalMarks}</p>
+                     <p className="text-white font-bold text-xs sm:text-sm">{highestScore}/{exam?.totalMarks}</p>
                   </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-lg sm:rounded-xl p-2 text-center">
-                     <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-red-300 mx-auto mb-1" />
+                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-md sm:rounded-xl p-1 sm:p-2 text-center hidden sm:block">
+                     <TrendingDown className="w-3 h-3 sm:w-5 sm:h-5 text-red-300 mx-auto mb-0.5 sm:mb-1" />
                      <p className="text-white/80 text-xs">Lowest Score</p>
-                     <p className="text-white font-bold text-sm">{lowestScore}/{exam?.totalMarks}</p>
-                  </div>
-                  <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-lg sm:rounded-xl p-2 text-center col-span-2 sm:col-span-1">
-                     <Award className="w-4 h-4 sm:w-5 sm:h-5 text-purple-300 mx-auto mb-1" />
-                     <p className="text-white/80 text-xs">Pass Rate (50%+)</p>
-                     <p className="text-white font-bold text-sm">{passRate}%</p>
+                     <p className="text-white font-bold text-xs sm:text-sm">{lowestScore}/{exam?.totalMarks}</p>
                   </div>
                </div>
             </div>

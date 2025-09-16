@@ -239,17 +239,14 @@ const StudentAttemptModal = ({ attempt, exam, onClose }) => {
                                              {option}
                                           </span>
                                           <div className="flex items-center space-x-2">
-                                             {isSelected && (
-                                                <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${isCorrect
-                                                   ? 'bg-green-500/30 text-green-200 border border-green-400/40'
-                                                   : 'bg-red-500/30 text-red-200 border border-red-400/40'
-                                                   }`}>
-                                                   Selected Answer
+                                             {isSelected && !isCorrect && (
+                                                <span className="text-xs px-2 py-1 rounded-full whitespace-nowrap bg-red-500/30 text-red-200 border border-red-400/40"> 
+                                                   Selected
                                                 </span>
                                              )}
                                              {isCorrect && (
                                                 <span className="text-xs px-2 py-1 rounded-full bg-green-500/20 text-green-300 border border-green-400/30">
-                                                   Correct Answer
+                                                   Correct
                                                 </span>
                                              )}
                                              {isSelected && isCorrect && <CheckCircle className="w-5 h-5 text-green-400" />}
