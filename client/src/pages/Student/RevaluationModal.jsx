@@ -92,7 +92,7 @@ const RevaluationModal = ({
             onClick={(e) => e.stopPropagation()}
          >
             {/* Fixed Header */}
-            <div className="flex-shrink-0 p-4 sm:p-8 pb-3 sm:pb-4 pt-4 sm:pt-6">
+            <div className="flex-shrink-0 p-4 sm:p-8 pb-3 sm:pb-3 pt-4 sm:pt-4">
                <div className="flex items-start sm:items-center justify-between gap-3">
                   <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
                      <div className="backdrop-blur-xl bg-yellow-500/20 border border-yellow-400/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 flex-shrink-0">
@@ -124,7 +124,7 @@ const RevaluationModal = ({
                      Question <span className="block sm:inline">Details</span>
                   </h3>
 
-                  <div className="space-y-4 sm:space-y-6">
+                  <div className="space-y-4 sm:space-y-4">
                      <div>
                         <p className="text-white/70 text-sm mb-2">Question:</p>
                         <p className="text-white leading-relaxed text-sm sm:text-base">{questionText}</p>

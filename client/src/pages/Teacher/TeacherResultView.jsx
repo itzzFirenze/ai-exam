@@ -171,7 +171,7 @@ const TeacherResultView = () => {
                         className: "w-5 h-5"
                      })}
                      <span>
-                        Sort {sortOrder === 'date' ? 'A-Z' : sortOrder === 'asc' ? 'Z-A' : 'Date'}
+                        Sort {sortOrder === 'date' ? 'Date' : sortOrder === 'asc' ? 'A-Z' : 'Z-A'}
                      </span>
                   </button>
                </div>

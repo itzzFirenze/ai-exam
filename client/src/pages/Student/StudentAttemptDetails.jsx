@@ -299,13 +299,15 @@ const StudentAttemptDetails = () => {
                         </p>
                      </div>
 
-                     {duration && (
+                     {duration !== null && duration !== undefined && (
                         <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl p-3">
                            <div className="flex items-center space-x-2 mb-1">
                               <Clock className="w-3 h-3 text-yellow-300" />
                               <p className="text-white/70 text-xs font-medium">Duration</p>
                            </div>
-                           <p className="text-white text-sm font-medium">{duration} minutes</p>
+                           <p className="text-white text-sm font-medium">
+                              {duration < 1 ? "< 1 min" : `${Math.round(duration)} minutes`}
+                           </p>
                         </div>
                      )}
                   </div>
