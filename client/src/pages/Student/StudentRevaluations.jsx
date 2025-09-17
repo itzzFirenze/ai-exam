@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { getAllMyRevaluations } from '../../redux/actions/revaluationActions';
-import { ArrowLeft, FileText, BookOpen, User, Calendar, Clock, CheckCircle, XCircle, AlertTriangle, RotateCcw, Search, Filter, Eye, MessageSquare, Award, ChevronDown } from 'lucide-react';
+import { ArrowLeft, FileText, BookOpen, User, Calendar, Clock, CheckCircle, XCircle, AlertTriangle, RotateCcw, Search, Filter, Eye, MessageSquare, Award, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 
 const StudentRevaluations = () => {
    const dispatch = useDispatch();
@@ -13,7 +13,6 @@ const StudentRevaluations = () => {
    const [statusFilter, setStatusFilter] = useState('all');
    const [sortBy, setSortBy] = useState('newest');
    const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
-   const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
    const myRevaluations = useSelector((state) => state.myRevaluations);
    const { loading, error, revaluations } = myRevaluations;
@@ -92,9 +91,23 @@ const StudentRevaluations = () => {
       setIsStatusDropdownOpen(false);
    };
 
-   const handleSortSelect = (sort) => {
-      setSortBy(sort);
-      setIsSortDropdownOpen(false);
+   const handleSortToggle = () => {
+      if (sortBy === 'newest') {
+         setSortBy('oldest');
+      } else if (sortBy === 'oldest') {
+         setSortBy('status');
+      } else {
+         setSortBy('newest');
+      }
+   };
+
+   const getSortIcon = () => {
+      switch (sortBy) {
+         case 'oldest': return ArrowUp;
+         case 'status': return ArrowDown;
+         case 'newest': return ArrowUpDown;
+         default: return ArrowUpDown;
+      }
    };
 
    // Filter and sort revaluations
@@ -177,7 +190,7 @@ const StudentRevaluations = () => {
    }
 
    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-36 pb-8 px-6 font-inter">
          <div className="max-w-6xl mx-auto space-y-8">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
@@ -190,14 +203,14 @@ const StudentRevaluations = () => {
                         <ArrowLeft className="w-6 h-6 text-white" />
                      </Link>
                      <div>
-                        <h1 className="text-4xl md:text-4xl font-bold text-white mb-2">
+                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
                            My Revaluation Requests
                         </h1>
                         <p className="text-white/70">Track the status of your exam revaluation requests</p>
                      </div>
                   </div>
-                  <div className="mt-6 md:mt-0">
-                     <div className="backdrop-blur-xl bg-purple-500/20 border border-purple-400/30 rounded-2xl px-4 py-2 flex items-center space-x-2">
+                  <div className="mt-6 md:mt-0 w-full sm:w-auto">
+                     <div className="backdrop-blur-xl bg-purple-500/20 border border-purple-400/30 rounded-2xl px-4 py-2 flex items-center justify-center space-x-2">
                         <RotateCcw className="w-4 h-4 text-purple-300" />
                         <span className="text-purple-300 font-medium">
                            {statusCounts.all} Total Requests
@@ -255,38 +268,19 @@ const StudentRevaluations = () => {
                      )}
                   </div>
 
-                  {/* Custom Dropdown for Sort */}
-                  <div className="relative min-w-[160px] z-20">
-                     <button
-                        type="button"
-                        onClick={() => setIsSortDropdownOpen(!isSortDropdownOpen)}
-                        className="w-full pl-4 pr-10 py-3 text-left backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all appearance-none cursor-pointer"
-                     >
+                  {/* Sort Button */}
+                  <button
+                     onClick={handleSortToggle}
+                     className="cursor-pointer flex-shrink-0 flex items-center justify-center space-x-2 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-white hover:bg-white/15 transition-all duration-300 min-w-[160px]"
+                     title={`Sort ${sortBy === 'newest' ? 'oldest first' : sortBy === 'oldest' ? 'by status' : 'newest first'}`}
+                  >
+                     {React.createElement(getSortIcon(), {
+                        className: "w-5 h-5"
+                     })}
+                     <span>
                         {getSortDisplayName(sortBy)}
-                     </button>
-                     {/* Custom dropdown arrow */}
-                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                        <ChevronDown
-                           className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isSortDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
-                        />
-                     </div>
-                     {/* Dropdown Menu */}
-                     {isSortDropdownOpen && (
-                        <div className="absolute top-full mt-2 w-full z-40">
-                           <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-2 shadow-2xl">
-                              {['newest', 'oldest', 'status'].map((sort) => (
-                                 <div
-                                    key={sort}
-                                    onClick={() => handleSortSelect(sort)}
-                                    className="p-3 text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200"
-                                 >
-                                    {getSortDisplayName(sort)}
-                                 </div>
-                              ))}
-                           </div>
-                        </div>
-                     )}
-                  </div>
+                     </span>
+                  </button>
                </div>
             </div>
 

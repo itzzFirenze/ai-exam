@@ -364,7 +364,7 @@ const StudentAttemptDetails = () => {
                   </div>
                </div>
 
-               <div className="p-8">
+               <div className="p-4">
                   {attempt.answers && attempt.answers.length > 0 ? (
                      <div className="space-y-6">
                         {attempt.answers.map((ans, index) => {
@@ -441,9 +441,9 @@ const StudentAttemptDetails = () => {
                                        <button
                                           onClick={() => openRevaluationModal(ans, index + 1)}
                                           disabled={revalLoading || revaluationApplied || !hasValidAnswer(ans.studentSelectedOption)}
-                                          className={`backdrop-blur-xl border px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 ${revaluationApplied || !hasValidAnswer(ans.studentSelectedOption)
-                                                ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed hover:cursor-not-allowed'
-                                                : 'bg-yellow-500/20 hover:bg-yellow-500/30 disabled:bg-yellow-500/10 border-yellow-400/30 disabled:border-yellow-400/20 text-yellow-300 disabled:text-yellow-400/50 disabled:cursor-not-allowed cursor-pointer hover:cursor-pointer'
+                                          className={`w-full sm:w-auto backdrop-blur-xl border px-6 py-3 rounded-xl font-medium transition-all duration-300 flex items-center space-x-2 ${revaluationApplied || !hasValidAnswer(ans.studentSelectedOption)
+                                             ? 'bg-gray-500/20 border-gray-400/30 text-gray-400 cursor-not-allowed hover:cursor-not-allowed'
+                                             : 'bg-yellow-500/20 hover:bg-yellow-500/30 disabled:bg-yellow-500/10 border-yellow-400/30 disabled:border-yellow-400/20 text-yellow-300 disabled:text-yellow-400/50 disabled:cursor-not-allowed cursor-pointer hover:cursor-pointer'
                                              }`}
                                        >
                                           <RotateCcw className="w-4 h-4" />

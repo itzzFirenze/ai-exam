@@ -134,7 +134,7 @@ const StudentMySubjects = () => {
    const isLoading = subjectsLoading || availableLoading;
 
    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6 font-inter">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-36 pb-4 px-6 font-inter">
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
@@ -340,7 +340,7 @@ const StudentMySubjects = () => {
             )}
 
             {/* Currently Enrolled Subjects */}
-            {enrolledSubjects && enrolledSubjects.length > 0 && (
+            {/* {enrolledSubjects && enrolledSubjects.length > 0 && (
                <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl overflow-hidden">
                   <div className="p-6 border-b border-white/10">
                      <div className="flex items-center space-x-3">
@@ -372,7 +372,7 @@ const StudentMySubjects = () => {
                      </div>
                   </div>
                </div>
-            )}
+            )} */}
          </div>
       </div>
    );

@@ -95,7 +95,7 @@ const StudentMyExams = () => {
    }).length || 0;
 
    return (
-      <div className="select-none min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-32 sm:py-36 px-3 sm:px-6 font-inter">
+      <div className="select-none min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-36 pb-8 px-3 sm:px-6 font-inter">
          <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-4 sm:p-8 mb-6 sm:mb-8">
@@ -105,7 +105,7 @@ const StudentMyExams = () => {
                         to="/student/dashboard"
                         className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl p-2 sm:p-3 hover:bg-white/15 transition-all duration-300"
                      >
-                        <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        <ArrowLeft className="w-6 h-6 text-white" />
                      </Link>
                      <div>
                         <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-1 sm:mb-2">
@@ -233,13 +233,15 @@ const StudentMyExams = () => {
 
                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                                           {/* Subject */}
-                                          <div className="flex items-center space-x-2">
+                                          <div className="flex items-start sm:items-center space-x-2">
                                              <BookOpen className="w-4 h-4 text-blue-400 flex-shrink-0" />
                                              <div className="min-w-0">
                                                 {exam.subject ? (
                                                    <>
-                                                      <p className="text-white text-sm font-medium truncate">{exam.subject.name}</p>
-                                                      <p className="text-white/60 text-xs truncate">({exam.subject.code})</p>
+                                                      <p className="text-white text-sm font-medium">{exam.subject.name}</p>
+                                                      <div className="flex sm:justify-center">
+                                                         <p className="text-white/60 text-xs">({exam.subject.code})</p>
+                                                      </div>
                                                    </>
                                                 ) : (
                                                    <p className="text-white/60 text-sm">Subject N/A</p>
@@ -248,31 +250,37 @@ const StudentMyExams = () => {
                                           </div>
 
                                           {/* Questions */}
-                                          <div className="flex items-center space-x-2">
+                                          <div className="flex items-start sm:items-center space-x-2">
                                              <Users className="w-4 h-4 text-green-400 flex-shrink-0" />
                                              <div>
                                                 <p className="text-white text-sm font-medium">
                                                    {exam.questionSet ? exam.questionSet.totalQuestions : 'N/A'} Questions
                                                 </p>
-                                                <p className="text-white/60 text-xs">Total</p>
+                                                <div className="flex sm:justify-center">
+                                                   <p className="text-white/60 text-xs">Total</p>
+                                                </div>
                                              </div>
                                           </div>
 
                                           {/* Duration */}
-                                          <div className="flex items-center space-x-2">
+                                          <div className="flex items-start sm:items-center space-x-2">
                                              <Clock className="w-4 h-4 text-yellow-400 flex-shrink-0" />
                                              <div>
                                                 <p className="text-white text-sm font-medium">{exam.durationMinutes} min</p>
-                                                <p className="text-white/60 text-xs">Duration</p>
+                                                <div className="flex sm:justify-center">
+                                                   <p className="text-white/60 text-xs">Duration</p>
+                                                </div>
                                              </div>
                                           </div>
 
                                           {/* Scheduled Date */}
-                                          <div className="flex items-center space-x-2">
+                                          <div className="flex items-start sm:items-center space-x-2">
                                              <Calendar className="w-4 h-4 text-purple-400 flex-shrink-0" />
                                              <div className="min-w-0">
                                                 <p className="text-white text-sm font-medium truncate">{scheduledDate.toLocaleDateString()}</p>
-                                                <p className="text-white/60 text-xs truncate">{scheduledDate.toLocaleTimeString()}</p>
+                                                <div className="flex sm:justify-center">
+                                                   <p className="text-white/60 text-xs truncate">{scheduledDate.toLocaleTimeString()}</p>
+                                                </div>
                                              </div>
                                           </div>
                                        </div>

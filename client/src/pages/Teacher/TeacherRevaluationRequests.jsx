@@ -213,11 +213,15 @@ const TeacherRevaluationRequests = () => {
                   </div>
                   <div className="mt-6 md:mt-0 w-full md:w-auto grid grid-cols-2 gap-4">
                      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 sm:px-6 py-3 text-center">
-                        <p className="text-white/80 text-sm">Pending Reviews</p>
+                        <p className="text-white/80 text-sm">
+                           Pending <span className="block sm:inline">Reviews</span>
+                        </p>
                         <p className="text-white font-semibold text-xl">{pendingCount + inReviewCount}</p>
                      </div>
                      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-4 sm:px-6 py-3 text-center">
-                        <p className="text-white/80 text-sm">Total Requests</p>
+                        <p className="text-white/80 text-sm">
+                           Total <span className="block sm:inline">Requests</span>
+                        </p>
                         <p className="text-white font-semibold text-xl">{revaluations?.length || 0}</p>
                      </div>
                   </div>
@@ -512,8 +516,10 @@ const TeacherRevaluationRequests = () => {
                                           <span className="text-white/70 text-sm font-medium">Student:</span>
                                           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full border bg-purple-500/20 text-purple-300 border-purple-400/30 text-sm">
                                              <User className="w-3 h-3" />
-                                             <span>{request.studentName}</span>
-                                             <span className="text-purple-200">({request.studentRegNo})</span>
+                                             <div className="flex flex-wrap items-center justify-center gap-1">
+                                                <span className="whitespace-nowrap">{request.studentName}</span>
+                                                <span className="text-purple-200 whitespace-nowrap">({request.studentRegNo})</span>
+                                             </div>
                                           </div>
                                        </div>
 
