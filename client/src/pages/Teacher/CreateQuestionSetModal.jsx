@@ -105,7 +105,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
 
    const handleNumberOfQuestionsInputChange = (e) => {
       const value = e.target.value;
-      if (value === '' || (!isNaN(value) && parseInt(value) >= 1 && parseInt(value) <= 10)) {
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1 && parseInt(value) <= 30)) {
          setNumberOfQuestions(value === '' ? '' : parseInt(value));
       }
    };
@@ -359,7 +359,7 @@ const CreateQuestionSetModal = ({ isOpen, onClose, subjects, userInfo }) => {
                               required
                               disabled={loadingGenerate}
                               className="w-full px-3 sm:px-4 py-3 pr-10 sm:pr-12 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50 text-sm sm:text-base"
-                              placeholder="1-10"
+                              placeholder="1-30"
                            />
                            <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
                               <button
