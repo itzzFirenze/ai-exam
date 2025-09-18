@@ -43,8 +43,14 @@ import {
    EXAM_ATTEMPTS_ALL_LIST_REQUEST,
    EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
    EXAM_ATTEMPTS_ALL_LIST_FAIL,
+   CLEAR_AUTH_ERRORS
 } from '../constants/examConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
+
+// Clear Auth Errors
+export const clearAuthErrors = () => (dispatch) => {
+   dispatch({ type: CLEAR_AUTH_ERRORS });
+};
 
 // Teacher: List exams created by the logged-in teacher
 export const listMyExams = () => async (dispatch, getState) => {

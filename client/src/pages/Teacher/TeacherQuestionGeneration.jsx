@@ -15,9 +15,10 @@ import {
 import QuestionSetDetailsModal from './QuestionSetDetailsModal';
 import CreateQuestionSetModal from './CreateQuestionSetModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
+import Toast from '../../components/Toast';
 
 const TeacherQuestionGeneration = () => {
-   const [message, setMessage] = useState(null);
+   const [toast, setToast] = useState(null);
    const [showQuestionSetModal, setShowQuestionSetModal] = useState(false);
    const [showCreateModal, setShowCreateModal] = useState(false);
    const [searchTerm, setSearchTerm] = useState('');
@@ -57,22 +58,28 @@ const TeacherQuestionGeneration = () => {
 
    useEffect(() => {
       if (successGenerate) {
-         setMessage({
+         setToast({
             type: 'success',
-            text: `Successfully generated ${generatedQuestionSet?.totalQuestions} questions!`
+            title: 'Questions Generated!',
+            message: `Successfully generated ${generatedQuestionSet?.totalQuestions} questions!`
          });
          dispatch(listQuestionSets());
       }
       if (errorGenerate) {
-         setMessage({ type: 'error', text: `Error generating questions: ${errorGenerate}` });
+         setToast({
+            type: 'error',
+            title: 'Generation Failed',
+            message: `Error generating questions: ${errorGenerate}`
+         });
       }
    }, [dispatch, successGenerate, errorGenerate, generatedQuestionSet]);
 
    useEffect(() => {
       if (successDelete) {
-         setMessage({
+         setToast({
             type: 'success',
-            text: 'Question set deleted successfully!'
+            title: 'Deleted Successfully',
+            message: 'Question set deleted successfully!'
          });
 
          setShowDeleteModal(false);
@@ -84,7 +91,11 @@ const TeacherQuestionGeneration = () => {
       }
 
       if (errorDelete) {
-         setMessage({ type: 'error', text: `Error deleting: ${errorDelete}` });
+         setToast({
+            type: 'error',
+            title: 'Deletion Failed',
+            message: `Error deleting: ${errorDelete}`
+         });
 
          setShowDeleteModal(false);
          setQuestionSetToDelete(null);
@@ -164,11 +175,15 @@ const TeacherQuestionGeneration = () => {
    }) || [];
 
    useEffect(() => {
-      if (message) {
-         const timer = setTimeout(() => setMessage(null), 5000);
+      if (toast) {
+         const timer = setTimeout(() => setToast(null), 2000);
          return () => clearTimeout(timer);
       }
-   }, [message]);
+   }, [toast]);
+
+   const handleCloseToast = () => {
+      setToast(null);
+   };
 
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-30 sm:py-36 px-4 sm:px-6 font-inter">
@@ -198,26 +213,6 @@ const TeacherQuestionGeneration = () => {
                   </div>
                </div>
             </div>
-
-            {/* Messages */}
-            {message && (
-               <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8`}>
-                  <div className="flex items-center space-x-3">
-                     {message.type === 'error' ?
-                        <XCircle className="w-6 h-6 text-red-400 flex-shrink-0" /> :
-                        <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0" />
-                     }
-                     <div>
-                        <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
-                           {message.type === 'error' ? 'Error' : 'Success'}
-                        </p>
-                        <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'} text-sm sm:text-base`}>
-                           {message.text}
-                        </p>
-                     </div>
-                  </div>
-               </div>
-            )}
 
             {/* Search and Filter Controls */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-4 sm:p-6 mb-6 sm:mb-8">
@@ -448,6 +443,16 @@ const TeacherQuestionGeneration = () => {
                </div>
             )}
          </div>
+
+         {/* Toast Notification */}
+         {toast && (
+            <Toast
+               type={toast.type}
+               title={toast.title}
+               message={toast.message}
+               onClose={handleCloseToast}
+            />
+         )}
 
          {/* Question Set Details Modal */}
          <QuestionSetDetailsModal

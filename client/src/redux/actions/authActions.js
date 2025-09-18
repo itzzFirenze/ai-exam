@@ -7,26 +7,28 @@ import {
    USER_REGISTER_REQUEST,
    USER_REGISTER_SUCCESS,
    USER_REGISTER_FAIL,
+   CLEAR_AUTH_ERRORS, // Add this new constant
 } from '../constants/authConstants';
+
+// Clear Auth Errors
+export const clearAuthErrors = () => (dispatch) => {
+   dispatch({ type: CLEAR_AUTH_ERRORS });
+};
 
 // Login User
 export const login = (email, password) => async (dispatch) => {
    try {
       dispatch({ type: USER_LOGIN_REQUEST });
-
       const config = {
          headers: {
             'Content-Type': 'application/json',
          },
       };
-
       const { data } = await axios.post('/api/auth/login', { email, password }, config);
-
       dispatch({
          type: USER_LOGIN_SUCCESS,
          payload: data,
       });
-
       localStorage.setItem('userInfo', JSON.stringify(data));
    } catch (error) {
       dispatch({
@@ -49,13 +51,11 @@ export const logout = () => (dispatch) => {
 export const register = (userData, role) => async (dispatch) => {
    try {
       dispatch({ type: USER_REGISTER_REQUEST });
-
       const config = {
          headers: {
             'Content-Type': 'application/json',
          },
       };
-
       let url = '';
       if (role === 'student') {
          url = '/api/auth/register/student';
@@ -64,14 +64,11 @@ export const register = (userData, role) => async (dispatch) => {
       } else {
          throw new Error('Invalid registration role.');
       }
-
       const { data } = await axios.post(url, userData, config);
-
       dispatch({
          type: USER_REGISTER_SUCCESS,
          payload: data,
       });
-
       // For students, auto-login after successful registration
       if (role === 'student' && data.user) {
          dispatch({
@@ -80,7 +77,6 @@ export const register = (userData, role) => async (dispatch) => {
          });
          localStorage.setItem('userInfo', JSON.stringify(data.user));
       }
-
    } catch (error) {
       dispatch({
          type: USER_REGISTER_FAIL,

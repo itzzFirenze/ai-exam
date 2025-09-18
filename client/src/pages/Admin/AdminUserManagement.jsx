@@ -29,7 +29,7 @@ const AdminUserManagement = () => {
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
    const [sortOrder, setSortOrder] = useState('latest');
    const [visibleToast, setVisibleToast] = useState(null);
-   const [hasPerformedAction, setHasPerformedAction] = useState(false); // Add this state
+   const [hasPerformedAction, setHasPerformedAction] = useState(false);
 
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;

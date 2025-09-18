@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { login } from '../../redux/actions/authActions';
+import { login, clearAuthErrors } from '../../redux/actions/authActions';
 import { AtSign, Lock, Eye, EyeOff, LogIn, ArrowLeft, LoaderCircle } from 'lucide-react';
 
 const LoginPage = () => {
@@ -15,6 +15,9 @@ const LoginPage = () => {
    const { loading, error, userInfo } = userLogin;
 
    useEffect(() => {
+      // Clear any existing auth errors when component mounts
+      dispatch(clearAuthErrors());
+      
       const isFromRegister = location.state?.fromRegister;
       const isFromLogout = location.state?.fromLogout;
 
@@ -33,7 +36,7 @@ const LoginPage = () => {
 
          return () => clearTimeout(timeoutId);
       }
-   }, [navigate, userInfo, location.state]);
+   }, [navigate, userInfo, location.state, dispatch]);
 
    const submitHandler = (e) => {
       e.preventDefault();

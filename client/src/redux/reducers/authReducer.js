@@ -6,6 +6,7 @@ import {
    USER_REGISTER_REQUEST,
    USER_REGISTER_SUCCESS,
    USER_REGISTER_FAIL,
+   CLEAR_AUTH_ERRORS,
 } from '../constants/authConstants';
 
 export const userLoginReducer = (state = {}, action) => {
@@ -18,6 +19,8 @@ export const userLoginReducer = (state = {}, action) => {
          return { loading: false, error: action.payload };
       case USER_LOGOUT:
          return {};
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }
@@ -35,6 +38,8 @@ export const userRegisterReducer = (state = {}, action) => {
          return { loading: false, success: true, userInfo: action.payload };
       case USER_LOGOUT:
          return {};
+      case CLEAR_AUTH_ERRORS: // Add this case
+         return { ...state, error: null };
       default:
          return state;
    }

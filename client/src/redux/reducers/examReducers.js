@@ -49,7 +49,8 @@ import {
    EXAM_ATTEMPTS_ALL_LIST_REQUEST,
    EXAM_ATTEMPTS_ALL_LIST_SUCCESS,
    EXAM_ATTEMPTS_ALL_LIST_FAIL,
-   EXAM_ATTEMPTS_ALL_LIST_RESET
+   EXAM_ATTEMPTS_ALL_LIST_RESET,
+   CLEAR_AUTH_ERRORS
 } from '../constants/examConstants';
 
 // Teacher: List exams created by teacher
@@ -63,6 +64,8 @@ export const examListMyReducer = (state = { exams: [] }, action) => {
          return { loading: false, error: action.payload };
       case EXAM_LIST_MY_RESET:
          return { exams: [] };
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }
@@ -79,6 +82,8 @@ export const examCreateReducer = (state = {}, action) => {
          return { loading: false, error: action.payload };
       case EXAM_CREATE_RESET:
          return {};
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }
@@ -111,6 +116,8 @@ export const examUpdateReducer = (state = { exam: {} }, action) => {
          return { loading: false, error: action.payload };
       case EXAM_UPDATE_RESET:
          return { exam: {} };
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }
@@ -125,6 +132,8 @@ export const examDeleteReducer = (state = {}, action) => {
          return { loading: false, success: true };
       case EXAM_DELETE_FAIL:
          return { loading: false, error: action.payload };
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }
@@ -210,7 +219,7 @@ export const revaluationRequestCreateReducer = (state = {}, action) => {
    }
 };
 
-// Teacher: Publish exam results
+// Teacher: Publish exam
 export const examPublishReducer = (state = {}, action) => {
    switch (action.type) {
       case EXAM_PUBLISH_REQUEST:
@@ -228,6 +237,8 @@ export const examPublishReducer = (state = {}, action) => {
          };
       case EXAM_PUBLISH_RESET:
          return {};
+      case CLEAR_AUTH_ERRORS:
+         return { ...state, error: null };
       default:
          return state;
    }

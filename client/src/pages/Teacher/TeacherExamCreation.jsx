@@ -1,15 +1,28 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { createExam, listMyExams, deleteExam, publishExam, updateExam } from '../../redux/actions/examActions';
+import {
+   createExam,
+   listMyExams,
+   deleteExam,
+   publishExam,
+   updateExam,
+   clearAuthErrors
+} from '../../redux/actions/examActions';
 import { listSubjects } from '../../redux/actions/subjectActions';
 import { listQuestionSets } from '../../redux/actions/questionActions';
 import { listStudentProfiles } from '../../redux/actions/userActions';
 import { PlusCircle, Calendar, Clock, BookOpen, FileText, Trash2, Edit3, ArrowLeft, Search, CheckCircle, XCircle, Layers, Share, Filter, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
-import { EXAM_CREATE_RESET, EXAM_UPDATE_RESET } from '../../redux/constants/examConstants';
+import {
+   EXAM_CREATE_RESET,
+   EXAM_UPDATE_RESET,
+   EXAM_PUBLISH_RESET,
+   EXAM_DELETE_RESET
+} from '../../redux/constants/examConstants';
 import CreateExamModal from './CreateExamModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import PublishExamConfirmationModal from './PublishExamConfirmationModal';
+import Toast from '../../components/Toast';
 
 const TeacherExamCreation = () => {
    const [showModal, setShowModal] = useState(false);
@@ -28,7 +41,7 @@ const TeacherExamCreation = () => {
    const [durationMinutes, setDurationMinutes] = useState('');
    const [scheduledDate, setScheduledDate] = useState('');
    const [assignedStudentIds, setAssignedStudentIds] = useState([]);
-   const [message, setMessage] = useState(null);
+   const [toast, setToast] = useState(null);
    const [filterCourse, setFilterCourse] = useState('all');
    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
    const [availableCourses, setAvailableCourses] = useState([]);
@@ -88,6 +101,10 @@ const TeacherExamCreation = () => {
    }, [exams, searchTerm, filterCourse, sortOrder]);
 
    useEffect(() => {
+      dispatch(clearAuthErrors());
+   }, [dispatch]);
+
+   useEffect(() => {
       const uniqueCourses = [];
       const seenCourseIds = new Set();
       exams.forEach(exam => {
@@ -140,32 +157,47 @@ const TeacherExamCreation = () => {
    }, [eligibleStudents, editMode]);
 
    useEffect(() => {
-      if (successCreate || successUpdate || successDelete || successPublish) {
+      // Clear any lingering success/error states when component mounts
+      dispatch({ type: EXAM_CREATE_RESET });
+      dispatch({ type: EXAM_UPDATE_RESET });
+      dispatch({ type: EXAM_PUBLISH_RESET });
+      dispatch({ type: EXAM_DELETE_RESET });
+   }, [dispatch]);
+
+   useEffect(() => {
+      if (successCreate || successUpdate) {
          const messages = {
-            successCreate: 'Exam created successfully!', successUpdate: 'Exam updated successfully!',
-            successDelete: 'Exam deleted successfully!', successPublish: 'Exam published successfully!'
+            successCreate: { type: 'success', title: 'Success!', message: 'Exam created successfully!' },
+            successUpdate: { type: 'success', title: 'Success!', message: 'Exam updated successfully!' }
          };
-         setMessage({ type: 'success', text: Object.values(messages).find((_, i) => [successCreate, successUpdate, successDelete, successPublish][i]) });
+
+         const successMessage = Object.entries(messages).find(([key]) =>
+            [successCreate, successUpdate][Object.keys(messages).indexOf(key)]
+         )?.[1];
+
+         if (successMessage) setToast(successMessage);
 
          setShowModal(false);
-         setShowDeleteModal(false);
-         setExamToDelete(null);
          resetForm();
          dispatch(listMyExams());
          dispatch({ type: EXAM_CREATE_RESET });
          dispatch({ type: EXAM_UPDATE_RESET });
       }
       if (errorCreate || errorUpdate || errorDelete || errorPublish) {
-         setMessage({ type: 'error', text: `Error: ${errorCreate || errorUpdate || errorDelete || errorPublish}` });
+         setToast({
+            type: 'error',
+            title: 'Error',
+            message: `${errorCreate || errorUpdate || errorDelete || errorPublish}`
+         });
       }
-   }, [dispatch, successCreate, errorCreate, successUpdate, errorUpdate, successDelete, errorDelete, successPublish, errorPublish, teacherAssignedSubjects, teacherOwnedQuestionSets]);
+   }, [dispatch, successCreate, errorCreate, successUpdate, errorUpdate, errorDelete, errorPublish, teacherAssignedSubjects, teacherOwnedQuestionSets]);
 
    useEffect(() => {
-      if (message) {
-         const timer = setTimeout(() => setMessage(null), 5000);
+      if (toast) {
+         const timer = setTimeout(() => setToast(null), 2000);
          return () => clearTimeout(timer);
       }
-   }, [message]);
+   }, [toast]);
 
    const resetForm = () => {
       setTitle('');
@@ -186,17 +218,17 @@ const TeacherExamCreation = () => {
       setEditMode(false);
       setExamId(null);
       resetForm();
-      setMessage(null);
+      setToast(null);
       setShowModal(true);
    };
 
    const submitHandler = (e) => {
       e.preventDefault();
       if (!selectedSubjectId || !selectedQuestionSetId || !title || !durationMinutes || !scheduledDate) {
-         return setMessage({ type: 'error', text: 'Please fill all required fields.' });
+         return setToast({ type: 'error', title: 'Validation Error', message: 'Please fill all required fields.' });
       }
       if (editMode && !examId) {
-         return setMessage({ type: 'error', text: 'Error: No exam ID found for editing.' });
+         return setToast({ type: 'error', title: 'Error', message: 'No exam ID found for editing.' });
       }
 
       const examData = {
@@ -209,13 +241,27 @@ const TeacherExamCreation = () => {
 
    const openDeleteModal = (exam) => {
       if (exam.status === 'active' || exam.status === 'completed') {
-         return setMessage({ type: 'error', text: 'Cannot delete an active or completed exam.' });
+         return setToast({ type: 'error', title: 'Cannot Delete', message: 'Cannot delete an active or completed exam.' });
       }
       setExamToDelete(exam);
       setShowDeleteModal(true);
    };
 
-   const handleDeleteConfirm = () => examToDelete && dispatch(deleteExam(examToDelete._id));
+   const handleDeleteConfirm = () => {
+      if (examToDelete) {
+         dispatch(deleteExam(examToDelete._id)).then(() => {
+            setToast({
+               type: 'success',
+               title: 'Success!',
+               message: 'Exam deleted successfully!'
+            });
+            setShowDeleteModal(false);
+            setExamToDelete(null);
+            dispatch({ type: EXAM_DELETE_RESET });
+            dispatch(listMyExams());
+         });
+      }
+   };
    const handleDeleteCancel = () => { setShowDeleteModal(false); setExamToDelete(null); };
 
    const handlePublish = (examId) => {
@@ -233,9 +279,20 @@ const TeacherExamCreation = () => {
          await dispatch(publishExam(examToPublish._id));
          setShowPublishModal(false);
          setExamToPublish(null);
-         setMessage({ type: 'success', text: `Exam "${examToPublish.title}" has been published successfully!` });
+         setToast({
+            type: 'success',
+            title: 'Published!',
+            message: `Exam "${examToPublish.title}" has been published successfully!`
+         });
+         // Reset the publish state to prevent the toast from showing again
+         dispatch({ type: EXAM_PUBLISH_RESET });
+         dispatch(listMyExams());
       } catch (error) {
-         setMessage({ type: 'error', text: 'Failed to publish exam. Please try again.' });
+         setToast({
+            type: 'error',
+            title: 'Publish Failed',
+            message: 'Failed to publish exam. Please try again.'
+         });
       } finally {
          setPublishLoading(false);
       }
@@ -245,7 +302,7 @@ const TeacherExamCreation = () => {
 
    const handleEdit = (exam) => {
       if (exam.status === 'completed') {
-         return setMessage({ type: 'error', text: 'Completed exams cannot be edited.' });
+         return setToast({ type: 'error', title: 'Cannot Edit', message: 'Completed exams cannot be edited.' });
       }
 
       setEditMode(true);
@@ -261,7 +318,7 @@ const TeacherExamCreation = () => {
       setSelectedSubjectId(exam.subject._id);
       setSelectedQuestionSetId(exam.questionSet._id);
       setAssignedStudentIds(exam.assignedStudents.map(student => typeof student === 'object' ? student._id : student));
-      setMessage(null);
+      setToast(null);
       setShowModal(true);
    };
 
@@ -331,21 +388,6 @@ const TeacherExamCreation = () => {
                   </div>
                </div>
             </div>
-
-            {/* Messages */}
-            {message && (
-               <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8`}>
-                  <div className="flex items-center space-x-3">
-                     {message.type === 'error' ? <XCircle className="w-6 h-6 text-red-400 flex-shrink-0" /> : <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0" />}
-                     <div>
-                        <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
-                           {message.type === 'error' ? 'Error' : 'Success'}
-                        </p>
-                        <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'} text-sm sm:text-base`}>{message.text}</p>
-                     </div>
-                  </div>
-               </div>
-            )}
 
             {/* Loading States for actions */}
             {(loadingDelete || loadingPublish || errorDelete || errorPublish || errorExams) && (
@@ -779,6 +821,16 @@ const TeacherExamCreation = () => {
                onConfirm={handlePublishConfirm}
                onCancel={handlePublishCancel}
             />
+
+            {/* Toast Notification */}
+            {toast && (
+               <Toast
+                  type={toast.type}
+                  title={toast.title}
+                  message={toast.message}
+                  onClose={() => setToast(null)}
+               />
+            )}
          </div>
       </div>
    );

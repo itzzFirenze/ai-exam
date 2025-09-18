@@ -71,7 +71,7 @@ const RegisterPage = () => {
       const currentValue = parseInt(currentSemester) || 0;
       if (maxSemester && currentValue < maxSemester) {
          setCurrentSemester((currentValue + 1).toString());
-      } else if (!maxSemester && currentValue < 20) { // fallback max
+      } else if (!maxSemester && currentValue < 20) {
          setCurrentSemester((currentValue + 1).toString());
       }
    };
@@ -133,7 +133,13 @@ const RegisterPage = () => {
             navigate('/student/dashboard');
          } else if (role === 'teacher') {
             setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
-            window.scrollTo({ top: 0, left: 0, behavior: "smooth" })
+            window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+            
+            const timer = setTimeout(() => {
+               navigate('/');
+            }, 3000);
+            
+            return () => clearTimeout(timer);
          }
       }
    }, [navigate, success, role]);
