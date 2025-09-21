@@ -7,7 +7,15 @@ import {
    USER_REGISTER_REQUEST,
    USER_REGISTER_SUCCESS,
    USER_REGISTER_FAIL,
-   CLEAR_AUTH_ERRORS, // Add this new constant
+   CLEAR_AUTH_ERRORS,
+   FORGOT_PASSWORD_FAIL,
+   FORGOT_PASSWORD_REQUEST,
+   FORGOT_PASSWORD_SUCCESS,
+   RESET_PASSWORD_FAIL,
+   RESET_PASSWORD_REQUEST,
+   RESET_PASSWORD_SUCCESS,
+   CLEAR_FORGOT_PASSWORD_ERRORS,
+   RESET_FORGOT_PASSWORD_STATE
 } from '../constants/authConstants';
 
 // Clear Auth Errors
@@ -86,4 +94,64 @@ export const register = (userData, role) => async (dispatch) => {
                : error.message,
       });
    }
+};
+
+// Send OTP for Password Reset
+export const sendOTP = (email) => async (dispatch) => {
+   try {
+      dispatch({ type: FORGOT_PASSWORD_REQUEST });
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+         },
+      };
+      const { data } = await axios.post('/api/auth/forgot-password', { email }, config);
+      dispatch({
+         type: FORGOT_PASSWORD_SUCCESS,
+         payload: data,
+      });
+   } catch (error) {
+      dispatch({
+         type: FORGOT_PASSWORD_FAIL,
+         payload:
+            error.response && error.response.data.message
+               ? error.response.data.message
+               : error.message,
+      });
+   }
+};
+
+// Verify OTP and Reset Password
+export const verifyOTPAndResetPassword = (email, otp, newPassword) => async (dispatch) => {
+   try {
+      dispatch({ type: RESET_PASSWORD_REQUEST });
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+         },
+      };
+      const { data } = await axios.post('/api/auth/reset-password', { email, otp, newPassword }, config);
+      dispatch({
+         type: RESET_PASSWORD_SUCCESS,
+         payload: data,
+      });
+   } catch (error) {
+      dispatch({
+         type: RESET_PASSWORD_FAIL,
+         payload:
+            error.response && error.response.data.message
+               ? error.response.data.message
+               : error.message,
+      });
+   }
+};
+
+// Clear Forgot Password Errors
+export const clearForgotPasswordErrors = () => (dispatch) => {
+   dispatch({ type: CLEAR_FORGOT_PASSWORD_ERRORS });
+};
+
+// Complete reset of forgot password state
+export const resetForgotPasswordState = () => (dispatch) => {
+   dispatch({ type: RESET_FORGOT_PASSWORD_STATE });
 };

@@ -10,6 +10,7 @@ import { PageWrapper, AnimatedHeader } from './components/ui/Animations';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
 import RegisterPage from './pages/Auth/RegisterPage';
+import ForgotPassword from './pages/Auth/ForgotPassword';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import TeacherDashboard from './pages/Teacher/TeacherDashboard';
 import StudentDashboard from './pages/Student/StudentDashboard';
@@ -54,6 +55,14 @@ const AnimatedRoutes = () => {
                element={
                   <PageWrapper variant="auth">
                      <RegisterPage />
+                  </PageWrapper>
+               }
+            />
+            <Route
+               path="/forgot-password"
+               element={
+                  <PageWrapper variant="auth">
+                     <ForgotPassword />
                   </PageWrapper>
                }
             />

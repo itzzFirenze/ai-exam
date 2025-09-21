@@ -4,6 +4,8 @@ const {
    registerTeacher,
    loginUser,
    getUserProfile,
+   forgotPassword,
+   resetPassword
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -13,6 +15,9 @@ const router = express.Router();
 router.post('/register/student', registerStudent);
 router.post('/register/teacher', registerTeacher);
 router.post('/login', loginUser);
+
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 
 // Private route for fetching user profile
 router.get('/profile', protect, getUserProfile);

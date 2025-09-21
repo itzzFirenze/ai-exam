@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/actions/authActions';
 
@@ -8,8 +8,18 @@ const Header = () => {
    const [isLoggingOut, setIsLoggingOut] = useState(false);
    const dispatch = useDispatch();
    const navigate = useNavigate();
+   const location = useLocation();
+   
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
+
+   // Define routes where header should be hidden
+   const hideHeaderRoutes = ['/forgot-password', '/reset-password'];
+   
+   // Don't render header on certain pages
+   if (hideHeaderRoutes.includes(location.pathname)) {
+      return null;
+   }
 
    const logoutHandler = () => {
       setIsLoggingOut(true);

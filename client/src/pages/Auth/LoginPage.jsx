@@ -17,7 +17,7 @@ const LoginPage = () => {
    useEffect(() => {
       // Clear any existing auth errors when component mounts
       dispatch(clearAuthErrors());
-      
+
       const isFromRegister = location.state?.fromRegister;
       const isFromLogout = location.state?.fromLogout;
 
@@ -157,6 +157,14 @@ const LoginPage = () => {
                            </div>
                         </button>
                      </form>
+                     <div className="text-right">
+                        <Link
+                           to="/forgot-password"
+                           className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors duration-300 hover:underline"
+                        >
+                           Forgot Password?
+                        </Link>
+                     </div>
 
                      <div className="mt-8 text-center">
                         <p className="text-gray-400">

@@ -7,6 +7,14 @@ import {
    USER_REGISTER_SUCCESS,
    USER_REGISTER_FAIL,
    CLEAR_AUTH_ERRORS,
+   FORGOT_PASSWORD_REQUEST,
+   FORGOT_PASSWORD_SUCCESS,
+   FORGOT_PASSWORD_FAIL,
+   RESET_PASSWORD_REQUEST,
+   RESET_PASSWORD_SUCCESS,
+   RESET_PASSWORD_FAIL,
+   CLEAR_FORGOT_PASSWORD_ERRORS,
+   RESET_FORGOT_PASSWORD_STATE
 } from '../constants/authConstants';
 
 export const userLoginReducer = (state = {}, action) => {
@@ -40,6 +48,39 @@ export const userRegisterReducer = (state = {}, action) => {
          return {};
       case CLEAR_AUTH_ERRORS: // Add this case
          return { ...state, error: null };
+      default:
+         return state;
+   }
+};
+
+export const forgotPasswordReducer = (state = {}, action) => {
+   switch (action.type) {
+      case FORGOT_PASSWORD_REQUEST:
+         return { loading: true };
+      case FORGOT_PASSWORD_SUCCESS:
+         return {
+            loading: false,
+            success: false,
+            otpSent: true,
+            message: action.payload.message
+         };
+      case FORGOT_PASSWORD_FAIL:
+         return { loading: false, error: action.payload };
+      case RESET_PASSWORD_REQUEST:
+         return { ...state, loading: true };
+      case RESET_PASSWORD_SUCCESS:
+         return {
+            loading: false,
+            success: true,
+            message: action.payload.message,
+            otpSent: false
+         };
+      case RESET_PASSWORD_FAIL:
+         return { ...state, loading: false, error: action.payload };
+      case CLEAR_FORGOT_PASSWORD_ERRORS:
+         return { ...state, error: null };
+      case RESET_FORGOT_PASSWORD_STATE:
+         return {};
       default:
          return state;
    }

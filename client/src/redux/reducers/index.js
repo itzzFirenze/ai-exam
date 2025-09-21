@@ -1,5 +1,5 @@
 import { combineReducers } from 'redux';
-import { userLoginReducer, userRegisterReducer } from './authReducer';
+import { userLoginReducer, userRegisterReducer, forgotPasswordReducer } from './authReducer';
 import { userListReducer, userDeleteReducer, teacherVerifyReducer, studentProfileListReducer } from './userReducers';
 import { courseListReducer, courseCreateReducer, courseUpdateReducer, courseDeleteReducer } from './courseReducers';
 import { subjectListReducer, subjectCreateReducer, subjectUpdateReducer, subjectDeleteReducer, subjectAssignTeacherReducer, subjectRemoveTeacherReducer, studentSubjectsReducer, availableSubjectsReducer, studentSubjectUpdateReducer } from './subjectReducers';
@@ -11,6 +11,7 @@ import { revaluationListReducer, revaluationReviewReducer, revaluationApplyReduc
 const rootReducer = combineReducers({
    userLogin: userLoginReducer,
    userRegister: userRegisterReducer,
+   forgotPassword: forgotPasswordReducer,
    userList: userListReducer,
    userDelete: userDeleteReducer,
    teacherVerify: teacherVerifyReducer,

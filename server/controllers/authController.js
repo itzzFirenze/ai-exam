@@ -4,6 +4,19 @@ const Student = require('../models/Student');
 const Course = require('../models/Course');
 const Subject = require('../models/Subject');
 const generateToken = require('../utils/generateToken');
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');
+
+const otpStorage = new Map();
+
+// Configure nodemailer
+const transporter = nodemailer.createTransport({
+   service: 'gmail',
+   auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+   },
+});
 
 // @desc    Register a new student
 // @route   POST /api/auth/register/student
@@ -204,10 +217,124 @@ const getUserProfile = async (req, res) => {
    }
 };
 
+// @desc    Send OTP for password reset
+// @route   POST /api/auth/forgot-password
+// @access  Public
+const forgotPassword = async (req, res) => {
+   const { email } = req.body;
+
+   try {
+      const user = await User.findOne({ email });
+      if (!user) {
+         return res.status(404).json({ message: 'User with this email does not exist.' });
+      }
+
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      otpStorage.set(email, {
+         otp: otp,
+         expires: Date.now() + 5 * 60 * 1000,
+      });
+
+      // Test transporter connection and send email
+      try {
+         await transporter.verify();
+         console.log('Email transporter is ready');
+
+         // Email content
+         const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: 'Password Reset OTP - ExamAI',
+            html: `
+               <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9;">
+                  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 10px; text-align: center;">
+                     <h2 style="color: white; margin: 0;">Password Reset Request</h2>
+                  </div>
+                  <div style="background: white; padding: 30px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                     <p style="font-size: 16px; color: #333;">Hello,</p>
+                     <p style="font-size: 16px; color: #333;">You have requested to reset your password. Your OTP is:</p>
+                     <div style="background: #f0f0f0; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0;">
+                        <h1 style="color: #667eea; font-size: 32px; margin: 0; letter-spacing: 8px;">${otp}</h1>
+                     </div>
+                     <p style="font-size: 14px; color: #666;">This OTP will expire in 5 minutes.</p>
+                     <p style="font-size: 14px; color: #666;">If you didn't request this password reset, please ignore this email.</p>
+                  </div>
+                  <div style="text-align: center; margin-top: 20px;">
+                     <p style="font-size: 12px; color: #999;">© 2024 ExamAI. All rights reserved.</p>
+                  </div>
+               </div>
+            `,
+         };
+
+         const info = await transporter.sendMail(mailOptions);
+         console.log('Email sent successfully:', info.messageId);
+
+         res.status(200).json({
+            message: 'OTP sent successfully to your email address.',
+         });
+
+      } catch (emailError) {
+         console.error('Email sending error:', emailError);
+         otpStorage.delete(email);
+         return res.status(500).json({ 
+            message: 'Failed to send OTP email. Please check your email configuration.',
+            error: emailError.message 
+         });
+      }
+
+   } catch (error) {
+      console.error('Forgot password error:', error);
+      res.status(500).json({ message: 'Server error sending OTP.' });
+   }
+};
+
+// @desc    Verify OTP and reset password
+// @route   POST /api/auth/reset-password
+// @access  Public
+const resetPassword = async (req, res) => {
+   const { email, otp, newPassword } = req.body;
+
+   try {
+      const storedOtpData = otpStorage.get(email);
+      if (!storedOtpData) {
+         return res.status(400).json({ message: 'OTP not found or expired.' });
+      }
+
+      if (Date.now() > storedOtpData.expires) {
+         otpStorage.delete(email);
+         return res.status(400).json({ message: 'OTP has expired.' });
+      }
+
+      if (storedOtpData.otp !== otp) {
+         return res.status(400).json({ message: 'Invalid OTP.' });
+      }
+
+      const user = await User.findOne({ email });
+      if (!user) {
+         return res.status(404).json({ message: 'User not found.' });
+      }
+
+      user.password = newPassword;
+      await user.save();
+
+      otpStorage.delete(email);
+
+      res.status(200).json({
+         message: 'Password reset successfully.',
+      });
+
+   } catch (error) {
+      console.error('Reset password error:', error);
+      res.status(500).json({ message: 'Server error resetting password.' });
+   }
+};
 
 module.exports = {
    registerStudent,
    registerTeacher,
    loginUser,
    getUserProfile,
+   forgotPassword,
+   resetPassword
 };
