@@ -1,21 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/actions/authActions';
 
 const Header = () => {
    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
    const [isLoggingOut, setIsLoggingOut] = useState(false);
+   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, right: 0 });
    const dispatch = useDispatch();
    const navigate = useNavigate();
    const location = useLocation();
-   
+   const dropdownRef = useRef(null);
+   const dropdownButtonRef = useRef(null);
+
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
 
+   // Close dropdown when clicking outside
+   useEffect(() => {
+      const handleClickOutside = (event) => {
+         if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
+            dropdownButtonRef.current && !dropdownButtonRef.current.contains(event.target)) {
+            setIsProfileDropdownOpen(false);
+         }
+      };
+
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+         document.removeEventListener('mousedown', handleClickOutside);
+      };
+   }, []);
+
    // Define routes where header should be hidden
    const hideHeaderRoutes = ['/forgot-password', '/reset-password'];
-   
+
    // Don't render header on certain pages
    if (hideHeaderRoutes.includes(location.pathname)) {
       return null;
@@ -23,6 +42,7 @@ const Header = () => {
 
    const logoutHandler = () => {
       setIsLoggingOut(true);
+      setIsProfileDropdownOpen(false);
 
       setTimeout(() => {
          dispatch(logout());
@@ -30,6 +50,18 @@ const Header = () => {
          setIsMobileMenuOpen(false);
          setIsLoggingOut(false);
       }, 1400);
+   };
+
+   const handleEditProfile = () => {
+      setIsProfileDropdownOpen(false);
+      // Navigate to edit profile page based on user role
+      if (userInfo.role === 'admin') {
+         navigate('/admin/dashboard/edit-profile');
+      } else if (userInfo.role === 'teacher') {
+         navigate('/teacher/dashboard/edit-profile');
+      } else if (userInfo.role === 'student') {
+         navigate('/student/dashboard/edit-profile');
+      }
    };
 
    const getDisplayName = () => {
@@ -50,11 +82,23 @@ const Header = () => {
       setIsMobileMenuOpen(!isMobileMenuOpen);
    };
 
+   const toggleProfileDropdown = () => {
+      if (!isProfileDropdownOpen && dropdownButtonRef.current) {
+         // Calculate position before opening dropdown
+         const rect = dropdownButtonRef.current.getBoundingClientRect();
+         setDropdownPosition({
+            top: rect.bottom + 8,
+            right: window.innerWidth - rect.right - 8 // Added 16px offset to move it right
+         });
+      }
+      setIsProfileDropdownOpen(!isProfileDropdownOpen);
+   };
+
    return (
       <>
          {/* Logout Loader Overlay */}
          {isLoggingOut && (
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-[9999]">
                <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 flex flex-col items-center space-y-4">
                   <div className="loader"></div>
                   <p className="text-white font-medium">Logging out...</p>
@@ -97,6 +141,41 @@ const Header = () => {
             </div>
          )}
 
+         {/* Fixed positioned dropdown - rendered outside header to avoid backdrop-filter conflicts */}
+         {isProfileDropdownOpen && userInfo && (
+            <div
+               ref={dropdownRef}
+               className="fixed z-[70] w-48"
+               style={{
+                  top: `${dropdownPosition.top}px`,
+                  right: `${dropdownPosition.right}px`
+               }}
+            >
+               <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-2 shadow-2xl">
+                  <button
+                     onClick={handleEditProfile}
+                     className="w-full p-3 text-left text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center space-x-3"
+                  >
+                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                     </svg>
+                     <span>Edit Profile</span>
+                  </button>
+                  <hr className="border-white/20 my-1" />
+                  <button
+                     onClick={logoutHandler}
+                     disabled={isLoggingOut}
+                     className="w-full p-3 text-left text-white rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                     </svg>
+                     <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>
+                  </button>
+               </div>
+            </div>
+         )}
+
          <div className="fixed top-6 left-6 right-6 z-50">
             <div className="mx-auto max-w-7xl">
                <div className="backdrop-blur-2xl bg-white/10 border border-white/20 rounded-full px-4 md:px-8 py-4 md:py-5 shadow-2xl">
@@ -118,18 +197,6 @@ const Header = () => {
                      <div className="hidden md:flex items-center space-x-6">
                         {userInfo ? (
                            <>
-                              {/* User Info */}
-                              <div className="flex items-center space-x-3">
-                                 <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(127, 74, 211, 0.2)' }}>
-                                    <span className="text-sm font-semibold text-white">
-                                       {getDisplayName().charAt(0).toUpperCase()}
-                                    </span>
-                                 </div>
-                                 <span className="text-white font-medium">
-                                    {getDisplayName()}
-                                 </span>
-                              </div>
-
                               {/* Dashboard Links */}
                               {userInfo.role === 'admin' && (
                                  <Link
@@ -161,13 +228,31 @@ const Header = () => {
                                  </Link>
                               )}
 
-                              <button
-                                 onClick={logoutHandler}
-                                 disabled={isLoggingOut}
-                                 className="px-6 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                 {isLoggingOut ? 'Logging out...' : 'Logout'}
-                              </button>
+                              {/* Profile Dropdown Button */}
+                              <div className="relative">
+                                 <button
+                                    ref={dropdownButtonRef}
+                                    onClick={toggleProfileDropdown}
+                                    className="flex items-center space-x-3 px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all cursor-pointer"
+                                 >
+                                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(127, 74, 211, 0.4)' }}>
+                                       <span className="text-sm font-semibold text-white">
+                                          {getDisplayName().charAt(0).toUpperCase()}
+                                       </span>
+                                    </div>
+                                    <span className="font-medium">
+                                       {getDisplayName()}
+                                    </span>
+                                    <svg
+                                       className={`w-4 h-4 transition-transform ${isProfileDropdownOpen ? 'rotate-180' : ''}`}
+                                       fill="none"
+                                       stroke="currentColor"
+                                       viewBox="0 0 24 24"
+                                    >
+                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                 </button>
+                              </div>
                            </>
                         ) : (
                            <div className="flex items-center space-x-4">
@@ -267,6 +352,17 @@ const Header = () => {
                                  Student Dashboard
                               </Link>
                            )}
+
+                           {/* Mobile Profile Actions */}
+                           <button
+                              onClick={() => {
+                                 handleEditProfile();
+                                 setIsMobileMenuOpen(false);
+                              }}
+                              className="block w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl text-white font-medium hover:bg-white/20 transition-all text-center"
+                           >
+                              Edit Profile
+                           </button>
 
                            <button
                               onClick={logoutHandler}

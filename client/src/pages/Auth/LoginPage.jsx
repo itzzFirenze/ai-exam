@@ -157,7 +157,7 @@ const LoginPage = () => {
                            </div>
                         </button>
                      </form>
-                     <div className="text-right">
+                     <div className="mt-2 text-right">
                         <Link
                            to="/forgot-password"
                            className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors duration-300 hover:underline"

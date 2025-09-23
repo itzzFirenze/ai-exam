@@ -14,7 +14,11 @@ import {
    RESET_PASSWORD_SUCCESS,
    RESET_PASSWORD_FAIL,
    CLEAR_FORGOT_PASSWORD_ERRORS,
-   RESET_FORGOT_PASSWORD_STATE
+   RESET_FORGOT_PASSWORD_STATE,
+   UPDATE_PROFILE_FAIL,
+   UPDATE_PROFILE_REQUEST,
+   UPDATE_PROFILE_SUCCESS,
+   CLEAR_UPDATE_PROFILE_ERRORS
 } from '../constants/authConstants';
 
 export const userLoginReducer = (state = {}, action) => {
@@ -81,6 +85,27 @@ export const forgotPasswordReducer = (state = {}, action) => {
          return { ...state, error: null };
       case RESET_FORGOT_PASSWORD_STATE:
          return {};
+      default:
+         return state;
+   }
+};
+
+// Update Profile Reducer
+export const updateProfileReducer = (state = {}, action) => {
+   switch (action.type) {
+      case UPDATE_PROFILE_REQUEST:
+         return { loading: true };
+      case UPDATE_PROFILE_SUCCESS:
+         return { 
+            loading: false, 
+            success: true, 
+            message: action.payload.message,
+            profile: action.payload.profile 
+         };
+      case UPDATE_PROFILE_FAIL:
+         return { loading: false, error: action.payload };
+      case CLEAR_UPDATE_PROFILE_ERRORS:
+         return { ...state, error: null, success: false };
       default:
          return state;
    }

@@ -4,6 +4,7 @@ const {
    registerTeacher,
    loginUser,
    getUserProfile,
+   updateProfile,
    forgotPassword,
    resetPassword
 } = require('../controllers/authController');
@@ -21,5 +22,6 @@ router.post('/reset-password', resetPassword);
 
 // Private route for fetching user profile
 router.get('/profile', protect, getUserProfile);
+router.put('/profile', protect, updateProfile);
 
 module.exports = router;

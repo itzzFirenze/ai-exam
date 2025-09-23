@@ -130,11 +130,11 @@ const StudentDashboard = () => {
                            </div>
                            <div>
                               <p className="text-white/90 text-lg">Welcome back!</p>
-                              <p className="text-cyan-300 font-medium">
+                              <p className="text-cyan-300 font-medium flex justify-start">
                                  {userInfo.profile ? `${userInfo.profile.firstName} ${userInfo.profile.lastName}` : userInfo.email}
                               </p>
                               {userInfo.profile?.registrationNo && (
-                                 <p className="text-white/70 text-sm">
+                                 <p className="text-white/70 text-sm flex justify-start">
                                     Reg. No: {userInfo.profile.registrationNo}
                                  </p>
                               )}
@@ -145,7 +145,7 @@ const StudentDashboard = () => {
                   <div className="mt-6 md:mt-0">
                      <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl px-6 py-3">
                         <p className="text-white/80 text-sm">Student Panel</p>
-                        <p className="text-white font-semibold">Academic Portal</p>
+                        <p className="text-white font-semibold">{userInfo.profile.course?.code}</p>
                         {userInfo.profile?.currentSemester && (
                            <p className="text-cyan-300 text-xs mt-1">
                               Semester {userInfo.profile.currentSemester}

@@ -15,7 +15,11 @@ import {
    RESET_PASSWORD_REQUEST,
    RESET_PASSWORD_SUCCESS,
    CLEAR_FORGOT_PASSWORD_ERRORS,
-   RESET_FORGOT_PASSWORD_STATE
+   RESET_FORGOT_PASSWORD_STATE,
+   UPDATE_PROFILE_FAIL,
+   UPDATE_PROFILE_REQUEST,
+   UPDATE_PROFILE_SUCCESS,
+   CLEAR_UPDATE_PROFILE_ERRORS
 } from '../constants/authConstants';
 
 // Clear Auth Errors
@@ -94,6 +98,58 @@ export const register = (userData, role) => async (dispatch) => {
                : error.message,
       });
    }
+};
+
+// Update User Profile
+export const updateProfile = (profileData) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: UPDATE_PROFILE_REQUEST });
+      
+      const {
+         userLogin: { userInfo },
+      } = getState();
+
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userInfo.token}`,
+         },
+      };
+
+      const { data } = await axios.put('/api/auth/profile', profileData, config);
+      
+      dispatch({
+         type: UPDATE_PROFILE_SUCCESS,
+         payload: data,
+      });
+
+      // Update userInfo in localStorage and login state
+      const updatedUserInfo = {
+         ...userInfo,
+         profile: data.profile
+      };
+      
+      dispatch({
+         type: USER_LOGIN_SUCCESS,
+         payload: updatedUserInfo,
+      });
+      
+      localStorage.setItem('userInfo', JSON.stringify(updatedUserInfo));
+      
+   } catch (error) {
+      dispatch({
+         type: UPDATE_PROFILE_FAIL,
+         payload:
+            error.response && error.response.data.message
+               ? error.response.data.message
+               : error.message,
+      });
+   }
+};
+
+// Clear Update Profile Errors
+export const clearUpdateProfileErrors = () => (dispatch) => {
+   dispatch({ type: CLEAR_UPDATE_PROFILE_ERRORS });
 };
 
 // Send OTP for Password Reset

@@ -217,6 +217,144 @@ const getUserProfile = async (req, res) => {
    }
 };
 
+// @desc    Update user profile
+// @route   PUT /api/auth/profile
+// @access  Private (requires token)
+const updateProfile = async (req, res) => {
+   try {
+      const user = req.user;
+
+      if (user.role === 'teacher') {
+         const { firstName, lastName, contactEmail, phone, department, oldPassword, newPassword } = req.body;
+         
+         // Check if contactEmail is being changed and if it already exists
+         if (contactEmail && contactEmail !== user.profile.contactEmail) {
+            const existingTeacher = await Teacher.findOne({ 
+               contactEmail,
+               _id: { $ne: user.profile }
+            });
+            if (existingTeacher) {
+               return res.status(400).json({ message: 'Contact email already exists.' });
+            }
+         }
+
+         // Update teacher profile
+         const updatedFields = {};
+         if (firstName) updatedFields.firstName = firstName;
+         if (lastName) updatedFields.lastName = lastName;
+         if (contactEmail) updatedFields.contactEmail = contactEmail;
+         if (phone !== undefined) updatedFields.phone = phone;
+         if (department) updatedFields.department = department;
+
+         const teacher = await Teacher.findByIdAndUpdate(
+            user.profile,
+            updatedFields,
+            { new: true, runValidators: true }
+         );
+
+         // Handle password update with proper validation
+         if (newPassword && oldPassword) {
+            const userRecord = await User.findById(user._id);
+            
+            // Verify the old password
+            const isOldPasswordCorrect = await userRecord.matchPassword(oldPassword);
+            if (!isOldPasswordCorrect) {
+               return res.status(400).json({ message: 'Current password is incorrect.' });
+            }
+            
+            // Update with new password (pre-save hook will hash it)
+            userRecord.password = newPassword;
+            await userRecord.save();
+         } else if (newPassword || oldPassword) {
+            // If only one password field is provided
+            return res.status(400).json({ 
+               message: 'Both current password and new password are required to change password.' 
+            });
+         }
+
+         res.json({
+            message: 'Teacher profile updated successfully',
+            profile: teacher
+         });
+
+      } else if (user.role === 'student') {
+         const { firstName, lastName, registrationNo, courseId, currentSemester, oldPassword, newPassword } = req.body;
+
+         // Check if registrationNo is being changed and if it already exists
+         if (registrationNo && registrationNo !== user.profile.registrationNo) {
+            const existingStudent = await Student.findOne({ 
+               registrationNo,
+               _id: { $ne: user.profile }
+            });
+            if (existingStudent) {
+               return res.status(400).json({ message: 'Registration number already exists.' });
+            }
+         }
+
+         // Validate course if provided
+         if (courseId) {
+            const course = await Course.findById(courseId);
+            if (!course) {
+               return res.status(400).json({ message: 'Invalid Course ID provided.' });
+            }
+         }
+
+         // Update student profile
+         const updatedFields = {};
+         if (firstName) updatedFields.firstName = firstName;
+         if (lastName) updatedFields.lastName = lastName;
+         if (registrationNo) updatedFields.registrationNo = registrationNo;
+         if (courseId) updatedFields.course = courseId;
+         if (currentSemester) updatedFields.currentSemester = currentSemester;
+
+         const student = await Student.findByIdAndUpdate(
+            user.profile,
+            updatedFields,
+            { new: true, runValidators: true }
+         ).populate('course');
+
+         // Handle password update with proper validation
+         if (newPassword && oldPassword) {
+            const userRecord = await User.findById(user._id);
+            
+            // Verify the old password
+            const isOldPasswordCorrect = await userRecord.matchPassword(oldPassword);
+            if (!isOldPasswordCorrect) {
+               return res.status(400).json({ message: 'Current password is incorrect.' });
+            }
+            
+            // Update with new password (pre-save hook will hash it)
+            userRecord.password = newPassword;
+            await userRecord.save();
+         } else if (newPassword || oldPassword) {
+            // If only one password field is provided
+            return res.status(400).json({ 
+               message: 'Both current password and new password are required to change password.' 
+            });
+         }
+
+         res.json({
+            message: 'Student profile updated successfully',
+            profile: student
+         });
+
+      } else {
+         res.status(403).json({ message: 'Profile update not available for this role.' });
+      }
+
+   } catch (error) {
+      console.error('Update profile error:', error);
+      
+      // Handle validation errors
+      if (error.name === 'ValidationError') {
+         const errors = Object.values(error.errors).map(err => err.message);
+         return res.status(400).json({ message: errors.join(', ') });
+      }
+      
+      res.status(500).json({ message: 'Server error updating profile.' });
+   }
+};
+
 // @desc    Send OTP for password reset
 // @route   POST /api/auth/forgot-password
 // @access  Public
@@ -335,6 +473,7 @@ module.exports = {
    registerTeacher,
    loginUser,
    getUserProfile,
+   updateProfile,
    forgotPassword,
    resetPassword
 };
