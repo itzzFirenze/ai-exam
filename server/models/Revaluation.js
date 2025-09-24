@@ -68,8 +68,7 @@ const RevaluationSchema = new mongoose.Schema({
    },
 });
 
-// Simple index: One revaluation per question per student (regardless of exam attempt)
-RevaluationSchema.index({ questionInAttempt: 1, student: 1 }, { unique: true });
+RevaluationSchema.index({ examAttempt: 1, questionInAttempt: 1, student: 1 }, { unique: true });
 
 RevaluationSchema.pre('save', function (next) {
    this.updatedAt = Date.now();

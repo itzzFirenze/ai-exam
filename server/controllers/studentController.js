@@ -338,6 +338,7 @@ const applyForRevaluation = async (req, res) => {
       });
 
       const existingRevaluation = await Revaluation.findOne({
+         examAttempt: attemptId,
          questionInAttempt: questionInAttemptId,
          student: studentProfileId
       });
