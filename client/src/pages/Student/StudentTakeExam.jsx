@@ -166,6 +166,19 @@ const StudentTakeExam = () => {
       });
    };
 
+   const handleSecurityViolation = () => {
+      if (examStarted && !timerExpired && !submitSuccess) {
+         warningCountRef.current += 1;
+         setFullScreenExited(true);
+
+         if (warningCountRef.current >= 3) {
+            handleAutoSubmit();
+         } else {
+            setShowFullscreenWarning(true);
+         }
+      }
+   };
+
    const handleSubmitExam = () => {
       const formattedAnswers = shuffledQuestions.map(q => ({
          questionId: q._id,
@@ -317,6 +330,7 @@ const StudentTakeExam = () => {
                examStartTime={examStartTime}
                fullScreenExited={fullScreenExited}
                warningCount={warningCountRef.current}
+               onSecurityViolation={handleSecurityViolation}
             />
          )}
 

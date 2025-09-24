@@ -18,7 +18,7 @@ const FullScreenWarningModal = ({ isOpen, warningCount, onConfirm }) => {
             </p>
             <button
                onClick={onConfirm}
-               className="w-full backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 px-4 py-3 rounded-xl font-medium transition-all duration-300"
+               className="w-full backdrop-blur-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 px-4 py-3 rounded-xl font-medium transition-all duration-300 cursor-pointer"
             >
                OK - Return to Fullscreen
             </button>

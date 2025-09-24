@@ -421,6 +421,8 @@ const CreateExamModal = ({
                               onChange={(date) => setScheduledDate(date)}
                               showTimeSelect
                               minDate={new Date()}
+                              minTime={new Date().toDateString() === (scheduledDate ? new Date(scheduledDate) : new Date()).toDateString() ? new Date() : new Date().setHours(0, 0, 0, 0)}
+                              maxTime={new Date().setHours(23, 59, 59, 999)}
                               timeIntervals={15}
                               dateFormat="MMMM d, yyyy h:mm aa"
                               required

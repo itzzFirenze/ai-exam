@@ -15,7 +15,8 @@ const ExamInterface = ({
    timerExpired,
    onTimerComplete,
    fullScreenExited,
-   warningCount
+   warningCount,
+   onSecurityViolation
 }) => {
    const [showSubmitModal, setShowSubmitModal] = useState(false);
    const [timeRemaining, setTimeRemaining] = useState(0);
@@ -44,6 +45,65 @@ const ExamInterface = ({
          return () => clearInterval(interval);
       }
    }, [exam.scheduledDate, exam.duration, onTimerComplete]);
+
+   useEffect(() => {
+      // Detect when user tries to switch tabs or applications
+      const handleVisibilityChange = () => {
+         if (document.hidden && !timerExpired && !submitLoading) {
+            // Trigger the same warning system as fullscreen exit
+            // You'll need to call the parent's fullscreen warning handler
+            // This assumes there's a way to trigger the fullscreen warning from parent
+         }
+      };
+
+      const handleKeyDown = (e) => {
+         // Block common keyboard shortcuts that can be blocked
+         if (!timerExpired && !submitLoading) {
+            // Only detect Alt+Tab and Windows+Tab combinations, not Tab alone
+            if ((e.altKey && e.key === 'Tab') ||
+               (e.metaKey && e.key === 'Tab')) { // Windows/Cmd + Tab
+               e.preventDefault();
+               e.stopPropagation();
+
+               // Trigger fullscreen warning
+               if (onSecurityViolation) {
+                  onSecurityViolation();
+               }
+               return false;
+            }
+
+            // Block other suspicious shortcuts but don't trigger security warning
+            if ((e.ctrlKey && e.shiftKey && e.key === 'I') || // Dev tools
+               (e.ctrlKey && e.shiftKey && e.key === 'J') || // Dev tools
+               e.key === 'F12' || // Dev tools
+               (e.ctrlKey && e.key === 'u') || // View source
+               (e.ctrlKey && e.key === 'U')) { // View source
+               e.preventDefault();
+               e.stopPropagation();
+               return false;
+            }
+         }
+      };
+
+      const handleBlur = () => {
+         if (!timerExpired && !submitLoading) {
+            // Trigger fullscreen warning when window loses focus
+            if (onSecurityViolation) {
+               onSecurityViolation();
+            }
+         }
+      };
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      document.addEventListener('keydown', handleKeyDown, true);
+      window.addEventListener('blur', handleBlur);
+
+      return () => {
+         document.removeEventListener('visibilitychange', handleVisibilityChange);
+         document.removeEventListener('keydown', handleKeyDown, true);
+         window.removeEventListener('blur', handleBlur);
+      };
+   }, [timerExpired, submitLoading, onSecurityViolation]);
 
    const formatTime = (milliseconds) => {
       const totalSeconds = Math.floor(milliseconds / 1000);

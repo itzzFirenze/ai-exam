@@ -130,7 +130,7 @@ const ExamPreview = ({ exam, onStartExam, onNavigateBack }) => {
                   <div className="text-center">
                      <button
                         onClick={onStartExam}
-                        className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-12 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 flex items-center space-x-3 mx-auto"
+                        className="backdrop-blur-xl bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 border border-green-400/30 text-green-300 px-12 py-4 rounded-2xl font-semibold text-lg transition-all duration-300 flex items-center space-x-3 mx-auto cursor-pointer"
                      >
                         <Play className="w-6 h-6" />
                         <span>Start Exam</span>
