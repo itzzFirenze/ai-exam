@@ -56,6 +56,7 @@ const ExamInterface = ({
          }
       };
 
+      // Add screenshot prevention
       const handleKeyDown = (e) => {
          // Block common keyboard shortcuts that can be blocked
          if (!timerExpired && !submitLoading) {
@@ -72,16 +73,55 @@ const ExamInterface = ({
                return false;
             }
 
-            // Block other suspicious shortcuts but don't trigger security warning
+            // Block screenshot shortcuts and other suspicious shortcuts
             if ((e.ctrlKey && e.shiftKey && e.key === 'I') || // Dev tools
                (e.ctrlKey && e.shiftKey && e.key === 'J') || // Dev tools
                e.key === 'F12' || // Dev tools
                (e.ctrlKey && e.key === 'u') || // View source
-               (e.ctrlKey && e.key === 'U')) { // View source
+               (e.ctrlKey && e.key === 'U') || // View source
+               e.key === 'PrintScreen' || // Print Screen
+               (e.altKey && e.key === 'PrintScreen') || // Alt + Print Screen
+               (e.ctrlKey && e.key === 'PrintScreen') || // Ctrl + Print Screen
+               (e.shiftKey && e.key === 'PrintScreen') || // Shift + Print Screen
+               (e.metaKey && e.shiftKey && e.key === '3') || // Mac screenshot (Cmd+Shift+3)
+               (e.metaKey && e.shiftKey && e.key === '4') || // Mac screenshot (Cmd+Shift+4)
+               (e.metaKey && e.shiftKey && e.key === '5') || // Mac screenshot (Cmd+Shift+5)
+               (e.ctrlKey && e.key === 'p') || // Print
+               (e.ctrlKey && e.key === 'P')) { // Print
                e.preventDefault();
                e.stopPropagation();
+
+               // Trigger security violation for screenshot attempts
+               if (onSecurityViolation) {
+                  onSecurityViolation();
+               }
                return false;
             }
+         }
+      };
+
+      // Add context menu blocking (right-click)
+      const handleContextMenu = (e) => {
+         if (!timerExpired && !submitLoading) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+         }
+      };
+
+      // Add drag prevention
+      const handleDragStart = (e) => {
+         if (!timerExpired && !submitLoading) {
+            e.preventDefault();
+            return false;
+         }
+      };
+
+      // Add selection prevention
+      const handleSelectStart = (e) => {
+         if (!timerExpired && !submitLoading) {
+            e.preventDefault();
+            return false;
          }
       };
 
@@ -96,11 +136,17 @@ const ExamInterface = ({
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
       document.addEventListener('keydown', handleKeyDown, true);
+      document.addEventListener('contextmenu', handleContextMenu, true);
+      document.addEventListener('dragstart', handleDragStart, true);
+      document.addEventListener('selectstart', handleSelectStart, true);
       window.addEventListener('blur', handleBlur);
 
       return () => {
          document.removeEventListener('visibilitychange', handleVisibilityChange);
          document.removeEventListener('keydown', handleKeyDown, true);
+         document.removeEventListener('contextmenu', handleContextMenu, true);
+         document.removeEventListener('dragstart', handleDragStart, true);
+         document.removeEventListener('selectstart', handleSelectStart, true);
          window.removeEventListener('blur', handleBlur);
       };
    }, [timerExpired, submitLoading, onSecurityViolation]);
@@ -165,7 +211,15 @@ const ExamInterface = ({
 
    return (
       <>
-         <div className="min-h-screen py-4 px-4">
+         <div className="min-h-screen py-4 px-4 select-none" style={{
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            MozUserSelect: 'none',
+            msUserSelect: 'none',
+            WebkitTouchCallout: 'none',
+            WebkitUserDrag: 'none',
+            KhtmlUserSelect: 'none'
+         }}>
             <div className="max-w-6xl mx-auto space-y-4">
                {/* Top Bar with Timer, Progress and Question Navigation */}
                <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl">
@@ -236,7 +290,6 @@ const ExamInterface = ({
                            <AlertTriangle className="w-5 h-5 text-red-400" />
                            <div>
                               <p className="text-red-300 font-semibold">Security Warning ({warningCount}/3)</p>
-                              <p className="text-red-200 text-sm">You exited fullscreen mode. Please return to fullscreen to continue safely.</p>
                            </div>
                         </div>
                      </div>
