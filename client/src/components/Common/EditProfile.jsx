@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { User, Mail, BookOpen, Calendar, ArrowLeft, Save, AlertCircle, Check, Eye, EyeOff, Phone, Building2, Lock } from 'lucide-react';
+import { User, Mail, BookOpen, ChevronDown, ChevronUp, ArrowLeft, Save, AlertCircle, Check, Eye, EyeOff, Phone, Building2, Lock } from 'lucide-react';
 import { updateProfile, clearUpdateProfileErrors } from '../../redux/actions/authActions';
 import axios from 'axios';
 
@@ -101,6 +101,36 @@ const EditProfile = () => {
    //       return () => clearTimeout(timer);
    //    }
    // }, [success, navigate, isTeacher]);
+
+   const handleCurrentSemesterIncrement = () => {
+      const currentValue = parseInt(formData.currentSemester) || 0;
+      if (currentValue < 12) {
+         setFormData({
+            ...formData,
+            currentSemester: currentValue + 1
+         });
+      }
+   };
+
+   const handleCurrentSemesterDecrement = () => {
+      const currentValue = parseInt(formData.currentSemester) || 0;
+      if (currentValue > 1) {
+         setFormData({
+            ...formData,
+            currentSemester: currentValue - 1
+         });
+      }
+   };
+
+   const handleCurrentSemesterInputChange = (e) => {
+      const value = e.target.value;
+      if (value === '' || (!isNaN(value) && parseInt(value) >= 1 && parseInt(value) <= 12)) {
+         setFormData({
+            ...formData,
+            currentSemester: value === '' ? '' : parseInt(value)
+         });
+      }
+   };
 
    const handleChange = (e) => {
       setFormData({
@@ -317,21 +347,31 @@ const EditProfile = () => {
                                  Current Semester *
                               </label>
                               <div className="relative">
-                                 <select
+                                 <input
+                                    type="text"
                                     name="currentSemester"
                                     value={formData.currentSemester}
-                                    onChange={handleChange}
+                                    onChange={handleCurrentSemesterInputChange}
                                     required
-                                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all duration-300 appearance-none"
-                                 >
-                                    <option value="" className="bg-slate-800 text-white">Select semester</option>
-                                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(sem => (
-                                       <option key={sem} value={sem} className="bg-slate-800 text-white">
-                                          Semester {sem}
-                                       </option>
-                                    ))}
-                                 </select>
-                                 <Calendar className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none" />
+                                    className="w-full px-4 py-3 pr-12 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all duration-300"
+                                    placeholder="1-12"
+                                 />
+                                 <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
+                                    <button
+                                       type="button"
+                                       onClick={handleCurrentSemesterIncrement}
+                                       className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                    >
+                                       <ChevronUp className="w-4 h-4 text-white/70 hover:text-white" />
+                                    </button>
+                                    <button
+                                       type="button"
+                                       onClick={handleCurrentSemesterDecrement}
+                                       className="px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer"
+                                    >
+                                       <ChevronDown className="w-4 h-4 text-white/70 hover:text-white" />
+                                    </button>
+                                 </div>
                               </div>
                            </div>
                         </div>
