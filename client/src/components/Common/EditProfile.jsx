@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { User, Mail, BookOpen, ChevronDown, ChevronUp, ArrowLeft, Save, AlertCircle, Check, Eye, EyeOff, Phone, Building2, Lock } from 'lucide-react';
@@ -35,6 +35,11 @@ const EditProfile = () => {
    const [showPasswordSection, setShowPasswordSection] = useState(false);
    const [courses, setCourses] = useState([]);
    const [coursesLoading, setCoursesLoading] = useState(false);
+   const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
+   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0, direction: 'down' });
+
+   const courseDropdownRef = useRef(null);
+   const courseButtonRef = useRef(null);
 
    const isTeacher = userInfo?.role === 'teacher';
    const isStudent = userInfo?.role === 'student';
@@ -91,16 +96,66 @@ const EditProfile = () => {
       dispatch(clearUpdateProfileErrors());
    }, [dispatch]);
 
-   // Handle success - Remove automatic redirect
-   // useEffect(() => {
-   //    if (success) {
-   //       const timer = setTimeout(() => {
-   //          const dashboardPath = isTeacher ? '/teacher/dashboard' : '/student/dashboard';
-   //          navigate(dashboardPath);
-   //       }, 2000);
-   //       return () => clearTimeout(timer);
-   //    }
-   // }, [success, navigate, isTeacher]);
+   // Function to update dropdown position
+   const updateDropdownPosition = () => {
+      if (!courseButtonRef.current || !isCourseDropdownOpen) return;
+
+      const rect = courseButtonRef.current.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const spaceBelow = viewportHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      const estimatedDropdownHeight = Math.min(courses.length * 56, 240); // Adjusted height calculation
+      const spacing = 8; // Reduced spacing for closer positioning
+
+      const direction = (spaceBelow < estimatedDropdownHeight && spaceAbove > estimatedDropdownHeight) ? 'up' : 'down';
+
+      setDropdownPosition({
+         top: direction === 'up'
+            ? rect.top - estimatedDropdownHeight - spacing + window.scrollY
+            : rect.bottom + spacing + window.scrollY,
+         left: rect.left + window.scrollX,
+         width: rect.width,
+         direction
+      });
+   };
+
+   useEffect(() => {
+      const handleClickOutside = (event) => {
+         if (courseDropdownRef.current && !courseDropdownRef.current.contains(event.target) &&
+            courseButtonRef.current && !courseButtonRef.current.contains(event.target)) {
+            setIsCourseDropdownOpen(false);
+         }
+      };
+
+      // Add scroll handler to update dropdown position
+      const handleScroll = () => {
+         if (isCourseDropdownOpen) {
+            updateDropdownPosition();
+         }
+      };
+
+      // Add resize handler to update dropdown position and close dropdown if needed
+      const handleResize = () => {
+         if (isCourseDropdownOpen) {
+            updateDropdownPosition();
+         }
+      };
+
+      if (isCourseDropdownOpen) {
+         document.addEventListener('mousedown', handleClickOutside);
+         window.addEventListener('scroll', handleScroll);
+         window.addEventListener('resize', handleResize);
+
+         // Update position immediately when dropdown opens
+         updateDropdownPosition();
+
+         return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleResize);
+         };
+      }
+   }, [isCourseDropdownOpen, courses.length]);
 
    const handleCurrentSemesterIncrement = () => {
       const currentValue = parseInt(formData.currentSemester) || 0;
@@ -209,6 +264,23 @@ const EditProfile = () => {
          : 'Update your personal information and academic details';
    };
 
+   const getSelectedCourseName = () => {
+      const selectedCourse = courses.find(course => course._id === formData.courseId);
+      return selectedCourse ? `${selectedCourse.name} (${selectedCourse.code})` : 'Select course';
+   };
+
+   const handleCourseSelect = (course) => {
+      setFormData({
+         ...formData,
+         courseId: course._id
+      });
+      setIsCourseDropdownOpen(false);
+   };
+
+   const handleCourseDropdownToggle = () => {
+      setIsCourseDropdownOpen(!isCourseDropdownOpen);
+   };
+
    return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6">
          <div className="max-w-4xl mx-auto">
@@ -225,8 +297,8 @@ const EditProfile = () => {
                </div>
 
                <div className="flex items-center space-x-4">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
-                     <User className="w-8 h-8 text-white" />
+                  <div className="sm:w-16 sm:h-16 w-24 h-12 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center">
+                     <User className="sm:w-8 sm:h-8 w-6 h-6 text-white" />
                   </div>
                   <div>
                      <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
@@ -382,24 +454,28 @@ const EditProfile = () => {
                               Course *
                            </label>
                            <div className="relative">
-                              <select
-                                 name="courseId"
-                                 value={formData.courseId}
-                                 onChange={handleChange}
-                                 required
-                                 disabled={coursesLoading}
-                                 className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all duration-300 appearance-none disabled:opacity-50"
-                              >
-                                 <option value="" className="bg-slate-800 text-white">
-                                    {coursesLoading ? 'Loading courses...' : 'Select course'}
-                                 </option>
-                                 {courses.map(course => (
-                                    <option key={course._id} value={course._id} className="bg-slate-800 text-white">
-                                       {course.name} ({course.code})
-                                    </option>
-                                 ))}
-                              </select>
-                              <BookOpen className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none" />
+                              {coursesLoading ? (
+                                 <div className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white/70">
+                                    Loading courses...
+                                 </div>
+                              ) : courses.length === 0 ? (
+                                 <div className="w-full px-4 py-3 bg-yellow-500/10 border border-yellow-400/30 rounded-xl text-yellow-300 text-sm">
+                                    No courses available. Please contact administrator.
+                                 </div>
+                              ) : (
+                                 <button
+                                    ref={courseButtonRef}
+                                    type="button"
+                                    onClick={handleCourseDropdownToggle}
+                                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition-all text-left flex items-center justify-between cursor-pointer"
+                                 >
+                                    <span className={`${formData.courseId ? "text-white" : "text-white/50"} truncate pr-2`}>
+                                       {getSelectedCourseName()}
+                                    </span>
+                                    <ChevronDown className={`w-5 h-5 text-white/50 transform transition-transform duration-200 flex-shrink-0 ${isCourseDropdownOpen ? 'rotate-180' : 'rotate-0'
+                                       }`} />
+                                 </button>
+                              )}
                            </div>
                         </div>
                      </div>
@@ -473,7 +549,7 @@ const EditProfile = () => {
                      </div>
                   )}
 
-                  {/* Change Password Section - Available for both Students and Teachers */}
+                  {/* Change Password */}
                   <div>
                      <div className="flex items-center justify-between mb-6">
                         <h3 className="text-xl font-semibold text-white flex items-center">
@@ -495,7 +571,7 @@ const EditProfile = () => {
                                  setShowNewPassword(false);
                               }
                            }}
-                           className="text-cyan-400 hover:text-cyan-300 text-sm font-medium transition-colors"
+                           className="cursor-pointer text-cyan-400 hover:text-cyan-300 text-sm font-medium transition-colors"
                         >
                            {showPasswordSection ? 'Cancel' : 'Change Password'}
                         </button>
@@ -528,7 +604,7 @@ const EditProfile = () => {
                                        onClick={() => setShowOldPassword(!showOldPassword)}
                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 hover:text-white transition-colors"
                                     >
-                                       {showOldPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                       {showOldPassword ? <EyeOff className="cursor-pointer w-5 h-5" /> : <Eye className="cursor-pointer w-5 h-5" />}
                                     </button>
                                  </div>
                               </div>
@@ -558,7 +634,7 @@ const EditProfile = () => {
                                        onClick={() => setShowNewPassword(!showNewPassword)}
                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 hover:text-white transition-colors"
                                     >
-                                       {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                       {showNewPassword ? <EyeOff className="cursor-pointer w-5 h-5" /> : <Eye className="cursor-pointer w-5 h-5" />}
                                     </button>
                                  </div>
                               </div>
@@ -572,7 +648,7 @@ const EditProfile = () => {
                      <button
                         type="submit"
                         disabled={loading || coursesLoading}
-                        className="flex-1 flex items-center justify-center space-x-2 bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="cursor-pointer flex-1 flex items-center justify-center space-x-2 bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                      >
                         {loading ? (
                            <>
@@ -596,6 +672,37 @@ const EditProfile = () => {
                   </div>
                </form>
             </div>
+
+            {/* Course Dropdown Portal - Outside form structure */}
+            {isCourseDropdownOpen && (
+               <div
+                  ref={courseDropdownRef}
+                  className="absolute backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-[60]"
+                  style={{
+                     top: dropdownPosition.top,
+                     left: dropdownPosition.left,
+                     width: dropdownPosition.width,
+                     minWidth: dropdownPosition.width
+                  }}
+               >
+                  <div className="py-2">
+                     {courses.map((course) => (
+                        <div
+                           key={course._id}
+                           onClick={() => handleCourseSelect(course)}
+                           className="cursor-pointer w-full px-4 py-3 text-left hover:bg-white/20 transition-colors border-b border-white/10 last:border-b-0"
+                        >
+                           <p className="text-white font-medium flex items-center justify-between">
+                              <span className="truncate pr-2">{course.name} ({course.code})</span>
+                              {formData.courseId === course._id && (
+                                 <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
+                              )}
+                           </p>
+                        </div>
+                     ))}
+                  </div>
+               </div>
+            )}
          </div>
       </div>
    );

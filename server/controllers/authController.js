@@ -299,6 +299,11 @@ const updateProfile = async (req, res) => {
             }
          }
 
+         // Get current student data to check if course or semester is changing
+         const currentStudent = await Student.findById(user.profile);
+         const isCourseChanging = courseId && courseId !== currentStudent.course.toString();
+         const isSemesterChanging = currentSemester && currentSemester !== currentStudent.currentSemester;
+
          // Update student profile
          const updatedFields = {};
          if (firstName) updatedFields.firstName = firstName;
@@ -306,6 +311,11 @@ const updateProfile = async (req, res) => {
          if (registrationNo) updatedFields.registrationNo = registrationNo;
          if (courseId) updatedFields.course = courseId;
          if (currentSemester) updatedFields.currentSemester = currentSemester;
+
+         // Clear enrolledSubjects if course or semester is changing
+         if (isCourseChanging || isSemesterChanging) {
+            updatedFields.enrolledSubjects = [];
+         }
 
          const student = await Student.findByIdAndUpdate(
             user.profile,
@@ -333,8 +343,14 @@ const updateProfile = async (req, res) => {
             });
          }
 
+         // Add message about cleared subjects if applicable
+         let message = 'Student profile updated successfully';
+         if (isCourseChanging || isSemesterChanging) {
+            message += '. Enrolled subjects have been cleared due to course/semester change.';
+         }
+
          res.json({
-            message: 'Student profile updated successfully',
+            message: message,
             profile: student
          });
 
