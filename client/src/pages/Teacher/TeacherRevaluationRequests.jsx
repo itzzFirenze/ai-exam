@@ -8,6 +8,7 @@ import {
 } from '../../redux/actions/revaluationActions';
 import { REVALUATION_REVIEW_RESET } from '../../redux/constants/revaluationConstants';
 import RevaluationReviewModal from './RevaluationReviewModal';
+import Toast from '../../components/Toast';
 
 const TeacherRevaluationRequests = () => {
    const [showReviewModal, setShowReviewModal] = useState(false);
@@ -15,10 +16,10 @@ const TeacherRevaluationRequests = () => {
    const [newScore, setNewScore] = useState('');
    const [teacherComments, setTeacherComments] = useState('');
    const [reviewStatus, setReviewStatus] = useState('completed');
-   const [message, setMessage] = useState(null);
    const [searchTerm, setSearchTerm] = useState('');
    const [sortOrder, setSortOrder] = useState('date');
    const [statusFilter, setStatusFilter] = useState('all');
+   const [toast, setToast] = useState(null);
 
    const [isStatusFilterDropdownOpen, setIsStatusFilterDropdownOpen] = useState(false);
 
@@ -42,9 +43,10 @@ const TeacherRevaluationRequests = () => {
       }
 
       if (successReview) {
-         setMessage({
+         setToast({
             type: 'success',
-            text: 'Revaluation reviewed successfully!'
+            title: 'Success!',
+            message: 'Revaluation reviewed successfully!'
          });
          setShowReviewModal(false);
          setCurrentRevaluation(null);
@@ -55,9 +57,10 @@ const TeacherRevaluationRequests = () => {
          dispatch({ type: REVALUATION_REVIEW_RESET });
       }
       if (errorReview) {
-         setMessage({
+         setToast({
             type: 'error',
-            text: `Error reviewing request: ${errorReview}`
+            title: 'Error',
+            message: `Error reviewing request: ${errorReview}`
          });
       }
    }, [dispatch, navigate, userInfo, successReview, errorReview]);
@@ -75,29 +78,38 @@ const TeacherRevaluationRequests = () => {
       };
    }, [isStatusFilterDropdownOpen]);
 
+   useEffect(() => {
+      if (toast) {
+         const timer = setTimeout(() => setToast(null), 2000);
+         return () => clearTimeout(timer);
+      }
+   }, [toast]);
+
    const openReviewModal = (request) => {
       setCurrentRevaluation(request);
       setNewScore(request.originalScoreForQuestion !== undefined ? request.originalScoreForQuestion : '');
       setTeacherComments(request.teacherComments || '');
       setReviewStatus(request.status === 'completed' || request.status === 'rejected' ? request.status : 'completed');
       setShowReviewModal(true);
-      setMessage(null);
+      setToast(null);
    };
 
    const submitReviewHandler = () => {
       if (!currentRevaluation) return;
 
       if (reviewStatus !== 'rejected' && (newScore === '' || isNaN(Number(newScore)))) {
-         setMessage({
+         setToast({
             type: 'error',
-            text: 'New score is required and must be a number if not rejecting.'
+            title: 'Validation Error',
+            message: 'New score is required and must be a number if not rejecting.'
          });
          return;
       }
       if (!teacherComments.trim()) {
-         setMessage({
+         setToast({
             type: 'error',
-            text: 'Comments are required for review.'
+            title: 'Validation Error',
+            message: 'Comments are required for review.'
          });
          return;
       }
@@ -181,13 +193,6 @@ const TeacherRevaluationRequests = () => {
       }
    }) || [];
 
-   useEffect(() => {
-      if (message) {
-         const timer = setTimeout(() => setMessage(null), 5000);
-         return () => clearTimeout(timer);
-      }
-   }, [message]);
-
    const pendingCount = revaluations?.filter(r => r.status === 'pending').length || 0;
    const inReviewCount = revaluations?.filter(r => r.status === 'in_review').length || 0;
 
@@ -227,26 +232,6 @@ const TeacherRevaluationRequests = () => {
                   </div>
                </div>
             </div>
-
-            {/* Messages */}
-            {message && (
-               <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8`}>
-                  <div className="flex items-center space-x-3">
-                     {message.type === 'error' ?
-                        <XCircle className="w-6 h-6 text-red-400 flex-shrink-0" /> :
-                        <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0" />
-                     }
-                     <div>
-                        <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
-                           {message.type === 'error' ? 'Error' : 'Success'}
-                        </p>
-                        <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'} text-sm sm:text-base`}>
-                           {message.text}
-                        </p>
-                     </div>
-                  </div>
-               </div>
-            )}
 
             {/* Search and Filter Controls */}
             <div className="relative z-20 bg-white/5 border border-white/10 rounded-3xl p-4 sm:p-6 mb-6 sm:mb-8">
@@ -586,13 +571,23 @@ const TeacherRevaluationRequests = () => {
             setTeacherComments={setTeacherComments}
             reviewStatus={reviewStatus}
             setReviewStatus={setReviewStatus}
-            message={message}
+            message={toast}
             loadingReview={loadingReview}
             onSubmit={submitReviewHandler}
             onClose={() => setShowReviewModal(false)}
             getStatusColor={getStatusColor}
             getStatusIcon={getStatusIcon}
          />
+
+         {/* Toast Notification */}
+         {toast && (
+            <Toast
+               type={toast.type}
+               title={toast.title}
+               message={toast.message}
+               onClose={() => setToast(null)}
+            />
+         )}
       </div>
    );
 };

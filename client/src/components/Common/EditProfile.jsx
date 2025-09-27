@@ -37,6 +37,11 @@ const EditProfile = () => {
    const [coursesLoading, setCoursesLoading] = useState(false);
    const [isCourseDropdownOpen, setIsCourseDropdownOpen] = useState(false);
    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0, direction: 'down' });
+   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+   const [showErrorMessage, setShowErrorMessage] = useState(false);
+
+   const successTimeoutRef = useRef(null);
+   const errorTimeoutRef = useRef(null);
 
    const courseDropdownRef = useRef(null);
    const courseButtonRef = useRef(null);
@@ -44,7 +49,6 @@ const EditProfile = () => {
    const isTeacher = userInfo?.role === 'teacher';
    const isStudent = userInfo?.role === 'student';
 
-   // Initialize form data with user info
    useEffect(() => {
       if (userInfo && userInfo.profile) {
          setFormData({
@@ -63,6 +67,7 @@ const EditProfile = () => {
             newPassword: ''
          });
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
    }, [userInfo]);
 
    // Fetch courses for students
@@ -91,12 +96,10 @@ const EditProfile = () => {
       }
    }, [userInfo, isStudent]);
 
-   // Clear errors on component mount
    useEffect(() => {
       dispatch(clearUpdateProfileErrors());
    }, [dispatch]);
 
-   // Function to update dropdown position
    const updateDropdownPosition = () => {
       if (!courseButtonRef.current || !isCourseDropdownOpen) return;
 
@@ -104,8 +107,8 @@ const EditProfile = () => {
       const viewportHeight = window.innerHeight;
       const spaceBelow = viewportHeight - rect.bottom;
       const spaceAbove = rect.top;
-      const estimatedDropdownHeight = Math.min(courses.length * 56, 240); // Adjusted height calculation
-      const spacing = 8; // Reduced spacing for closer positioning
+      const estimatedDropdownHeight = Math.min(courses.length * 56, 240);
+      const spacing = 8;
 
       const direction = (spaceBelow < estimatedDropdownHeight && spaceAbove > estimatedDropdownHeight) ? 'up' : 'down';
 
@@ -127,14 +130,12 @@ const EditProfile = () => {
          }
       };
 
-      // Add scroll handler to update dropdown position
       const handleScroll = () => {
          if (isCourseDropdownOpen) {
             updateDropdownPosition();
          }
       };
 
-      // Add resize handler to update dropdown position and close dropdown if needed
       const handleResize = () => {
          if (isCourseDropdownOpen) {
             updateDropdownPosition();
@@ -156,6 +157,60 @@ const EditProfile = () => {
          };
       }
    }, [isCourseDropdownOpen, courses.length]);
+
+   useEffect(() => {
+      if (success) {
+         setShowSuccessMessage(true);
+
+         if (successTimeoutRef.current) {
+            clearTimeout(successTimeoutRef.current);
+         }
+
+         successTimeoutRef.current = setTimeout(() => {
+            setShowSuccessMessage(false);
+         }, 3000);
+      }
+
+      return () => {
+         if (successTimeoutRef.current) {
+            clearTimeout(successTimeoutRef.current);
+         }
+      };
+   }, [success]);
+
+   useEffect(() => {
+      if (error) {
+         setShowErrorMessage(true);
+
+         if (errorTimeoutRef.current) {
+            clearTimeout(errorTimeoutRef.current);
+         }
+
+         errorTimeoutRef.current = setTimeout(() => {
+            setShowErrorMessage(false);
+         }, 3000);
+      }
+
+      return () => {
+         if (errorTimeoutRef.current) {
+            clearTimeout(errorTimeoutRef.current);
+         }
+      };
+   }, [error]);
+
+   const handleSuccessMessageDismiss = () => {
+      setShowSuccessMessage(false);
+      if (successTimeoutRef.current) {
+         clearTimeout(successTimeoutRef.current);
+      }
+   };
+
+   const handleErrorMessageDismiss = () => {
+      setShowErrorMessage(false);
+      if (errorTimeoutRef.current) {
+         clearTimeout(errorTimeoutRef.current);
+      }
+   };
 
    const handleCurrentSemesterIncrement = () => {
       const currentValue = parseInt(formData.currentSemester) || 0;
@@ -234,7 +289,6 @@ const EditProfile = () => {
          }
       }
 
-      // Password change (both students and teachers)
       if (formData.newPassword.trim() !== '') {
          if (formData.oldPassword.trim() === '') {
             alert('Please enter your current password to change it');
@@ -244,7 +298,6 @@ const EditProfile = () => {
          updateData.newPassword = formData.newPassword;
       }
 
-      // Only dispatch if there are changes
       if (Object.keys(updateData).length > 0) {
          dispatch(updateProfile(updateData));
       }
@@ -285,7 +338,7 @@ const EditProfile = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-36 px-6">
          <div className="max-w-4xl mx-auto">
             {/* Header Section */}
-            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-8">
+            <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8 mb-5">
                <div className="flex items-center justify-between mb-6">
                   <Link
                      to={getDashboardPath()}
@@ -312,27 +365,47 @@ const EditProfile = () => {
             </div>
 
             {/* Success Message */}
-            {success && (
-               <div className="backdrop-blur-2xl bg-green-500/20 border border-green-400/30 rounded-2xl p-6 mb-6">
-                  <div className="flex items-center space-x-3">
-                     <Check className="w-6 h-6 text-green-400" />
-                     <div>
-                        <p className="text-green-300 font-semibold">Profile Updated Successfully!</p>
-                        <p className="text-green-200/80 text-sm">Your changes have been saved.</p>
+            {success && showSuccessMessage && (
+               <div className="backdrop-blur-2xl bg-green-500/20 border border-green-400/30 rounded-2xl p-6 mb-6 relative">
+                  <div className="flex items-center justify-between">
+                     <div className="flex items-center space-x-3">
+                        <Check className="w-6 h-6 text-green-400" />
+                        <div>
+                           <p className="text-green-300 font-semibold">Profile Updated Successfully!</p>
+                           <p className="text-green-200/80 text-sm">Your changes have been saved.</p>
+                        </div>
                      </div>
+                     <button
+                        onClick={handleSuccessMessageDismiss}
+                        className="text-green-300 hover:text-green-400 transition-colors ml-4"
+                     >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                     </button>
                   </div>
                </div>
             )}
 
             {/* Error Message */}
-            {error && (
-               <div className="backdrop-blur-2xl bg-red-500/20 border border-red-400/30 rounded-2xl p-6 mb-6">
-                  <div className="flex items-center space-x-3">
-                     <AlertCircle className="w-6 h-6 text-red-400" />
-                     <div>
-                        <p className="text-red-300 font-semibold">Update Failed</p>
-                        <p className="text-red-200/80 text-sm">{error}</p>
+            {error && showErrorMessage && (
+               <div className="backdrop-blur-2xl bg-red-500/20 border border-red-400/30 rounded-2xl p-6 mb-6 relative">
+                  <div className="flex items-center justify-between">
+                     <div className="flex items-center space-x-3">
+                        <AlertCircle className="w-6 h-6 text-red-400" />
+                        <div>
+                           <p className="text-red-300 font-semibold">Update Failed</p>
+                           <p className="text-red-200/80 text-sm">{error}</p>
+                        </div>
                      </div>
+                     <button
+                        onClick={handleErrorMessageDismiss}
+                        className="text-red-300 hover:text-red-400 transition-colors ml-4"
+                     >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                     </button>
                   </div>
                </div>
             )}
