@@ -7,6 +7,8 @@ import {
    getAvailableSubjects,
    updateStudentSubjects
 } from '../../redux/actions/subjectActions';
+import { STUDENT_SUBJECT_UPDATE_RESET } from '../../redux/constants/subjectConstants';
+import Toast from '../../components/Toast';
 
 const StudentMySubjects = () => {
    const dispatch = useDispatch();
@@ -26,16 +28,16 @@ const StudentMySubjects = () => {
 
    const [selectedSubjects, setSelectedSubjects] = useState([]);
    const [hasChanges, setHasChanges] = useState(false);
-   const [message, setMessage] = useState(null);
+   const [toast, setToast] = useState(null);
 
    useEffect(() => {
       if (!userInfo || userInfo.role !== 'student') {
          navigate('/login');
       } else {
-         // Fetch student's current subjects
+         dispatch({ type: STUDENT_SUBJECT_UPDATE_RESET });
+
          dispatch(getStudentSubjects());
 
-         // Get course ID properly - handle both cases where course might be populated or just an ID
          const courseId = userInfo.profile?.course?._id || userInfo.profile?.course;
          const semester = userInfo.profile?.currentSemester;
 
@@ -43,13 +45,11 @@ const StudentMySubjects = () => {
             dispatch(getAvailableSubjects(courseId, semester));
          } else {
             console.warn('Missing course ID or semester:', { courseId, semester });
-            // Try to fetch without parameters - your backend can use student's own course/semester
             dispatch(getAvailableSubjects());
          }
       }
    }, [dispatch, navigate, userInfo]);
 
-   // Set initial selected subjects when enrolled subjects are loaded
    useEffect(() => {
       if (enrolledSubjects && enrolledSubjects.length > 0) {
          setSelectedSubjects(enrolledSubjects.map(subject => subject._id));
@@ -60,53 +60,63 @@ const StudentMySubjects = () => {
    useEffect(() => {
       if (updateSuccess) {
          setHasChanges(false);
-         setMessage({
+         setToast({
             type: 'success',
-            text: 'Your subject selection has been updated successfully!'
+            title: 'Subjects Updated!',
+            message: 'Your subject selection has been updated successfully!'
          });
-         // Refresh the data
          dispatch(getStudentSubjects());
+         dispatch({ type: STUDENT_SUBJECT_UPDATE_RESET });
       }
    }, [updateSuccess, dispatch]);
 
    // Handle update error
    useEffect(() => {
       if (updateError) {
-         setMessage({
+         setToast({
             type: 'error',
-            text: `Error updating subjects: ${updateError}`
+            title: 'Update Failed',
+            message: `Error updating subjects: ${updateError}`
          });
       }
    }, [updateError]);
 
-   // Auto-hide messages after 5 seconds
    useEffect(() => {
-      if (message) {
-         const timer = setTimeout(() => setMessage(null), 5000);
+      if (toast) {
+         const timer = setTimeout(() => setToast(null), 3000);
          return () => clearTimeout(timer);
       }
-   }, [message]);
+   }, [toast]);
+
+   const handleCloseToast = () => {
+      setToast(null);
+   };
+
+   useEffect(() => {
+      return () => {
+         dispatch({ type: STUDENT_SUBJECT_UPDATE_RESET });
+         setToast(null);
+      };
+   }, [dispatch]);
 
    const handleSubjectToggle = (subjectId) => {
       setSelectedSubjects(prev => {
          let newSelection;
          if (prev.includes(subjectId)) {
-            // Remove subject
             newSelection = prev.filter(id => id !== subjectId);
          } else {
-            // Add subject (only if less than 4)
             if (prev.length < 4) {
                newSelection = [...prev, subjectId];
             } else {
-               setMessage({
+               setToast({
                   type: 'error',
-                  text: 'You can only select maximum 4 subjects'
+                  title: 'Selection Limit',
+                  message: 'You can only select maximum 4 subjects'
                });
                return prev;
             }
          }
 
-         // Check if there are changes
          const originalIds = enrolledSubjects ? enrolledSubjects.map(s => s._id).sort() : [];
          const newIds = newSelection.sort();
          setHasChanges(JSON.stringify(originalIds) !== JSON.stringify(newIds));
@@ -161,26 +171,6 @@ const StudentMySubjects = () => {
                   </div>
                </div>
             </div>
-
-            {/* Messages */}
-            {message && (
-               <div className={`backdrop-blur-2xl ${message.type === 'error' ? 'bg-red-500/10 border-red-400/30' : 'bg-green-500/10 border-green-400/30'} border rounded-2xl p-6 mb-8`}>
-                  <div className="flex items-center space-x-3">
-                     {message.type === 'error' ?
-                        <XCircle className="w-6 h-6 text-red-400" /> :
-                        <CheckCircle className="w-6 h-6 text-green-400" />
-                     }
-                     <div>
-                        <p className={`${message.type === 'error' ? 'text-red-300' : 'text-green-300'} font-semibold`}>
-                           {message.type === 'error' ? 'Error' : 'Success'}
-                        </p>
-                        <p className={`${message.type === 'error' ? 'text-red-200' : 'text-green-200'}`}>
-                           {message.text}
-                        </p>
-                     </div>
-                  </div>
-               </div>
-            )}
 
             {/* Available Subjects Section */}
             {isLoading ? (
@@ -374,6 +364,15 @@ const StudentMySubjects = () => {
                </div>
             )} */}
          </div>
+         {/* Toast Notification */}
+         {toast && (
+            <Toast
+               type={toast.type}
+               title={toast.title}
+               message={toast.message}
+               onClose={handleCloseToast}
+            />
+         )}
       </div>
    );
 };

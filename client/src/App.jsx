@@ -5,6 +5,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import './App.css';
 import Header from './components/Common/Header';
 import PrivateRoute from './components/PrivateRoute';
+import ScrollToTop from './components/ScrollToTop'; // Add this import
 import { PageWrapper, AnimatedHeader } from './components/ui/Animations';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
@@ -242,6 +243,7 @@ function App() {
    return (
       <Router>
          <div className="App min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-x-hidden">
+            <ScrollToTop /> {/* Add this component */}
             <HeaderWithConditionalRender />
          </div>
       </Router>

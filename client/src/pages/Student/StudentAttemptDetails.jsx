@@ -2,13 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getMyExamAttemptDetails, applyForRevaluation } from '../../redux/actions/examActions';
+import { REVALUATION_REQUEST_CREATE_RESET } from '../../redux/constants/examConstants';
 import { ArrowLeft, FileText, BookOpen, User, Calendar, Clock, Award, CheckCircle, XCircle, AlertTriangle, RotateCcw, Target, HelpCircle } from 'lucide-react';
 import RevaluationModal from './RevaluationModal';
+import Toast from '../../components/Toast';
 
 const StudentAttemptDetails = () => {
    const dispatch = useDispatch();
    const navigate = useNavigate();
    const { attemptId } = useParams();
+
+   // Toast state
+   const [toast, setToast] = useState(null);
 
    // Modal state
    const [revaluationModal, setRevaluationModal] = useState({
@@ -36,14 +41,80 @@ const StudentAttemptDetails = () => {
 
    useEffect(() => {
       if (revalSuccess) {
-         // Close modal and show success message
+         // Show success toast
+         setToast({
+            type: 'success',
+            title: 'Revaluation Submitted!',
+            message: 'Your revaluation request has been submitted successfully!'
+         });
+
+         // Close modal
          setRevaluationModal({ isOpen: false, questionData: null, questionIndex: null });
+
          // Refresh the attempt details to get updated revaluation status
          dispatch(getMyExamAttemptDetails(attemptId));
-         // You might want to also dispatch a reset to clear the success flag
-         // dispatch({ type: 'REVALUATION_REQUEST_CREATE_RESET' });
+
+         // Reset the revaluation state to prevent toast from showing again
+         dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
       }
    }, [revalSuccess, dispatch, attemptId]);
+
+   // Cleanup when component unmounts
+   useEffect(() => {
+      return () => {
+         // Reset revaluation state when leaving the page
+         dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
+      };
+   }, [dispatch]);
+
+   useEffect(() => {
+      if (!userInfo || userInfo.role !== 'student') {
+         navigate('/login');
+      } else {
+         // Reset revaluation state when entering the page
+         dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
+         dispatch(getMyExamAttemptDetails(attemptId));
+      }
+   }, [dispatch, navigate, userInfo, attemptId]);
+
+   useEffect(() => {
+      if (revalError) {
+         setToast({
+            type: 'error',
+            title: 'Revaluation Failed',
+            message: `Error submitting revaluation: ${revalError}`
+         });
+      }
+   }, [revalError]);
+
+   useEffect(() => {
+      if (error) {
+         setToast({
+            type: 'error',
+            title: 'Loading Failed',
+            message: `Error loading exam details: ${error}`
+         });
+      }
+   }, [error]);
+
+   // Auto-hide toast after 5 seconds
+   useEffect(() => {
+      if (toast) {
+         const timer = setTimeout(() => setToast(null), 3000);
+         return () => clearTimeout(timer);
+      }
+   }, [toast]);
+
+   const handleCloseToast = () => {
+      setToast(null);
+   };
+
+   // Reset state when component unmounts to prevent stale toasts
+   useEffect(() => {
+      return () => {
+         setToast(null);
+      };
+   }, []);
 
    const openRevaluationModal = (questionData, index) => {
       setRevaluationModal({
@@ -230,31 +301,6 @@ const StudentAttemptDetails = () => {
                   )}
                </div>
             </div>
-
-            {/* Messages */}
-            {revalError && (
-               <div className="backdrop-blur-2xl bg-red-500/10 border border-red-400/30 rounded-2xl p-6">
-                  <div className="flex items-center space-x-3">
-                     <XCircle className="w-6 h-6 text-red-400" />
-                     <div>
-                        <p className="text-red-300 font-semibold">Error</p>
-                        <p className="text-red-200">{revalError}</p>
-                     </div>
-                  </div>
-               </div>
-            )}
-
-            {revalSuccess && (
-               <div className="backdrop-blur-2xl bg-green-500/10 border border-green-400/30 rounded-2xl p-6">
-                  <div className="flex items-center space-x-3">
-                     <CheckCircle className="w-6 h-6 text-green-400" />
-                     <div>
-                        <p className="text-green-300 font-semibold">Success</p>
-                        <p className="text-green-200">Revaluation request submitted successfully!</p>
-                     </div>
-                  </div>
-               </div>
-            )}
 
             {/* Compact Summary Card */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
@@ -483,6 +529,16 @@ const StudentAttemptDetails = () => {
                </div>
             )}
          </div>
+
+         {/* Toast Notification */}
+         {toast && (
+            <Toast
+               type={toast.type}
+               title={toast.title}
+               message={toast.message}
+               onClose={handleCloseToast}
+            />
+         )}
 
          {/* Revaluation Modal */}
          <RevaluationModal
