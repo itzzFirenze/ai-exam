@@ -1,12 +1,51 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { BackgroundLines } from '../components/ui/background-lines.jsx';
 import { LogIn, UserRoundPlus } from 'lucide-react';
+import { logout } from '../redux/actions/authActions.js'
 
 const HomePage = () => {
+   const dispatch = useDispatch();
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
+
+   useEffect(() => {
+      // Validate token on component mount
+      const validateToken = () => {
+         if (!userInfo) return;
+
+         try {
+            const token = localStorage.getItem('token') || userInfo.token;
+
+            if (!token) {
+               dispatch(logout());
+               return;
+            }
+
+            // Decode JWT token
+            const tokenParts = token.split('.');
+            if (tokenParts.length !== 3) {
+               throw new Error('Invalid token format');
+            }
+
+            const payload = JSON.parse(atob(tokenParts[1]));
+            const expirationTime = payload.exp * 1000;
+            const currentTime = Date.now();
+
+            // If token is expired, logout
+            if (currentTime >= expirationTime) {
+               console.log('Token expired on homepage, logging out...');
+               dispatch(logout());
+            }
+         } catch (error) {
+            console.error('Error validating token on homepage:', error);
+            dispatch(logout());
+         }
+      };
+
+      validateToken();
+   }, [userInfo, dispatch]);
 
    return (
       <BackgroundLines className="min-h-fit bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden select-none">
