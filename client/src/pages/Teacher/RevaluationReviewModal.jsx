@@ -228,7 +228,7 @@ const RevaluationReviewModal = ({
                               <p className="text-white text-sm sm:text-base break-words">{currentRevaluation.questionText || 'Question text not available'}</p>
                            </div>
                         </div>
-                        
+
                         {/* Answers - Stack on mobile */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                            <div>
@@ -244,7 +244,7 @@ const RevaluationReviewModal = ({
                               </div>
                            </div>
                         </div>
-                        
+
                         {/* Request Description */}
                         <div>
                            <p className="text-white/60 text-xs sm:text-sm mb-2">Request Description</p>
@@ -252,7 +252,7 @@ const RevaluationReviewModal = ({
                               <p className="text-white text-sm sm:text-base break-words">{currentRevaluation.requestDescription}</p>
                            </div>
                         </div>
-                        
+
                         {/* Original Score */}
                         <div>
                            <p className="text-white/60 text-xs sm:text-sm">Original Score for Question</p>
@@ -282,18 +282,18 @@ const RevaluationReviewModal = ({
                                  placeholder="0 or 1"
                               />
                               <div className="absolute right-1 sm:right-2 top-1/2 transform -translate-y-1/2 flex flex-col">
-                                 <button 
-                                    type="button" 
-                                    onClick={handleNewScoreIncrement} 
-                                    disabled={reviewStatus === 'rejected' || isProcessed} 
+                                 <button
+                                    type="button"
+                                    onClick={handleNewScoreIncrement}
+                                    disabled={reviewStatus === 'rejected' || isProcessed}
                                     className="px-0.5 sm:px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                  >
                                     <ChevronUp className="w-3 h-3 sm:w-4 sm:h-4 text-white/70 hover:text-white" />
                                  </button>
-                                 <button 
-                                    type="button" 
-                                    onClick={handleNewScoreDecrement} 
-                                    disabled={reviewStatus === 'rejected' || isProcessed} 
+                                 <button
+                                    type="button"
+                                    onClick={handleNewScoreDecrement}
+                                    disabled={reviewStatus === 'rejected' || isProcessed}
                                     className="px-0.5 sm:px-1 py-0.5 hover:bg-white/10 rounded transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                  >
                                     <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4 text-white/70 hover:text-white" />
@@ -301,7 +301,7 @@ const RevaluationReviewModal = ({
                               </div>
                            </div>
                         </div>
-                        
+
                         {/* Status Dropdown */}
                         <div className="relative">
                            <label className="block text-white/80 text-sm font-medium mb-2 sm:mb-3">
@@ -388,22 +388,22 @@ const RevaluationReviewModal = ({
          {isStatusDropdownOpen && (
             <div ref={statusDropdownRef} className="fixed z-[60]" style={{ top: dropdownPosition.top, left: dropdownPosition.left, width: dropdownPosition.width }}>
                <div className="bg-white/20 backdrop-blur-xl border border-white/30 rounded-xl sm:rounded-2xl p-2 shadow-2xl">
-                  <div 
-                     onClick={() => { setReviewStatus('completed'); setIsStatusDropdownOpen(false); }} 
+                  <div
+                     onClick={() => { setReviewStatus('completed'); setIsStatusDropdownOpen(false); }}
                      className="p-2 sm:p-3 text-white rounded-lg sm:rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between text-sm sm:text-base"
                   >
                      <span>Completed</span>
                      {reviewStatus === 'completed' && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />}
                   </div>
-                  <div 
-                     onClick={() => { setReviewStatus('rejected'); setIsStatusDropdownOpen(false); }} 
+                  <div
+                     onClick={() => { setReviewStatus('rejected'); setIsStatusDropdownOpen(false); }}
                      className="p-2 sm:p-3 text-white rounded-lg sm:rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between text-sm sm:text-base"
                   >
                      <span>Rejected</span>
                      {reviewStatus === 'rejected' && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />}
                   </div>
-                  <div 
-                     onClick={() => { setReviewStatus('in_review'); setIsStatusDropdownOpen(false); }} 
+                  <div
+                     onClick={() => { setReviewStatus('in_review'); setIsStatusDropdownOpen(false); }}
                      className="p-2 sm:p-3 text-white rounded-lg sm:rounded-xl cursor-pointer hover:bg-white/20 transition-all duration-200 flex items-center justify-between text-sm sm:text-base"
                   >
                      <span>In Review</span>

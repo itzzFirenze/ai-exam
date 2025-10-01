@@ -676,7 +676,6 @@ const updateExam = async (req, res) => {
          });
       }
 
-      // If exam is not in draft status, only allow updating assigned students
       if (exam.status !== 'draft') {
          // For non-draft exams, only update assigned students
          let assignedStudents = [];

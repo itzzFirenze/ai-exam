@@ -6,7 +6,6 @@ import App from './App';
 import { Provider } from 'react-redux';
 import store from './redux/store';
 
-// Use Vite's environment variables
 import axios from 'axios';
 axios.defaults.baseURL = import.meta.env.VITE_API_URL;
 

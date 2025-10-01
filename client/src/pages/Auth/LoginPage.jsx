@@ -15,7 +15,6 @@ const LoginPage = () => {
    const { loading, error, userInfo } = userLogin;
 
    useEffect(() => {
-      // Clear any existing auth errors when component mounts
       dispatch(clearAuthErrors());
 
       const isFromRegister = location.state?.fromRegister;

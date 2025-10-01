@@ -102,12 +102,12 @@ export const getAllMyRevaluations = () => async (dispatch, getState) => {
       });
    } catch (error) {
       const message = error.response && error.response.data.message ? error.response.data.message : error.message;
-      if (message === 'Not authorized, token failed' || message.includes('Access denied')) { 
-         dispatch({ type: USER_LOGOUT }); 
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
       }
-      dispatch({ 
-         type: MY_REVALUATIONS_FAIL, 
-         payload: message 
+      dispatch({
+         type: MY_REVALUATIONS_FAIL,
+         payload: message
       });
    }
 };

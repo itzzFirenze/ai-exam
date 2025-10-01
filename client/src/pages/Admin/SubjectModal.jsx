@@ -34,7 +34,6 @@ const SubjectModal = ({
       }
    }, [showModal]);
 
-   // Handle clicking outside the dropdown to close it
    useEffect(() => {
       const handleClickOutside = (event) => {
          if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
@@ -90,7 +89,6 @@ const SubjectModal = ({
       setCourseId(course._id);
       setShowCourseDropdown(false);
 
-      // Reset semester if current value exceeds new course's max
       const newMaxSemester = course.durationYears * course.semestersPerYear;
       const currentSemesterValue = parseInt(semester) || 0;
       if (currentSemesterValue > newMaxSemester) {
@@ -243,7 +241,7 @@ const SubjectModal = ({
             </div>
          </div>
 
-         {/* Course Dropdown - Positioned outside the modal to get proper blur */}
+         {/* Course Dropdown */}
          {showCourseDropdown && (
             <div
                ref={dropdownRef}

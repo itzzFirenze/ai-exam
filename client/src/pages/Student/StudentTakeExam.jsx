@@ -38,7 +38,6 @@ const StudentTakeExam = () => {
    const startTimeRef = useRef(null);
    const warningCountRef = useRef(0);
 
-   // Add this function after your useState declarations and before your useEffects
    const enterFullscreen = () => {
       const element = document.documentElement;
       if (element.requestFullscreen) {
@@ -105,7 +104,6 @@ const StudentTakeExam = () => {
       };
    }, [examStarted, timerExpired, submitSuccess]);
 
-   // Auto-submit function
    const handleAutoSubmit = () => {
       if (!timerExpired && exam && exam.questions) {
          setTimerExpired(true);
@@ -124,7 +122,6 @@ const StudentTakeExam = () => {
             document.exitFullscreen().catch(() => { });
          }
          setShowSuccessModal(true);
-         // Remove the immediate navigation and dispatch calls from here
       }
    }, [submitSuccess, submissionResult]);
 
@@ -134,7 +131,6 @@ const StudentTakeExam = () => {
       }
    }, [dispatch, examId, exam, submitSuccess, loading]);
 
-   // Shuffle questions when exam is loaded
    useEffect(() => {
       if (exam && exam.questions && exam.questions.length > 0 && shuffledQuestions.length === 0) {
          const shuffled = shuffleQuestionsAndOptions(exam.questions);

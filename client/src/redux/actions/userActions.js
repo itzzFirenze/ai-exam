@@ -120,29 +120,29 @@ export const verifyTeacher = (id) => async (dispatch, getState) => {
 
 // List student profiles
 export const listStudentProfiles = () => async (dispatch, getState) => {
-    try {
-        dispatch({ type: 'STUDENT_PROFILE_LIST_REQUEST' });
+   try {
+      dispatch({ type: 'STUDENT_PROFILE_LIST_REQUEST' });
 
-        const {
-            userLogin: { userInfo },
-        } = getState();
+      const {
+         userLogin: { userInfo },
+      } = getState();
 
-        const config = {
-            headers: {
-                Authorization: `Bearer ${userInfo.token}`,
-            },
-        };
+      const config = {
+         headers: {
+            Authorization: `Bearer ${userInfo.token}`,
+         },
+      };
 
-        const { data } = await axios.get('/api/teachers/students/all-profiles', config);
+      const { data } = await axios.get('/api/teachers/students/all-profiles', config);
 
-        dispatch({
-            type: 'STUDENT_PROFILE_LIST_SUCCESS',
-            payload: data,
-        });
-    } catch (error) {
-        dispatch({
-            type: 'STUDENT_PROFILE_LIST_FAIL',
-            payload: error.response?.data?.message || error.message,
-        });
-    }
+      dispatch({
+         type: 'STUDENT_PROFILE_LIST_SUCCESS',
+         payload: data,
+      });
+   } catch (error) {
+      dispatch({
+         type: 'STUDENT_PROFILE_LIST_FAIL',
+         payload: error.response?.data?.message || error.message,
+      });
+   }
 };

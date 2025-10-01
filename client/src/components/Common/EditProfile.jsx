@@ -62,7 +62,6 @@ const EditProfile = () => {
             contactEmail: userInfo.profile.contactEmail || '',
             phone: userInfo.profile.phone || '',
             department: userInfo.profile.department || '',
-            // Password fields
             oldPassword: '',
             newPassword: ''
          });
@@ -70,7 +69,6 @@ const EditProfile = () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
    }, [userInfo]);
 
-   // Fetch courses for students
    useEffect(() => {
       const fetchCourses = async () => {
          if (!isStudent) return;
@@ -147,7 +145,6 @@ const EditProfile = () => {
          window.addEventListener('scroll', handleScroll);
          window.addEventListener('resize', handleResize);
 
-         // Update position immediately when dropdown opens
          updateDropdownPosition();
 
          return () => {
@@ -252,10 +249,8 @@ const EditProfile = () => {
    const handleSubmit = (e) => {
       e.preventDefault();
 
-      // Create update object with only changed fields
       const updateData = {};
 
-      // Common fields
       if (formData.firstName !== userInfo.profile.firstName) {
          updateData.firstName = formData.firstName;
       }
@@ -413,7 +408,6 @@ const EditProfile = () => {
             {/* Form Section */}
             <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-3xl p-8">
                <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Personal Information */}
                   <div>
                      <h3 className="text-xl font-semibold text-white mb-6 flex items-center">
                         <User className="w-5 h-5 mr-2" />
@@ -421,7 +415,6 @@ const EditProfile = () => {
                      </h3>
 
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* First Name */}
                         <div>
                            <label className="block text-white/80 text-sm font-medium mb-2">
                               First Name *
@@ -439,7 +432,6 @@ const EditProfile = () => {
                            </div>
                         </div>
 
-                        {/* Last Name */}
                         <div>
                            <label className="block text-white/80 text-sm font-medium mb-2">
                               Last Name *
@@ -459,7 +451,6 @@ const EditProfile = () => {
                      </div>
                   </div>
 
-                  {/* Student Academic Information */}
                   {isStudent && (
                      <div>
                         <h3 className="text-xl font-semibold text-white mb-6 flex items-center">
@@ -468,7 +459,6 @@ const EditProfile = () => {
                         </h3>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           {/* Registration Number */}
                            <div>
                               <label className="block text-white/80 text-sm font-medium mb-2">
                                  Registration Number *
@@ -486,7 +476,6 @@ const EditProfile = () => {
                               </div>
                            </div>
 
-                           {/* Current Semester */}
                            <div>
                               <label className="block text-white/80 text-sm font-medium mb-2">
                                  Current Semester *
@@ -521,7 +510,6 @@ const EditProfile = () => {
                            </div>
                         </div>
 
-                        {/* Course Selection */}
                         <div className="mt-6">
                            <label className="block text-white/80 text-sm font-medium mb-2">
                               Course *
@@ -554,7 +542,6 @@ const EditProfile = () => {
                      </div>
                   )}
 
-                  {/* Teacher Contact Information */}
                   {isTeacher && (
                      <div>
                         <h3 className="text-xl font-semibold text-white mb-6 flex items-center">
@@ -563,7 +550,6 @@ const EditProfile = () => {
                         </h3>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           {/* Contact Email */}
                            <div>
                               <label className="block text-white/80 text-sm font-medium mb-2">
                                  Contact Email *
@@ -582,7 +568,6 @@ const EditProfile = () => {
                               </div>
                            </div>
 
-                           {/* Phone */}
                            <div>
                               <label className="block text-white/80 text-sm font-medium mb-2">
                                  Phone Number
@@ -601,7 +586,6 @@ const EditProfile = () => {
                            </div>
                         </div>
 
-                        {/* Department */}
                         <div className="mt-6">
                            <label className="block text-white/80 text-sm font-medium mb-2">
                               Department *
@@ -622,7 +606,6 @@ const EditProfile = () => {
                      </div>
                   )}
 
-                  {/* Change Password */}
                   <div>
                      <div className="flex items-center justify-between mb-6">
                         <h3 className="text-xl font-semibold text-white flex items-center">
@@ -633,7 +616,6 @@ const EditProfile = () => {
                            type="button"
                            onClick={() => {
                               setShowPasswordSection(!showPasswordSection);
-                              // Reset password fields when hiding the section
                               if (showPasswordSection) {
                                  setFormData(prev => ({
                                     ...prev,
@@ -653,7 +635,6 @@ const EditProfile = () => {
                      {showPasswordSection && (
                         <div className="space-y-6">
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                              {/* Current Password */}
                               <div>
                                  <label className="block text-white/80 text-sm font-medium mb-2">
                                     Current Password *
@@ -682,7 +663,6 @@ const EditProfile = () => {
                                  </div>
                               </div>
 
-                              {/* New Password */}
                               <div>
                                  <label className="block text-white/80 text-sm font-medium mb-2">
                                     New Password *
@@ -746,7 +726,6 @@ const EditProfile = () => {
                </form>
             </div>
 
-            {/* Course Dropdown Portal - Outside form structure */}
             {isCourseDropdownOpen && (
                <div
                   ref={courseDropdownRef}

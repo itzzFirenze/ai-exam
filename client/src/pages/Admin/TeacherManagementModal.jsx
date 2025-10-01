@@ -245,7 +245,7 @@ const TeacherManagementModal = ({
             </div>
          </div>
 
-         {/* Search Results Dropdown - Positioned outside modal for proper blur */}
+         {/* Search Results Dropdown */}
          {isTeacherSearchOpen && (
             <div
                ref={searchDropdownRef}

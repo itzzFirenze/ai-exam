@@ -157,7 +157,6 @@ const TeacherExamCreation = () => {
    }, [eligibleStudents, editMode]);
 
    useEffect(() => {
-      // Clear any lingering success/error states when component mounts
       dispatch({ type: EXAM_CREATE_RESET });
       dispatch({ type: EXAM_UPDATE_RESET });
       dispatch({ type: EXAM_PUBLISH_RESET });
@@ -284,7 +283,6 @@ const TeacherExamCreation = () => {
             title: 'Published!',
             message: `Exam "${examToPublish.title}" has been published successfully!`
          });
-         // Reset the publish state to prevent the toast from showing again
          dispatch({ type: EXAM_PUBLISH_RESET });
          dispatch(listMyExams());
       } catch (error) {

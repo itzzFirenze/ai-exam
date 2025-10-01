@@ -56,7 +56,6 @@ const StudentMySubjects = () => {
       }
    }, [enrolledSubjects]);
 
-   // Handle successful update
    useEffect(() => {
       if (updateSuccess) {
          setHasChanges(false);
@@ -70,7 +69,6 @@ const StudentMySubjects = () => {
       }
    }, [updateSuccess, dispatch]);
 
-   // Handle update error
    useEffect(() => {
       if (updateError) {
          setToast({

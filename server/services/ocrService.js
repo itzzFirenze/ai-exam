@@ -56,7 +56,6 @@ const extractTextFromPdfUsingOCR = async (pdfPath) => {
       const imageFiles = fs.readdirSync(tempImageDir)
          .filter(f => f.startsWith('page-') && f.endsWith('.png'))
          .sort((a, b) => {
-            // Extract page numbers for proper sorting
             const getPageNum = (filename) => {
                const match = filename.match(/page-(\d+)\.png/);
                return match ? parseInt(match[1]) : 0;
@@ -71,7 +70,6 @@ const extractTextFromPdfUsingOCR = async (pdfPath) => {
       console.log(`Generated ${imageFiles.length} image(s) from PDF`);
       const workerInstance = await getTesseractWorker();
 
-      // Process each image with Tesseract.js
       for (const imageFile of imageFiles) {
          const imagePath = path.join(tempImageDir, imageFile);
          console.log(`Recognizing text from: ${imagePath}`);
@@ -93,7 +91,6 @@ const extractTextFromPdfUsingOCR = async (pdfPath) => {
       console.error('OCR Service Error during PDF processing:', error);
       throw new Error(`Failed to extract text from PDF using OCR: ${error.message}`);
    } finally {
-      // Clean up temporary image directory
       if (fs.existsSync(tempImageDir)) {
          fs.rmSync(tempImageDir, { recursive: true, force: true });
          console.log(`Cleaned up temporary directory: ${tempImageDir}`);
@@ -101,28 +98,26 @@ const extractTextFromPdfUsingOCR = async (pdfPath) => {
    }
 };
 
-// Main function that tries direct extraction first, then OCR fallback
+// Tries direct extraction first, then OCR fallback
 const extractTextFromPdf = async (pdfPath) => {
    console.log('Starting PDF text extraction...');
-   
+
    try {
-      // First, try direct PDF text extraction
       console.log('Attempting direct PDF text extraction...');
       const directText = await extractTextDirectly(pdfPath);
-      
-      // Check if we got meaningful text (not just whitespace)
+
       if (directText && directText.trim().length > 50) {
          console.log(`Direct extraction successful. Extracted ${directText.length} characters.`);
          return directText.trim();
       }
-      
+
       console.log('Direct extraction returned insufficient text. Falling back to OCR...');
-      
+
       // Fallback to OCR if direct extraction fails or returns minimal text
       const ocrText = await extractTextFromPdfUsingOCR(pdfPath);
       console.log(`OCR extraction completed. Extracted ${ocrText.length} characters.`);
       return ocrText;
-      
+
    } catch (error) {
       console.error('PDF text extraction failed:', error);
       throw new Error(`Failed to extract text from PDF: ${error.message}`);

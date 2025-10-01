@@ -9,7 +9,6 @@ const crypto = require('crypto');
 
 const otpStorage = new Map();
 
-// Configure nodemailer
 const transporter = nodemailer.createTransport({
    service: 'gmail',
    auth: {
@@ -226,10 +225,9 @@ const updateProfile = async (req, res) => {
 
       if (user.role === 'teacher') {
          const { firstName, lastName, contactEmail, phone, department, oldPassword, newPassword } = req.body;
-         
-         // Check if contactEmail is being changed and if it already exists
+
          if (contactEmail && contactEmail !== user.profile.contactEmail) {
-            const existingTeacher = await Teacher.findOne({ 
+            const existingTeacher = await Teacher.findOne({
                contactEmail,
                _id: { $ne: user.profile }
             });
@@ -252,23 +250,19 @@ const updateProfile = async (req, res) => {
             { new: true, runValidators: true }
          );
 
-         // Handle password update with proper validation
          if (newPassword && oldPassword) {
             const userRecord = await User.findById(user._id);
-            
-            // Verify the old password
+
             const isOldPasswordCorrect = await userRecord.matchPassword(oldPassword);
             if (!isOldPasswordCorrect) {
                return res.status(400).json({ message: 'Current password is incorrect.' });
             }
-            
-            // Update with new password (pre-save hook will hash it)
+
             userRecord.password = newPassword;
             await userRecord.save();
          } else if (newPassword || oldPassword) {
-            // If only one password field is provided
-            return res.status(400).json({ 
-               message: 'Both current password and new password are required to change password.' 
+            return res.status(400).json({
+               message: 'Both current password and new password are required to change password.'
             });
          }
 
@@ -280,9 +274,8 @@ const updateProfile = async (req, res) => {
       } else if (user.role === 'student') {
          const { firstName, lastName, registrationNo, courseId, currentSemester, oldPassword, newPassword } = req.body;
 
-         // Check if registrationNo is being changed and if it already exists
          if (registrationNo && registrationNo !== user.profile.registrationNo) {
-            const existingStudent = await Student.findOne({ 
+            const existingStudent = await Student.findOne({
                registrationNo,
                _id: { $ne: user.profile }
             });
@@ -291,7 +284,6 @@ const updateProfile = async (req, res) => {
             }
          }
 
-         // Validate course if provided
          if (courseId) {
             const course = await Course.findById(courseId);
             if (!course) {
@@ -299,7 +291,6 @@ const updateProfile = async (req, res) => {
             }
          }
 
-         // Get current student data to check if course or semester is changing
          const currentStudent = await Student.findById(user.profile);
          const isCourseChanging = courseId && courseId !== currentStudent.course.toString();
          const isSemesterChanging = currentSemester && currentSemester !== currentStudent.currentSemester;
@@ -312,7 +303,6 @@ const updateProfile = async (req, res) => {
          if (courseId) updatedFields.course = courseId;
          if (currentSemester) updatedFields.currentSemester = currentSemester;
 
-         // Clear enrolledSubjects if course or semester is changing
          if (isCourseChanging || isSemesterChanging) {
             updatedFields.enrolledSubjects = [];
          }
@@ -323,27 +313,22 @@ const updateProfile = async (req, res) => {
             { new: true, runValidators: true }
          ).populate('course');
 
-         // Handle password update with proper validation
          if (newPassword && oldPassword) {
             const userRecord = await User.findById(user._id);
-            
-            // Verify the old password
+
             const isOldPasswordCorrect = await userRecord.matchPassword(oldPassword);
             if (!isOldPasswordCorrect) {
                return res.status(400).json({ message: 'Current password is incorrect.' });
             }
-            
-            // Update with new password (pre-save hook will hash it)
+
             userRecord.password = newPassword;
             await userRecord.save();
          } else if (newPassword || oldPassword) {
-            // If only one password field is provided
-            return res.status(400).json({ 
-               message: 'Both current password and new password are required to change password.' 
+            return res.status(400).json({
+               message: 'Both current password and new password are required to change password.'
             });
          }
 
-         // Add message about cleared subjects if applicable
          let message = 'Student profile updated successfully';
          if (isCourseChanging || isSemesterChanging) {
             message += '. Enrolled subjects have been cleared due to course/semester change.';
@@ -360,13 +345,12 @@ const updateProfile = async (req, res) => {
 
    } catch (error) {
       console.error('Update profile error:', error);
-      
-      // Handle validation errors
+
       if (error.name === 'ValidationError') {
          const errors = Object.values(error.errors).map(err => err.message);
          return res.status(400).json({ message: errors.join(', ') });
       }
-      
+
       res.status(500).json({ message: 'Server error updating profile.' });
    }
 };
@@ -384,18 +368,16 @@ const forgotPassword = async (req, res) => {
       }
 
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
-      
+
       otpStorage.set(email, {
          otp: otp,
          expires: Date.now() + 5 * 60 * 1000,
       });
 
-      // Test transporter connection and send email
       try {
          await transporter.verify();
          console.log('Email transporter is ready');
 
-         // Email content
          const mailOptions = {
             from: process.env.EMAIL_USER,
             to: email,
@@ -431,9 +413,9 @@ const forgotPassword = async (req, res) => {
       } catch (emailError) {
          console.error('Email sending error:', emailError);
          otpStorage.delete(email);
-         return res.status(500).json({ 
+         return res.status(500).json({
             message: 'Failed to send OTP email. Please check your email configuration.',
-            error: emailError.message 
+            error: emailError.message
          });
       }
 

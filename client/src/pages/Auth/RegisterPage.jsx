@@ -66,7 +66,6 @@ const RegisterPage = () => {
       }
    };
 
-   // Semester increment/decrement functions
    const handleSemesterIncrement = () => {
       const currentValue = parseInt(currentSemester) || 0;
       if (maxSemester && currentValue < maxSemester) {
@@ -134,11 +133,11 @@ const RegisterPage = () => {
          } else if (role === 'teacher') {
             setMessage('Teacher registration submitted successfully. Awaiting Admin verification.');
             window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-            
+
             const timer = setTimeout(() => {
                navigate('/');
             }, 3000);
-            
+
             return () => clearTimeout(timer);
          }
       }

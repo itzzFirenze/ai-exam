@@ -17,7 +17,6 @@ const Header = () => {
    const userLogin = useSelector((state) => state.userLogin);
    const { userInfo } = userLogin;
 
-   // Close dropdown when clicking outside
    useEffect(() => {
       const handleClickOutside = (event) => {
          if (dropdownRef.current && !dropdownRef.current.contains(event.target) &&
@@ -32,10 +31,8 @@ const Header = () => {
       };
    }, []);
 
-   // Define routes where header should be hidden
    const hideHeaderRoutes = ['/forgot-password', '/reset-password'];
 
-   // Don't render header on certain pages
    if (hideHeaderRoutes.includes(location.pathname)) {
       return null;
    }
@@ -54,7 +51,6 @@ const Header = () => {
 
    const handleEditProfile = () => {
       setIsProfileDropdownOpen(false);
-      // Navigate to edit profile page based on user role
       if (userInfo.role === 'admin') {
          navigate('/admin/dashboard/edit-profile');
       } else if (userInfo.role === 'teacher') {
@@ -84,11 +80,10 @@ const Header = () => {
 
    const toggleProfileDropdown = () => {
       if (!isProfileDropdownOpen && dropdownButtonRef.current) {
-         // Calculate position before opening dropdown
          const rect = dropdownButtonRef.current.getBoundingClientRect();
          setDropdownPosition({
             top: rect.bottom + 8,
-            right: window.innerWidth - rect.right - 8 // Added 16px offset to move it right
+            right: window.innerWidth - rect.right - 8
          });
       }
       setIsProfileDropdownOpen(!isProfileDropdownOpen);
@@ -141,7 +136,6 @@ const Header = () => {
             </div>
          )}
 
-         {/* Fixed positioned dropdown - rendered outside header to avoid backdrop-filter conflicts */}
          {isProfileDropdownOpen && userInfo && (
             <div
                ref={dropdownRef}

@@ -19,7 +19,7 @@ const protect = async (req, res, next) => {
             return res.status(401).json({ message: 'Not authorized, user not found' });
          }
 
-         // Check if the user is verified (especially for teachers)
+         // Check if the user is verified (for teachers)
          if (req.user.role === 'teacher' && !req.user.isVerified) {
             return res.status(403).json({ message: 'Teacher account not verified by Admin.' });
          }

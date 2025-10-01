@@ -31,7 +31,7 @@ router.route('/courses/:id')
    .put(protect, authorizeRoles('admin'), updateCourse)
    .delete(protect, authorizeRoles('admin'), deleteCourse);
 
-// STUDENT-SPECIFIC SUBJECT ROUTES
+// Student-specific subject routes
 router.get('/students/subjects', protect, authorizeRoles('student'), getStudentSubjects);
 router.get('/students/subjects/available', protect, authorizeRoles('student'), getAvailableSubjects);
 router.put('/students/subjects', protect, authorizeRoles('student'), updateStudentSubjects);

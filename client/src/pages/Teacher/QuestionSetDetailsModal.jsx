@@ -106,7 +106,6 @@ const QuestionSetDetailsModal = ({
                   </div>
                ) : questionSet ? (
                   <>
-                     {/* Fixed Header */}
                      <div className="flex-shrink-0 p-4 sm:p-8 pb-2 sm:pb-4">
                         <div className="flex items-center justify-between">
                            <h2 className="text-xl sm:text-3xl font-bold text-white pr-4">{questionSet.name.split(' - ')[0]}</h2>

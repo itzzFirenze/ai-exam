@@ -240,7 +240,7 @@ const StudentAttemptModal = ({ attempt, exam, onClose }) => {
                                           </span>
                                           <div className="flex items-center space-x-2">
                                              {isSelected && !isCorrect && (
-                                                <span className="text-xs px-2 py-1 rounded-full whitespace-nowrap bg-red-500/30 text-red-200 border border-red-400/40"> 
+                                                <span className="text-xs px-2 py-1 rounded-full whitespace-nowrap bg-red-500/30 text-red-200 border border-red-400/40">
                                                    Selected
                                                 </span>
                                              )}

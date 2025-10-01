@@ -50,7 +50,7 @@ export const userRegisterReducer = (state = {}, action) => {
          return { loading: false, success: true, userInfo: action.payload };
       case USER_LOGOUT:
          return {};
-      case CLEAR_AUTH_ERRORS: // Add this case
+      case CLEAR_AUTH_ERRORS:
          return { ...state, error: null };
       default:
          return state;
@@ -96,11 +96,11 @@ export const updateProfileReducer = (state = {}, action) => {
       case UPDATE_PROFILE_REQUEST:
          return { loading: true };
       case UPDATE_PROFILE_SUCCESS:
-         return { 
-            loading: false, 
-            success: true, 
+         return {
+            loading: false,
+            success: true,
             message: action.payload.message,
-            profile: action.payload.profile 
+            profile: action.payload.profile
          };
       case UPDATE_PROFILE_FAIL:
          return { loading: false, error: action.payload };

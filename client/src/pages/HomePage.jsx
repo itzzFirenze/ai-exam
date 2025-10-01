@@ -11,7 +11,6 @@ const HomePage = () => {
    const { userInfo } = userLogin;
 
    useEffect(() => {
-      // Validate token on component mount
       const validateToken = () => {
          if (!userInfo) return;
 
@@ -23,7 +22,6 @@ const HomePage = () => {
                return;
             }
 
-            // Decode JWT token
             const tokenParts = token.split('.');
             if (tokenParts.length !== 3) {
                throw new Error('Invalid token format');
@@ -33,7 +31,6 @@ const HomePage = () => {
             const expirationTime = payload.exp * 1000;
             const currentTime = Date.now();
 
-            // If token is expired, logout
             if (currentTime >= expirationTime) {
                console.log('Token expired on homepage, logging out...');
                dispatch(logout());

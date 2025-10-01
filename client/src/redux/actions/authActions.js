@@ -104,7 +104,7 @@ export const register = (userData, role) => async (dispatch) => {
 export const updateProfile = (profileData) => async (dispatch, getState) => {
    try {
       dispatch({ type: UPDATE_PROFILE_REQUEST });
-      
+
       const {
          userLogin: { userInfo },
       } = getState();
@@ -117,25 +117,24 @@ export const updateProfile = (profileData) => async (dispatch, getState) => {
       };
 
       const { data } = await axios.put('/api/auth/profile', profileData, config);
-      
+
       dispatch({
          type: UPDATE_PROFILE_SUCCESS,
          payload: data,
       });
 
-      // Update userInfo in localStorage and login state
       const updatedUserInfo = {
          ...userInfo,
          profile: data.profile
       };
-      
+
       dispatch({
          type: USER_LOGIN_SUCCESS,
          payload: updatedUserInfo,
       });
-      
+
       localStorage.setItem('userInfo', JSON.stringify(updatedUserInfo));
-      
+
    } catch (error) {
       dispatch({
          type: UPDATE_PROFILE_FAIL,

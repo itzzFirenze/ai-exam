@@ -70,7 +70,6 @@ const RevaluationModal = ({
 
    const handleDescriptionChange = (e) => {
       setDescription(e.target.value);
-      // Clear error when user starts typing
       if (errors.description) {
          setErrors(prev => ({ ...prev, description: '' }));
       }
@@ -115,7 +114,6 @@ const RevaluationModal = ({
                </div>
             </div>
 
-            {/* Scrollable Content */}
             <div className="flex-1 px-4 sm:px-8 pb-4 sm:pb-8 overflow-y-auto">
                {/* Question Details */}
                <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4">

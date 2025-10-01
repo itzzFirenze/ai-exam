@@ -12,10 +12,8 @@ const StudentAttemptDetails = () => {
    const navigate = useNavigate();
    const { attemptId } = useParams();
 
-   // Toast state
    const [toast, setToast] = useState(null);
 
-   // Modal state
    const [revaluationModal, setRevaluationModal] = useState({
       isOpen: false,
       questionData: null,
@@ -41,28 +39,22 @@ const StudentAttemptDetails = () => {
 
    useEffect(() => {
       if (revalSuccess) {
-         // Show success toast
          setToast({
             type: 'success',
             title: 'Revaluation Submitted!',
             message: 'Your revaluation request has been submitted successfully!'
          });
 
-         // Close modal
          setRevaluationModal({ isOpen: false, questionData: null, questionIndex: null });
 
-         // Refresh the attempt details to get updated revaluation status
          dispatch(getMyExamAttemptDetails(attemptId));
 
-         // Reset the revaluation state to prevent toast from showing again
          dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
       }
    }, [revalSuccess, dispatch, attemptId]);
 
-   // Cleanup when component unmounts
    useEffect(() => {
       return () => {
-         // Reset revaluation state when leaving the page
          dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
       };
    }, [dispatch]);
@@ -71,7 +63,6 @@ const StudentAttemptDetails = () => {
       if (!userInfo || userInfo.role !== 'student') {
          navigate('/login');
       } else {
-         // Reset revaluation state when entering the page
          dispatch({ type: REVALUATION_REQUEST_CREATE_RESET });
          dispatch(getMyExamAttemptDetails(attemptId));
       }
@@ -97,7 +88,6 @@ const StudentAttemptDetails = () => {
       }
    }, [error]);
 
-   // Auto-hide toast after 5 seconds
    useEffect(() => {
       if (toast) {
          const timer = setTimeout(() => setToast(null), 3000);
@@ -109,7 +99,6 @@ const StudentAttemptDetails = () => {
       setToast(null);
    };
 
-   // Reset state when component unmounts to prevent stale toasts
    useEffect(() => {
       return () => {
          setToast(null);
@@ -141,7 +130,6 @@ const StudentAttemptDetails = () => {
       }
    };
 
-   // Helper function to check if revaluation has been applied for a question
    const hasRevaluationBeenApplied = (questionId) => {
       if (!attempt?.revaluations) return false;
       return Object.hasOwn(attempt.revaluations, questionId);
@@ -153,13 +141,11 @@ const StudentAttemptDetails = () => {
          studentSelectedOption !== '[No Answer]';
    };
 
-   // Helper function to get revaluation status for a question
    const getRevaluationStatus = (questionId) => {
       if (!attempt?.revaluations || !attempt.revaluations[questionId]) return null;
       return attempt.revaluations[questionId].status;
    };
 
-   // Helper function to get revaluation status color and text
    const getRevaluationStatusDisplay = (status) => {
       switch (status) {
          case 'pending':
@@ -452,7 +438,6 @@ const StudentAttemptDetails = () => {
                                           }`}>
                                           {ans.isCorrect ? 'Correct' : 'Incorrect'}
                                        </div>
-                                       {/* Show revaluation status badge if applicable */}
                                        {statusDisplay && (
                                           <div className={`px-3 py-1 rounded-full border text-sm font-medium flex items-center space-x-1 ${statusDisplay.color}`}>
                                              {statusDisplay.icon}
@@ -519,7 +504,6 @@ const StudentAttemptDetails = () => {
                </div>
             </div>
 
-            {/* Loading Overlay for Revaluation */}
             {revalLoading && (
                <div className="backdrop-blur-2xl bg-white/5 border border-white/10 rounded-2xl p-6">
                   <div className="flex items-center justify-center space-x-3">

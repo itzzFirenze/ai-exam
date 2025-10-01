@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText, Clock, Calendar, Play, BarChart3, CheckCircle, AlertCircle, BookOpen, Users, XCircle } from 'lucide-react';
-import Message from '../../components/Message';
-import Loader from '../../components/Loader';
 import { listAllocatedExams, listMyExamAttempts } from '../../redux/actions/examActions';
 
 const StudentMyExams = () => {
@@ -17,34 +15,27 @@ const StudentMyExams = () => {
 
    useEffect(() => {
       dispatch(listAllocatedExams());
-      dispatch(listMyExamAttempts()); // Load attempts to check which exams have been attempted
+      dispatch(listMyExamAttempts());
    }, [dispatch]);
 
-   // Helper function to find attempt for a specific exam
    const findAttemptForExam = (examId) => {
       return attempts?.find(attempt => attempt.exam?._id === examId);
    };
 
-   // Helper function to get exam status
    const getExamStatus = (exam, examAttempt) => {
       const now = new Date();
       const scheduledDate = new Date(exam.scheduledDate);
       const examEndTime = new Date(scheduledDate.getTime() + (exam.durationMinutes * 60 * 1000));
 
-      // If user has attempted the exam, it's completed
       if (examAttempt) return 'completed';
 
-      // If current time is before scheduled date, it's upcoming
       if (now < scheduledDate) return 'upcoming';
 
-      // If current time is after exam end time (scheduled date + duration), it's expired
       if (now > examEndTime) return 'expired';
 
-      // If current time is between scheduled date and end time, it's available
       return 'available';
    };
 
-   // Helper function to get status badge
    const getStatusBadge = (status) => {
       switch (status) {
          case 'completed':

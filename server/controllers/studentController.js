@@ -263,7 +263,6 @@ const getStudentResultById = async (req, res) => {
          return res.status(404).json({ message: 'Exam attempt not found or you do not have access.' });
       }
 
-      // Fetch revaluations for this attempt
       const revaluations = await Revaluation.find({
          examAttempt: attemptId,
          student: studentProfileId
@@ -281,7 +280,6 @@ const getStudentResultById = async (req, res) => {
          };
       });
 
-      // Add revaluation info to the attempt object
       const attemptWithRevaluations = attempt.toObject();
       attemptWithRevaluations.revaluations = revaluationMap;
 

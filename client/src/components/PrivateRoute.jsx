@@ -13,7 +13,6 @@ const PrivateRoute = ({ roles }) => {
 
    useEffect(() => {
       const validateToken = () => {
-         // If no userInfo, skip validation
          if (!userInfo) {
             setIsValidating(false);
             return;
@@ -23,7 +22,6 @@ const PrivateRoute = ({ roles }) => {
             const token = localStorage.getItem('token') || userInfo.token;
 
             if (!token) {
-               // No token found, logout user
                dispatch(logout());
                setIsTokenValid(false);
                setIsValidating(false);
@@ -40,7 +38,6 @@ const PrivateRoute = ({ roles }) => {
             const expirationTime = payload.exp * 1000;
             const currentTime = Date.now();
 
-            // Check if token is expired
             if (currentTime >= expirationTime) {
                console.log('Token expired, logging out...');
                dispatch(logout());
@@ -60,7 +57,6 @@ const PrivateRoute = ({ roles }) => {
       validateToken();
    }, [userInfo, dispatch, location.pathname]);
 
-   // Show loading state while validating
    if (isValidating) {
       return (
          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
@@ -69,17 +65,14 @@ const PrivateRoute = ({ roles }) => {
       );
    }
 
-   // Redirect if no user info or token is invalid
    if (!userInfo || !isTokenValid) {
       return <Navigate to="/login" replace />;
    }
 
-   // Check role authorization
    if (roles && !roles.includes(userInfo.role)) {
       return <Navigate to="/login" replace />;
    }
 
-   // Check teacher verification status
    if (userInfo.role === 'teacher' && !userInfo.isVerified) {
       return <Navigate to="/login?message=pending_verification" replace />;
    }

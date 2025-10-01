@@ -8,7 +8,6 @@ const StudentRevaluations = () => {
    const dispatch = useDispatch();
    const navigate = useNavigate();
 
-   // Local state for filtering and search
    const [searchTerm, setSearchTerm] = useState('');
    const [statusFilter, setStatusFilter] = useState('all');
    const [sortBy, setSortBy] = useState('newest');
@@ -28,7 +27,6 @@ const StudentRevaluations = () => {
       }
    }, [dispatch, navigate, userInfo]);
 
-   // Helper function to get revaluation status display
    const getRevaluationStatusDisplay = (status) => {
       switch (status) {
          case 'pending':
@@ -64,7 +62,6 @@ const StudentRevaluations = () => {
       }
    };
 
-   // Helper functions for display names
    const getStatusDisplayName = (status) => {
       switch (status) {
          case 'all': return 'All Status';
@@ -85,7 +82,6 @@ const StudentRevaluations = () => {
       }
    };
 
-   // Handler functions
    const handleStatusSelect = (status) => {
       setStatusFilter(status);
       setIsStatusDropdownOpen(false);
@@ -234,7 +230,7 @@ const StudentRevaluations = () => {
                      />
                   </div>
 
-                  {/* Custom Dropdown for Status Filter */}
+                  {/* Dropdown for Status Filter */}
                   <div className="relative min-w-[180px] z-30">
                      <Filter className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none z-10" />
                      <button
@@ -244,7 +240,6 @@ const StudentRevaluations = () => {
                      >
                         {getStatusDisplayName(statusFilter)}
                      </button>
-                     {/* Custom dropdown arrow */}
                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                         <ChevronDown
                            className={`w-5 h-5 text-white/60 transition-transform duration-200 ${isStatusDropdownOpen ? 'rotate-180' : 'rotate-0'}`}
