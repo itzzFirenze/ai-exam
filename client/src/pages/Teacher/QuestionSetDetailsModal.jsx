@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Brain, Edit3, Trash2, XCircle, X, CheckCircle } from 'lucide-react';
 import {
-   deleteQuestion
+   deleteQuestion,
+   getQuestionSetDetails
 } from '../../redux/actions/questionActions';
 import EditQuestionModal from './EditQuestionModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
@@ -17,6 +18,7 @@ const QuestionSetDetailsModal = ({
    const [currentQuestionBeingEdited, setCurrentQuestionBeingEdited] = useState(null);
    const [showDeleteModal, setShowDeleteModal] = useState(false);
    const [questionToDelete, setQuestionToDelete] = useState(null);
+   const [isAddingNewQuestion, setIsAddingNewQuestion] = useState(false);
 
    const dispatch = useDispatch();
 
@@ -24,7 +26,13 @@ const QuestionSetDetailsModal = ({
    const { loading: loadingUpdate, error: errorUpdate } = questionUpdate;
 
    const questionDelete = useSelector((state) => state.questionDelete || {});
-   const { loading: loadingDelete, error: errorDelete } = questionDelete;
+   const { loading: loadingDelete, error: errorDelete, success: successDelete } = questionDelete;
+
+   const questionCreate = useSelector((state) => state.questionCreate || {});
+   const { success: successCreate } = questionCreate;
+
+   const questionUpdateState = useSelector((state) => state.questionUpdate || {});
+   const { success: successUpdate } = questionUpdateState;
 
    useEffect(() => {
       if (isOpen) {
@@ -67,6 +75,14 @@ const QuestionSetDetailsModal = ({
       setShowDeleteModal(false);
       setQuestionToDelete(null);
    };
+
+   useEffect(() => {
+      if (successCreate || successUpdate || successDelete) {
+         if (questionSet?._id) {
+            dispatch(getQuestionSetDetails(questionSet._id));
+         }
+      }
+   }, [successCreate, successUpdate, successDelete, questionSet?._id, dispatch]);
 
    const confirmDelete = () => {
       if (questionToDelete && questionSet._id) {
@@ -119,7 +135,7 @@ const QuestionSetDetailsModal = ({
                      </div>
 
                      <div className="flex-1 overflow-y-auto px-4 sm:px-8 pb-4 sm:pb-8">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                        {/* <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
                            <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl sm:rounded-2xl p-3 sm:p-4">
                               <p className="text-white/70 text-xs sm:text-sm">Subject</p>
                               <p className="text-white font-semibold text-sm sm:text-base">
@@ -140,12 +156,21 @@ const QuestionSetDetailsModal = ({
                                  {new Date(questionSet.modifiedAt || questionSet.generatedAt).toLocaleDateString()}
                               </p>
                            </div>
-                        </div>
+                        </div> */}
 
-                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6 flex items-center">
-                           <Brain className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-purple-400" />
-                           Questions
-                        </h3>
+                        <div className="flex items-center justify-between mb-4 sm:mb-6">
+                           <h3 className="text-xl sm:text-2xl font-bold text-white flex items-center">
+                              <Brain className="w-5 h-5 sm:w-6 sm:h-6 mr-2 sm:mr-3 text-purple-400" />
+                              Questions
+                           </h3>
+                           <button
+                              onClick={() => setIsAddingNewQuestion(true)}
+                              disabled={loadingUpdate || loadingDelete}
+                              className="backdrop-blur-xl bg-green-500/20 hover:bg-green-500/30 border border-green-400/30 text-green-300 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl font-medium transition-all duration-300 flex items-center space-x-1.5 sm:space-x-2 disabled:opacity-50 cursor-pointer text-xs sm:text-sm"
+                           >
+                              <span>Add Question</span>
+                           </button>
+                        </div>
 
                         {(loadingUpdate || loadingDelete) && (
                            <div className="backdrop-blur-2xl bg-blue-500/10 border border-blue-400/30 rounded-xl sm:rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6">
@@ -258,10 +283,14 @@ const QuestionSetDetailsModal = ({
 
          {/* Edit Question Modal */}
          <EditQuestionModal
-            isOpen={!!currentQuestionBeingEdited}
-            onClose={closeEditQuestionForm}
+            isOpen={!!currentQuestionBeingEdited || isAddingNewQuestion}
+            onClose={() => {
+               closeEditQuestionForm();
+               setIsAddingNewQuestion(false);
+            }}
             question={currentQuestionBeingEdited}
             questionSetId={questionSet?._id}
+            isNewQuestion={isAddingNewQuestion}
          />
 
          {/* Delete Confirmation Modal */}

@@ -2,10 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Edit3, XCircle, CheckCircle, ChevronDown } from 'lucide-react';
 import {
-   updateQuestion
+   updateQuestion,
+   createQuestion
 } from '../../redux/actions/questionActions';
+import {
+   QUESTION_UPDATE_RESET,
+   QUESTION_CREATE_RESET
+} from '../../redux/constants/questionConstants';
 
-const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
+const EditQuestionModal = ({ isOpen, onClose, question, questionSetId, isNewQuestion = false }) => {
    const [editQuestionData, setEditQuestionData] = useState({
       text: '',
       options: [],
@@ -21,8 +26,14 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
    const modalContentRef = useRef(null);
 
    const dispatch = useDispatch();
+
+   const questionCreate = useSelector((state) => state.questionCreate || {});
+   const { loading: loadingCreate, success: successCreate } = questionCreate;
+
    const questionUpdate = useSelector((state) => state.questionUpdate);
    const { loading: loadingUpdate, success: successUpdate } = questionUpdate;
+
+   const isLoading = loadingUpdate || loadingCreate;
 
    useEffect(() => {
       if (isOpen) {
@@ -35,7 +46,15 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
    }, [isOpen]);
 
    useEffect(() => {
-      if (question) {
+      if (isNewQuestion) {
+         setEditQuestionData({
+            text: '',
+            options: ['', '', '', ''],
+            correctAnswer: '',
+            difficulty: 'medium',
+         });
+         setIsCorrectAnswerDropdownOpen(false);
+      } else if (question) {
          setEditQuestionData({
             text: question.text,
             options: [...question.options],
@@ -44,13 +63,16 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
          });
          setIsCorrectAnswerDropdownOpen(false);
       }
-   }, [question]);
+   }, [question, isNewQuestion]);
 
    useEffect(() => {
-      if (successUpdate) {
+      if (successUpdate || successCreate) {
+         // Reset the states after closing
+         dispatch({ type: QUESTION_UPDATE_RESET });
+         dispatch({ type: QUESTION_CREATE_RESET });
          onClose();
       }
-   }, [successUpdate, onClose]);
+   }, [successUpdate, successCreate, onClose, dispatch]);
 
    useEffect(() => {
       const handleClickOutside = (event) => {
@@ -127,15 +149,20 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
 
    const submitQuestionUpdateHandler = (e) => {
       e.preventDefault();
-      if (!questionSetId || !question) {
-         console.error('Missing questionSetId or question');
+      if (!questionSetId) {
+         console.error('Missing questionSetId');
          return;
       }
-      dispatch(updateQuestion(
-         questionSetId,
-         question._id,
-         editQuestionData
-      ));
+
+      if (isNewQuestion) {
+         dispatch(createQuestion(questionSetId, editQuestionData));
+      } else {
+         if (!question) {
+            console.error('Missing question');
+            return;
+         }
+         dispatch(updateQuestion(questionSetId, question._id, editQuestionData));
+      }
    };
 
    if (!isOpen) return null;
@@ -156,7 +183,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      <Edit3 className="w-8 h-8 text-blue-400" />
                   </div>
                   <h3 className="text-2xl font-bold text-white">
-                     Edit Question
+                     {isNewQuestion ? 'Add New Question' : 'Edit Question'}
                   </h3>
                </div>
 
@@ -168,7 +195,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                         value={editQuestionData.text}
                         onChange={(e) => setEditQuestionData({ ...editQuestionData, text: e.target.value })}
                         required
-                        disabled={loadingUpdate}
+                        disabled={isLoading}
                         placeholder="Enter your question text..."
                         className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all resize-none disabled:opacity-50 min-h-[6.5rem] sm:min-h-[3rem]"
                      />
@@ -190,7 +217,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                                  setEditQuestionData({ ...editQuestionData, options: newOptions });
                               }}
                               required
-                              disabled={loadingUpdate}
+                              disabled={isLoading}
                               placeholder={`Enter option ${String.fromCharCode(65 + index)}`}
                               className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all disabled:opacity-50"
                            />
@@ -206,7 +233,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                            ref={buttonRef}
                            type="button"
                            onClick={handleDropdownToggle}
-                           disabled={loadingUpdate}
+                           disabled={isLoading}
                            className="w-full px-4 py-3 backdrop-blur-xl bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:border-purple-400/50 focus:bg-white/15 transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50"
                         >
                            <span className={editQuestionData.correctAnswer ? "text-white" : "text-white/50"}>
@@ -221,22 +248,22 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
                      <button
                         type="button"
                         onClick={onClose}
-                        disabled={loadingUpdate}
+                        disabled={isLoading}
                         className="w-full backdrop-blur-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
                      >
                         Cancel
                      </button>
                      <button
                         type="submit"
-                        disabled={loadingUpdate}
+                        disabled={isLoading}
                         className="w-full backdrop-blur-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/30 text-purple-300 px-6 py-3 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 cursor-pointer"
                      >
-                        {loadingUpdate ? (
+                        {isLoading ? (
                            <span className="flex items-center justify-center">Updating...</span>
                         ) : (
                            <span className="flex items-center justify-center space-x-2">
                               <CheckCircle className="w-5 h-5" />
-                              <span>Update Question</span>
+                              <span>{isNewQuestion ? 'Add Question' : 'Update Question'}</span>
                            </span>
                         )}
                      </button>
@@ -245,7 +272,7 @@ const EditQuestionModal = ({ isOpen, onClose, question, questionSetId }) => {
             </div>
          </div>
 
-         {isCorrectAnswerDropdownOpen && !loadingUpdate && (
+         {isCorrectAnswerDropdownOpen && !isLoading && (
             <div
                ref={dropdownRef}
                className="fixed backdrop-blur-2xl bg-white/15 border border-white/30 rounded-xl shadow-2xl max-h-72 overflow-y-auto z-[60]"

@@ -198,6 +198,46 @@ const updateQuestionInSet = async (req, res) => {
    }
 };
 
+// @desc    Create a new question in a question set (Teacher only)
+// @route   POST /api/teachers/question-sets/:setId/questions
+// @access  Private/Teacher
+const createQuestionInSet = async (req, res) => {
+   const { setId } = req.params;
+   const { text, options, correctAnswer, difficulty } = req.body;
+   const teacherId = req.user.profile._id;
+
+   try {
+      const questionSet = await QuestionSet.findOne({ _id: setId, teacher: teacherId });
+      if (!questionSet) {
+         return res.status(404).json({ message: 'Question set not found or you do not have access.' });
+      }
+
+      const newQuestion = await Question.create({
+         text,
+         options,
+         correctAnswer,
+         difficulty: difficulty || 'medium',
+      });
+
+      questionSet.questions.push(newQuestion._id);
+      questionSet.totalQuestions = questionSet.questions.length;
+      questionSet.isModifiedByTeacher = true;
+      await questionSet.save();
+
+      res.status(201).json({
+         message: 'Question created successfully.',
+         question: newQuestion
+      });
+
+   } catch (error) {
+      console.error('Error creating question in set:', error);
+      if (error.name === 'CastError') {
+         return res.status(400).json({ message: 'Invalid ID format.' });
+      }
+      res.status(500).json({ message: 'Server error creating question.' });
+   }
+};
+
 // @desc    Delete a question from a question set (Teacher only)
 // @route   DELETE /api/teachers/question-sets/:setId/questions/:questionId
 // @access  Private/Teacher
@@ -922,6 +962,7 @@ module.exports = {
    getTeacherQuestionSets,
    getQuestionSetById,
    updateQuestionInSet,
+   createQuestionInSet,
    deleteQuestionFromSet,
    createExam,
    getRevaluationRequestsForTeacher,

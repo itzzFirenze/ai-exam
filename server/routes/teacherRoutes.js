@@ -18,7 +18,8 @@ const {
    updateExam,
    getTeacherStats,
    listExamAttemptsByExam,
-   listAllExamAttemptsForTeacher
+   listAllExamAttemptsForTeacher,
+   createQuestionInSet
 } = require('../controllers/teacherController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -66,6 +67,7 @@ router.get('/question-sets', getTeacherQuestionSets);
 router.get('/question-sets/:setId', getQuestionSetById);
 router.delete('/question-sets/:setId', deleteQuestionSet);
 router.put('/question-sets/:setId/questions/:questionId', updateQuestionInSet);
+router.post('/question-sets/:setId/questions', createQuestionInSet);
 router.delete('/question-sets/:setId/questions/:questionId', deleteQuestionFromSet);
 router.post('/exams', createExam);
 router.get('/my-exams', listMyExams);

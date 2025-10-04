@@ -23,6 +23,10 @@ import {
    QUESTION_DELETE_SUCCESS,
    QUESTION_DELETE_FAIL,
    QUESTION_DELETE_RESET,
+   QUESTION_CREATE_REQUEST,
+   QUESTION_CREATE_SUCCESS,
+   QUESTION_CREATE_FAIL,
+   QUESTION_CREATE_RESET,
 } from '../constants/questionConstants';
 
 export const questionGenerateReducer = (state = {}, action) => {
@@ -123,6 +127,21 @@ export const questionDeleteReducer = (state = {}, action) => {
          return { loading: false, error: action.payload };
       case QUESTION_DELETE_RESET:
          return {};
+      default:
+         return state;
+   }
+};
+
+export const questionCreateReducer = (state = { question: {} }, action) => {
+   switch (action.type) {
+      case QUESTION_CREATE_REQUEST:
+         return { loading: true };
+      case QUESTION_CREATE_SUCCESS:
+         return { loading: false, success: true, question: action.payload };
+      case QUESTION_CREATE_FAIL:
+         return { loading: false, error: action.payload };
+      case QUESTION_CREATE_RESET:
+         return { question: {} };
       default:
          return state;
    }

@@ -18,6 +18,9 @@ import {
    QUESTION_DELETE_REQUEST,
    QUESTION_DELETE_SUCCESS,
    QUESTION_DELETE_FAIL,
+   QUESTION_CREATE_REQUEST,
+   QUESTION_CREATE_SUCCESS,
+   QUESTION_CREATE_FAIL,
 } from '../constants/questionConstants';
 import { USER_LOGOUT } from '../constants/authConstants';
 
@@ -176,5 +179,42 @@ export const deleteQuestion = (setId, questionId) => async (dispatch, getState) 
       const message = error.response && error.response.data.message ? error.response.data.message : error.message;
       if (message === 'Not authorized, token failed' || message.includes('Access denied')) { dispatch({ type: USER_LOGOUT }); }
       dispatch({ type: QUESTION_DELETE_FAIL, payload: message });
+   }
+};
+
+// Create a new question in a question set
+export const createQuestion = (setId, questionData) => async (dispatch, getState) => {
+   try {
+      dispatch({ type: QUESTION_CREATE_REQUEST });
+
+      const { userLogin: { userInfo } } = getState();
+      const config = {
+         headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userInfo.token}`
+         }
+      };
+
+      const { data } = await axios.post(
+         `/api/teachers/question-sets/${setId}/questions`,
+         questionData,
+         config
+      );
+
+      dispatch({
+         type: QUESTION_CREATE_SUCCESS,
+         payload: data.question,
+      });
+   } catch (error) {
+      const message = error.response && error.response.data.message
+         ? error.response.data.message
+         : error.message;
+      if (message === 'Not authorized, token failed' || message.includes('Access denied')) {
+         dispatch({ type: USER_LOGOUT });
+      }
+      dispatch({
+         type: QUESTION_CREATE_FAIL,
+         payload: message,
+      });
    }
 };
