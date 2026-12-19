@@ -19,7 +19,7 @@ const PrivateRoute = ({ roles }) => {
          }
 
          try {
-            const token = localStorage.getItem('token') || userInfo.token;
+            const token = userInfo.token || localStorage.getItem('token');
 
             if (!token) {
                dispatch(logout());
@@ -28,13 +28,15 @@ const PrivateRoute = ({ roles }) => {
                return;
             }
 
-            // Decode JWT token
+            // Decode base64url JWT payload
             const tokenParts = token.split('.');
             if (tokenParts.length !== 3) {
                throw new Error('Invalid token format');
             }
 
-            const payload = JSON.parse(atob(tokenParts[1]));
+            const base64 = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+            const payload = JSON.parse(atob(padded));
             const expirationTime = payload.exp * 1000;
             const currentTime = Date.now();
 
